@@ -147,6 +147,9 @@ jobs:
         # and missing, invalid and failed-sidecar fallback without query overrides.
         run: uv run --no-sync --no-build python -m pytest tests/test_structured_calendar_browser.py -v
 
+      - name: Run daily-glance browser regression tests
+        run: uv run --no-sync --no-build python -m pytest tests/test_daily_glance_browser.py -v
+
       - name: Lint TypeScript
         run: npm run lint
 

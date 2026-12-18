@@ -1,14 +1,14 @@
-# Dependabot config — weekly bumps for pip, npm, and GitHub Actions.
+# Dependabot config — weekly bumps for uv, npm, and GitHub Actions.
 #
 # pyproject.toml declares Python dependencies and uv.lock is the active
-# CI/release resolution. Dependabot updates both through the pip ecosystem.
+# CI/release resolution. Dependabot updates both through the uv ecosystem.
 #
 # All third-party Actions in .github/workflows/ are kept in lockstep
 # (helps when we move to SHA-pinning — Dependabot understands SHAs
 # and bumps them with the tag in the comment).
 version: 2
 updates:
-  - package-ecosystem: pip
+  - package-ecosystem: uv
     directory: /
     schedule:
       interval: weekly
@@ -35,6 +35,10 @@ updates:
       - ci
     commit-message:
       prefix: "chore(deps,ci)"
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
 
   - package-ecosystem: npm
     directory: /
@@ -50,3 +54,8 @@ updates:
     commit-message:
       prefix: "chore(deps)"
       include: scope
+    groups:
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
