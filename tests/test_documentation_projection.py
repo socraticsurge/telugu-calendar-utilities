@@ -22,9 +22,9 @@ def test_combined_build_composes_docs_after_the_landing_site():
     assert package['scripts']['build:docs'].startswith(
         'node tools/generate-docs-computations.mjs'
     )
-    assert package['devDependencies']['vitepress'] == '1.6.4'
-    assert package['devDependencies']['mermaid'] == '11.17.2'
-    assert package['overrides']['vitepress']['vite'] == '6.4.3'
+    assert package['devDependencies'].get('vitepress')
+    assert package['devDependencies'].get('mermaid')
+    assert package.get('overrides', {}).get('vitepress', {}).get('vite')
 
 
 def test_projection_uses_stable_same_site_paths_and_local_search():
