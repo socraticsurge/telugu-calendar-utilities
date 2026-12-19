@@ -6,7 +6,7 @@ import pytest
 def test_list_supported_cities_count():
     from telugu_panchangam.mcp.tools import tool_list_supported_cities
     result = json.loads(tool_list_supported_cities())
-    assert len(result) == 22
+    assert len(result) == 23
 
 
 def test_list_supported_cities_fields():

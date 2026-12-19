@@ -3,7 +3,7 @@ from telugu_panchangam.models.panchangam_day import Location
 
 
 def test_cities_count():
-    assert len(CITIES) == 22
+    assert len(CITIES) == 23
 
 def test_each_city_is_location():
     for c in CITIES:

@@ -239,14 +239,14 @@ The five-minute guard is also backed by a reproducible local sweep, not chosen
 from the two named examples alone. The committed audit compares the generated
 `lagna.json` minute boundary with the same PySwissEph sidereal-Lahiri Whole Sign
 Ascendant primitive and flags used by DashaFlow 1.1.0. Its fixed product
-envelope is all 22 supported cities on the 15th of every month from January
+envelope is all 23 supported cities on the 15th of every month from January
 2025 through December 2032:
 
 | Audit result | Measured value |
 |---|---:|
-| City-dates | 2,112 |
-| Distinct first-cycle Lagna transitions | 25,344 |
-| DashaFlow first carried the published new Lagna at `T` / `T+1` / `T+2` | 3,338 / 18,861 / 3,145 |
+| City-dates | 2,208 |
+| Distinct first-cycle Lagna transitions | 26,496 |
+| DashaFlow first carried the published new Lagna at `T` / `T+1` / `T+2` | 3,521 / 19,699 / 3,276 |
 | Later than `T+2` | 0 |
 | Maximum continuous boundary delta | 1.61088 minutes |
 | Remaining margin inside the ±5-minute guard | 3.38912 minutes |

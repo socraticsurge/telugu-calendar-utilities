@@ -25,6 +25,7 @@ CITIES: list[Location] = [
     Location('San Francisco',  lat=37.7749,  lon=-122.4194,timezone='America/Los_Angeles',    alt=16),
     Location('Edison',         lat=40.5187,  lon=-74.4121, timezone='America/New_York',       alt=20),
     Location('New York',       lat=40.7128,  lon=-74.0060, timezone='America/New_York',       alt=10),
+    Location('Phoenix',        lat=33.4484,  lon=-112.0740,timezone='America/Phoenix',        alt=331),
     Location('London',         lat=51.5074,  lon=-0.1278,  timezone='Europe/London',          alt=11),
     Location('Sydney',         lat=-33.8688, lon=151.2093, timezone='Australia/Sydney',       alt=58),
     Location('Dubai',          lat=25.2048,  lon=55.2708,  timezone='Asia/Dubai',             alt=5),

@@ -15,8 +15,8 @@
     "surya_siddhanta",
     "vakya"
   ],
-  "city_count": 22,
-  "base_feed_count": 66,
+  "city_count": 23,
+  "base_feed_count": 69,
   "mcp_tools": [
     "list_supported_cities",
     "get_panchangam",

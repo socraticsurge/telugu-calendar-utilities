@@ -4,7 +4,7 @@
 export const CITY_GROUPS: Array<[string, string[]]> = [
   ['Telugu Heartland', ['Hyderabad', 'Vijayawada', 'Visakhapatnam', 'Tirupati', 'Warangal', 'Guntur', 'Nizamabad', 'Rajahmundry', 'Kurnool', 'Nellore']],
   ['Major Indian Metros', ['Bengaluru', 'Chennai', 'Mumbai', 'Delhi']],
-  ['International', ['Dallas', 'San Jose', 'San Francisco', 'Edison', 'New York', 'London', 'Sydney', 'Dubai']],
+  ['International', ['Dallas', 'San Jose', 'San Francisco', 'Edison', 'New York', 'Phoenix', 'London', 'Sydney', 'Dubai']],
 ];
 
 export interface CityLocation {
@@ -36,6 +36,7 @@ export const CITY_LOCATIONS: Readonly<Record<string, CityLocation>> = {
   'San Francisco': { latitude: 37.7749, longitude: -122.4194, timezone: 'America/Los_Angeles' },
   Edison: { latitude: 40.5187, longitude: -74.4121, timezone: 'America/New_York' },
   'New York': { latitude: 40.7128, longitude: -74.0060, timezone: 'America/New_York' },
+  Phoenix: { latitude: 33.4484, longitude: -112.0740, timezone: 'America/Phoenix' },
   London: { latitude: 51.5074, longitude: -0.1278, timezone: 'Europe/London' },
   Sydney: { latitude: -33.8688, longitude: 151.2093, timezone: 'Australia/Sydney' },
   Dubai: { latitude: 25.2048, longitude: 55.2708, timezone: 'Asia/Dubai' },
