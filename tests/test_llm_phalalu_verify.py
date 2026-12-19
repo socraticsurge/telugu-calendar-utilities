@@ -199,3 +199,63 @@ def test_generate_verified_fails_explicitly_when_retry_budget_is_zero(monkeypatc
 
 def test_llm_interpretation_has_a_distinct_provenance_claim():
     assert LLM_PHALALU_PROVENANCE == 'daily_horoscope.llm_interpretation'
+
+
+def _install_requests_stub(monkeypatch):
+    import sys
+    import types
+
+    class FakeHTTPError(Exception):
+        def __init__(self, msg, response=None):
+            super().__init__(msg)
+            self.response = response
+
+    stub = types.SimpleNamespace(
+        HTTPError=FakeHTTPError,
+        Response=types.SimpleNamespace,
+    )
+    monkeypatch.setitem(sys.modules, 'requests', stub)
+    return stub
+
+
+@pytest.mark.parametrize('status_code', [402, 429, 503])
+def test_generate_rasi_phalalu_falls_back_on_billing_quota_or_transient_error(
+    monkeypatch, status_code
+):
+    requests_stub = _install_requests_stub(monkeypatch)
+    all_rashis = _all_rashis()
+    valid_items = _base_items(all_rashis)
+    models_called = []
+
+    def fake_generate_verified(model, user_prompt, rashis):
+        models_called.append(model)
+        if model == llm_phalalu.PRIMARY_MODEL:
+            resp = requests_stub.Response(status_code=status_code)
+            raise requests_stub.HTTPError(f'{status_code} error', response=resp)
+        return copy.deepcopy(valid_items)
+
+    monkeypatch.setattr(llm_phalalu, '_generate_verified', fake_generate_verified)
+    positions = [
+        {'graha': graha, 'rasi': rasi, 'nakshatra': 'Ashwini', 'pada': 1}
+        for graha, rasi in _SKY.items()
+    ]
+    result = llm_phalalu.generate_rasi_phalalu('2026-12-19', positions)
+
+    assert models_called == [llm_phalalu.PRIMARY_MODEL, llm_phalalu.FALLBACK_MODEL]
+    assert result['model_used'] == llm_phalalu.FALLBACK_MODEL
+
+
+def test_generate_rasi_phalalu_reraises_bad_request_without_fallback(monkeypatch):
+    requests_stub = _install_requests_stub(monkeypatch)
+
+    def fake_generate_verified(model, user_prompt, rashis):
+        resp = requests_stub.Response(status_code=400)
+        raise requests_stub.HTTPError('400 bad request', response=resp)
+
+    monkeypatch.setattr(llm_phalalu, '_generate_verified', fake_generate_verified)
+    positions = [
+        {'graha': graha, 'rasi': rasi, 'nakshatra': 'Ashwini', 'pada': 1}
+        for graha, rasi in _SKY.items()
+    ]
+    with pytest.raises(requests_stub.HTTPError):
+        llm_phalalu.generate_rasi_phalalu('2026-12-19', positions)
