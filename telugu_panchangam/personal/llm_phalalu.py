@@ -156,6 +156,21 @@ class VerificationError(Exception):
     pass
 
 
+def _extract_candidate_text(payload: dict) -> str:
+    """Join non-thought text parts from the first Gemini candidate."""
+    candidates = payload.get('candidates') or []
+    if not candidates:
+        raise ValueError(f'No candidates returned by Gemini API: {payload!r}')
+    parts = (candidates[0].get('content') or {}).get('parts') or []
+    return ''.join(
+        part['text']
+        for part in parts
+        if isinstance(part, dict)
+        and not part.get('thought')
+        and isinstance(part.get('text'), str)
+    )
+
+
 def _post(model: str, body: dict) -> str:
     """POST to the Gemini REST API and return the text of the first candidate."""
     import requests  # lazy: only the network path needs the [llm] extra
@@ -169,10 +184,10 @@ def _post(model: str, body: dict) -> str:
             'x-goog-api-key': api_key,
         },
         json=body,
-        timeout=60,
+        timeout=120,
     )
     resp.raise_for_status()
-    return resp.json()['candidates'][0]['content']['parts'][0]['text']
+    return _extract_candidate_text(resp.json())
 
 
 _RETRYABLE = {429, 500, 502, 503, 504}
@@ -204,7 +219,7 @@ def _generate(model: str, user_prompt: str) -> list[dict]:
         'contents': [{'role': 'user', 'parts': [{'text': user_prompt}]}],
         'generationConfig': {
             'temperature': TEMPERATURE,
-            'maxOutputTokens': 8192,
+            'maxOutputTokens': 16384,
             'responseMimeType': 'application/json',
             'responseSchema': _SCHEMA,
         },
@@ -404,6 +419,12 @@ def generate_rasi_phalalu(date_str: str, positions: list[dict]) -> dict:
             raise
         print(
             f'Primary model unavailable (HTTP {status}) — falling back to {FALLBACK_MODEL}'
+        )
+        model_used = FALLBACK_MODEL
+        items = _generate_verified(FALLBACK_MODEL, user_prompt, all_rashis)
+    except (requests.RequestException, ValueError) as e:
+        print(
+            f'Primary model failed ({type(e).__name__}: {e}) — falling back to {FALLBACK_MODEL}'
         )
         model_used = FALLBACK_MODEL
         items = _generate_verified(FALLBACK_MODEL, user_prompt, all_rashis)
