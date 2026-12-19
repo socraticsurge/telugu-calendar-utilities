@@ -148,7 +148,7 @@ function tbNextGoodBeyondRange(profiles) {
 
 export function tbExtendTo(iso) {
   inpEl('tb-to').value = iso;
-  calcTarabalam();
+  void calcTarabalam();
 }
 
 function tbTarabalamProfileHeader(profile): string {

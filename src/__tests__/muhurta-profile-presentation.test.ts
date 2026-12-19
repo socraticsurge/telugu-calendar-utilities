@@ -327,6 +327,15 @@ describe('Muhurtam result presentation and share privacy', () => {
     expect(borrowingScopeDetail(
       'borrowing_money', dispositionBase, false,
     )).toContain('shared election baseline remain manual');
+    expect(borrowingScopeDetail(
+      'karnavedha', dispositionBase, false,
+    )).toContain('vacant-8th outcomes all resolved');
+    expect(borrowingScopeDetail(
+      'karnavedha', { ...dispositionBase, reviewGatedCount: 1 }, false,
+    )).toContain('unresolved fact');
+    expect(borrowingScopeDetail(
+      'karnavedha', { ...dispositionBase, candidateLimitReached: true }, false,
+    )).toContain('bounded candidate set');
   });
 
   test('keeps profile identity and natal evidence out of Muhurtam shares', () => {
