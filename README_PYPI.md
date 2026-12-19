@@ -166,13 +166,13 @@ Ascendant (Lagna) sign boundaries for the day — the rising sign on the eastern
 
 #### `list_supported_cities()`
 
-Returns the 22 pre-configured cities with name, latitude, longitude, timezone, and country. Call this first to discover valid city names and spellings.
+Returns the 23 pre-configured cities with name, latitude, longitude, timezone, and country. Call this first to discover valid city names and spellings.
 
 ---
 
 ## Cities and locations
 
-`city` accepts any of the 22 pre-configured cities (resolved instantly, no network) or any free-text city name (geocoded via OpenStreetMap). You can also bypass city lookup by passing `latitude`, `longitude`, and `timezone` directly.
+`city` accepts any of the 23 pre-configured cities (resolved instantly, no network) or any free-text city name (geocoded via OpenStreetMap). You can also bypass city lookup by passing `latitude`, `longitude`, and `timezone` directly.
 
 **Telugu Heartland** — Hyderabad, Vijayawada, Visakhapatnam, Tirupati, Warangal, Guntur, Nizamabad, Rajahmundry, Kurnool, Nellore
 

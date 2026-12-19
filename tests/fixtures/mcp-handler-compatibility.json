@@ -2,7 +2,7 @@
   "baseline_commit": "fe459236c718cacb2c787188b6261cb7f3ab58f8",
   "purpose": "Byte compatibility, not independent calculation accuracy.",
   "responses": {
-    "cities": "b0930fe50d00511cad116cd92b7dd34150cd3cf3a9d92a48d6aa344ff2276385",
+    "cities": "3f01c98216a97f48d2af50d63b1339543884f9cae8c3a29649e8322ea36ca858",
     "day": "ed0ad64ad322a52d319c0f1cac5d1a39e84a3dd74112dbc3742cafa0dce12e2a",
     "surya": "eef695217a3f539d1f829f0d5139dc192ba073da648a932814d2ba3de1faebd9",
     "vakya": "1a5fe2463a4946889eeb2507a4127129227d5ce81148bd46065405806c1f8792",

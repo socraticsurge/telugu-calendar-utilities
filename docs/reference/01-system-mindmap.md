@@ -94,7 +94,7 @@ mindmap
       ICS feeds
         generators/ics.py (dense)
         anga_variants.py (Ekadashi/Festivals/Moon-cycles)
-        generate.py (22 cities x 3 systems)
+        generate.py (23 cities x 3 systems)
       MCP server (17 tools)
         Per-day / Range / Calendars
         Personal / Gochara / Intraday

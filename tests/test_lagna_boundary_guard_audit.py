@@ -71,19 +71,19 @@ def test_committed_audit_report_covers_the_supported_product_envelope():
     assert report['schema_version'] == 1
     assert report['method']['dashaflow_reference_version'] == '1.1.0'
     assert scope['cities'] == [city.name for city in CITIES]
-    assert scope['city_count'] == len(CITIES) == 22
+    assert scope['city_count'] == len(CITIES) == 23
     assert scope['date_start'] == '2025-01-15'
     assert scope['date_end'] == '2032-12-15'
     assert scope['date_pattern'] == '15th of every month, inclusive'
     assert scope['sampled_date_count'] == 96
-    assert scope['city_date_count'] == 2_112
+    assert scope['city_date_count'] == 2_208
     assert scope['sign_transitions_per_city_date'] == 12
     assert guard == {
         'review_band_minutes_each_side': GUARD_MINUTES,
         'first_new_lagna_deadline_minutes': FIRST_NEW_MINUTE_LIMIT,
     }
-    assert results['transition_count'] == 2_112 * 12 == 25_344
-    assert sum(results['first_new_minute_offsets'].values()) == 25_344
+    assert results['transition_count'] == 2_208 * 12 == 26_496
+    assert sum(results['first_new_minute_offsets'].values()) == 26_496
     assert results['transitions_after_t_plus_2'] == 0
     assert results['max_abs_boundary_delta_minutes'] == pytest.approx(1.61088)
     assert results['guard_margin_minutes'] == pytest.approx(

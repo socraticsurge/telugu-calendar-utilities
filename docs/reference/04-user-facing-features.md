@@ -3,7 +3,7 @@
 Three surfaces, all built from the same engine output:
 
 1. **MCP server** — 17 tools (`mcp-server-panchangam` on PyPI)
-2. **ICS calendar feeds** — 22 cities × 3 systems, on GitHub Pages
+2. **ICS calendar feeds** — 23 cities × 3 systems, on GitHub Pages
 3. **Landing page** — `panchangam.astrochaganti.com`
 
 ---
@@ -15,7 +15,7 @@ decorator-registered tools wrapping logic in `mcp/tools.py`. Every tool returns 
 **JSON string**; failures return `{"error": "…"}`.
 
 **Location resolution** (`mcp/location.py`): a free-text `city` resolves first
-against the 22 pre-configured `CITIES` (instant, no network); unknown names fall
+against the 23 pre-configured `CITIES` (instant, no network); unknown names fall
 back to Nominatim/OpenStreetMap geocoding (10 s timeout) with timezone via
 `timezonefinder`. You can also pass `latitude`/`longitude`/`timezone` directly to
 skip lookup entirely.
@@ -65,7 +65,7 @@ skip lookup entirely.
 
 | Tool | Purpose |
 |------|---------|
-| **`list_supported_cities`** | The 22 pre-configured cities with lat/lon/timezone |
+| **`list_supported_cities`** | The 23 pre-configured cities with lat/lon/timezone |
 
 > **17 tools total.** Grouping mirrors the
 > [README_PYPI tool table](../../README_PYPI.md); this doc adds the parameter and
@@ -94,14 +94,14 @@ night Choghadiya, eclipse + Sutak, special yogas, and a specials summary.
 
 **Generation** (`generate.py`): `generate_feeds(out, start, end, systems, cities)`
 precomputes eclipses once, then loops systems × cities × days →
-`{city_slug}-{system}.ics`. **22 cities × 3 systems = 66 feeds**, regenerated
+`{city_slug}-{system}.ics`. **23 cities × 3 systems = 69 feeds**, regenerated
 monthly by GitHub Actions covering ~18 months ahead, served as static files from
 GitHub Pages (`webcal://` subscriptions, zero hosting cost).
 
 ```mermaid
 flowchart LR
     CRON["GitHub Actions<br/>(monthly cron)"] --> GEN["python -m telugu_panchangam.generate"]
-    GEN -->|"22 cities × 3 systems"| ICS["66 × .ics"]
+    GEN -->|"23 cities × 3 systems"| ICS["69 × .ics"]
     ICS --> PAGES["GitHub Pages<br/>panchangam.astrochaganti.com"]
     PAGES -->|"webcal://"| SUB["Google / Apple / Outlook"]
 ```

@@ -10,7 +10,7 @@
     "transition_selection": "first 12 emitted sign advances: one complete zodiac cycle with each distinct Lagna boundary represented once"
   },
   "scope": {
-    "city_count": 22,
+    "city_count": 23,
     "cities": [
       "Hyderabad",
       "Vijayawada",
@@ -31,6 +31,7 @@
       "San Francisco",
       "Edison",
       "New York",
+      "Phoenix",
       "London",
       "Sydney",
       "Dubai"
@@ -39,7 +40,7 @@
     "date_end": "2032-12-15",
     "date_pattern": "15th of every month, inclusive",
     "sampled_date_count": 96,
-    "city_date_count": 2112,
+    "city_date_count": 2208,
     "sign_transitions_per_city_date": 12
   },
   "guard": {
@@ -47,11 +48,11 @@
     "first_new_lagna_deadline_minutes": 2
   },
   "results": {
-    "transition_count": 25344,
+    "transition_count": 26496,
     "first_new_minute_offsets": {
-      "0": 3338,
-      "1": 18861,
-      "2": 3145
+      "0": 3521,
+      "1": 19699,
+      "2": 3276
     },
     "transitions_after_t_plus_2": 0,
     "max_abs_boundary_delta_minutes": 1.61088,
@@ -72,5 +73,5 @@
       "to_offset": 182
     }
   },
-  "runtime_seconds": 18.843272
+  "runtime_seconds": 25.285289
 }

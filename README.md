@@ -1,6 +1,6 @@
 # Telugu Panchangam Calendar Feeds
 
-Subscribable Telugu Panchangam feeds for 22 cities — delivered as `.ics` files you can add to Google Calendar, Apple Calendar, or Outlook.
+Subscribable Telugu Panchangam feeds for 23 cities — delivered as `.ics` files you can add to Google Calendar, Apple Calendar, or Outlook.
 
 Every day appears as an all-day event (no calendar blocking) with full Panchangam details in the description. Festival days — Ugadi, Vinayaka Chavithi, Deepavali, Maha Shivaratri, the Sankranti cluster, and 30+ more — are marked with 🪔 in the title; other special days (Ekadashi, Amavasya, Pournami, Pradosham, Sankranti, Eclipses) with ⚡.
 
@@ -130,7 +130,7 @@ claude mcp add panchangam -- uvx mcp-server-panchangam
 
 | Tool | Description |
 |------|-------------|
-| `list_supported_cities` | 22 pre-configured cities with lat/lon/timezone |
+| `list_supported_cities` | 23 pre-configured cities with lat/lon/timezone |
 
 All tools accept any free-text city name. Pre-configured cities resolve instantly; any other city is geocoded via OpenStreetMap. You can also pass `latitude`, `longitude`, and `timezone` directly.
 
@@ -142,7 +142,7 @@ Feeds are generated on the 1st of every month via GitHub Actions, covering 18 mo
 
 ```
 GitHub Actions (monthly cron)
-  → python -m telugu_panchangam.generate   (22 cities × 3 systems = 66 feeds)
+  → python -m telugu_panchangam.generate   (23 cities × 3 systems = 69 feeds)
   → feeds/*.ics
   → GitHub Pages (webcal:// subscriptions)
 ```

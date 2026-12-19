@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
             ('tools/check_documentation_freshness.py',),
             (
                     'Documentation facts current: 69 computations, 17 MCP tools, '
-                '22 cities, 35 Muhurtam profiles.\n'
+                '23 cities, 35 Muhurtam profiles.\n'
             ),
         ),
         (

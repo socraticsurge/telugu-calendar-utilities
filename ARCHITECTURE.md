@@ -173,7 +173,7 @@ engine output but render to different audiences.
 | Surface | Form | Built by |
 |---|---|---|
 | `panchangam.astrochaganti.com` (landing page) | static HTML + JS, served by GitHub Pages | Vite + TypeScript build from root `index.html` + `src/` (Phase 3 migration); deployed by `.github/workflows/deploy-landing.yml` |
-| `webcal://` subscriber feeds (22 cities × 3 systems) | static `.ics` files in `public/feeds/` | `python -m telugu_panchangam.generate` (monthly, via `.github/workflows/generate.yml`) |
+| `webcal://` subscriber feeds (23 cities × 3 systems) | static `.ics` files in `public/feeds/` | `python -m telugu_panchangam.generate` (monthly, via `.github/workflows/generate.yml`) |
 | `mcp-server-panchangam` on PyPI | Python package, stdio MCP server | `pyproject.toml` + `telugu_panchangam/mcp/`; published by `.github/workflows/publish.yml` on tag push |
 
 The MCP registry (`io.github.socraticsurge/panchangam`) reads

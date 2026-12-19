@@ -23,7 +23,7 @@ engine emits one canonical object — `PanchangamDay`. Everything else is a
 **consumer** of that object: a muhurta (electional-timing) scorer, a Tarabalam /
 Gochara / Rasi-Phalalu personal layer, a set of standalone jyotisha calendars
 (combustion, planetary war, ingress, eclipse, panchanga-shuddhi), an ICS
-calendar-feed generator (22 cities × 3 systems), and an MCP server exposing
+calendar-feed generator (23 cities × 3 systems), and an MCP server exposing
 **17 tools**. It ships to three surfaces: a landing page, webcal feeds, and a
 PyPI MCP package.
 
