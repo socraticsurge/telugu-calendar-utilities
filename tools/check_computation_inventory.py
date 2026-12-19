@@ -247,6 +247,44 @@ def _record_label(
     return record_id
 
 
+def _is_blank_string(value: Any) -> bool:
+    return not isinstance(value, str) or not value.strip()
+
+
+def _validate_required_strings(
+    label: str, record: dict[str, Any], errors: list[str]
+) -> None:
+    for field_name in ('title', 'summary', 'time_basis'):
+        if _is_blank_string(record.get(field_name)):
+            errors.append(f'{label}.{field_name} must be a non-empty string')
+
+
+def _validate_record_vocabularies(
+    label: str,
+    record: dict[str, Any],
+    vocabularies: dict[str, Any],
+    errors: list[str],
+) -> None:
+    for field_name, vocabulary in (
+        ('owning_layer', 'owning_layers'),
+        ('claim_kind', 'claim_kinds'),
+    ):
+        if record.get(field_name) not in vocabularies.get(vocabulary, []):
+            errors.append(f'{label}.{field_name} is outside {vocabulary}')
+    allowed_surfaces = set(vocabularies.get('surfaces', []))
+    for surface in record.get('surfaces', []):
+        if surface not in allowed_surfaces:
+            errors.append(f'{label}.surfaces contains unknown value: {surface}')
+
+
+def _validate_record_lists(
+    label: str, record: dict[str, Any], errors: list[str]
+) -> None:
+    for field_name in ('inputs', 'outputs', 'surfaces', 'limitations'):
+        if not _is_string_list(record.get(field_name)):
+            errors.append(f'{label}.{field_name} must be a non-empty string list')
+
+
 def _validate_record_fields(
     label: str,
     record: dict[str, Any],
@@ -256,24 +294,9 @@ def _validate_record_fields(
     missing = _REQUIRED_RECORD_FIELDS - set(record)
     if missing:
         state.errors.append(f'{label}: missing fields: {", ".join(sorted(missing))}')
-    for field_name in ('title', 'summary', 'time_basis'):
-        value = record.get(field_name)
-        if not isinstance(value, str) or not value.strip():
-            state.errors.append(f'{label}.{field_name} must be a non-empty string')
-    for field_name, vocabulary in (
-        ('owning_layer', 'owning_layers'),
-        ('claim_kind', 'claim_kinds'),
-    ):
-        if record.get(field_name) not in vocabularies.get(vocabulary, []):
-            state.errors.append(f'{label}.{field_name} is outside {vocabulary}')
-    for field_name in ('inputs', 'outputs', 'surfaces', 'limitations'):
-        if not _is_string_list(record.get(field_name)):
-            state.errors.append(
-                f'{label}.{field_name} must be a non-empty string list'
-            )
-    for surface in record.get('surfaces', []):
-        if surface not in vocabularies.get('surfaces', []):
-            state.errors.append(f'{label}.surfaces contains unknown value: {surface}')
+    _validate_required_strings(label, record, state.errors)
+    _validate_record_vocabularies(label, record, vocabularies, state.errors)
+    _validate_record_lists(label, record, state.errors)
     _validate_method(label, record.get('method'), vocabularies, state.errors)
 
 
@@ -337,7 +360,7 @@ def _validate_tests(
         state.errors.append(f'{label}.tests must be a string list')
         tests = []
     test_gap = record.get('test_gap')
-    if not tests and (not isinstance(test_gap, str) or not test_gap.strip()):
+    if not tests and _is_blank_string(test_gap):
         state.errors.append(f'{label} needs at least one test or a visible test_gap')
     for path_value in tests:
         relative = Path(path_value)
@@ -349,41 +372,58 @@ def _validate_tests(
             state.errors.append(f'{label}.tests path does not exist: {path_value}')
 
 
-def _validate_record_provenance(
+def _validate_provenance_vocab_field(
     label: str,
-    record: dict[str, Any],
-    vocabularies: dict[str, Any],
-    provenance_claims: set[str],
-    state: _RegistryState,
+    provenance: dict[str, Any],
+    field_name: str,
+    allowed_values: list[str],
+    errors: list[str],
 ) -> None:
-    provenance = record.get('provenance')
-    if not isinstance(provenance, dict):
-        state.errors.append(f'{label}.provenance must be an object')
+    values = provenance.get(field_name)
+    if not _is_string_list(values):
+        errors.append(f'{label}.provenance.{field_name} must be non-empty')
         return
-    for field_name, vocabulary in (
-        ('evidence_classes', 'evidence_classes'),
-        ('verification_states', 'verification_states'),
-    ):
-        values = provenance.get(field_name)
-        if not _is_string_list(values):
-            state.errors.append(f'{label}.provenance.{field_name} must be non-empty')
-            continue
-        unknown = set(values) - set(vocabularies.get(vocabulary, []))
-        if unknown:
-            state.errors.append(
-                f'{label}.provenance.{field_name} contains unknown values: '
-                + ', '.join(sorted(unknown))
-            )
+    unknown = set(values) - set(allowed_values)
+    if unknown:
+        errors.append(
+            f'{label}.provenance.{field_name} contains unknown values: '
+            + ', '.join(sorted(unknown))
+        )
+
+
+def _validate_provenance_claims(
+    label: str,
+    provenance: dict[str, Any],
+    provenance_claims: set[str],
+    errors: list[str],
+) -> None:
     claim_ids = provenance.get('claim_ids')
     if not _is_string_list(claim_ids, allow_empty=True):
-        state.errors.append(f'{label}.provenance.claim_ids must be a string list')
+        errors.append(f'{label}.provenance.claim_ids must be a string list')
         claim_ids = []
     for claim_id in claim_ids:
         if claim_id not in provenance_claims:
-            state.errors.append(f'{label}: unknown provenance claim id: {claim_id}')
-    note = provenance.get('note')
-    if not claim_ids and (not isinstance(note, str) or not note.strip()):
-        state.errors.append(f'{label}: provenance without claim_ids needs a note')
+            errors.append(f'{label}: unknown provenance claim id: {claim_id}')
+    if not claim_ids and _is_blank_string(provenance.get('note')):
+        errors.append(f'{label}: provenance without claim_ids needs a note')
+
+
+def _validate_record_provenance(
+    label: str,
+    record: dict[str, Any],
+    context: tuple[dict[str, Any], set[str]],
+    errors: list[str],
+) -> None:
+    provenance = record.get('provenance')
+    if not isinstance(provenance, dict):
+        errors.append(f'{label}.provenance must be an object')
+        return
+    vocabularies, provenance_claims = context
+    for field_name in ('evidence_classes', 'verification_states'):
+        _validate_provenance_vocab_field(
+            label, provenance, field_name, vocabularies.get(field_name, []), errors
+        )
+    _validate_provenance_claims(label, provenance, provenance_claims, errors)
 
 
 def _validate_records(
@@ -406,7 +446,7 @@ def _validate_records(
         _validate_implementations(label, record, vocabularies, state)
         _validate_tests(label, record, state)
         _validate_record_provenance(
-            label, record, vocabularies, provenance_claims, state
+            label, record, (vocabularies, provenance_claims), state.errors
         )
 
 

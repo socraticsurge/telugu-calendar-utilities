@@ -83,6 +83,43 @@ export class GuestProfileStoreError extends Error {
   }
 }
 
+function isValidCommitRecord(
+  record: Record<string, unknown>,
+): record is { schemaVersion: number; revision: string; baseText: string } {
+  return record.schemaVersion === GUEST_PROFILE_COMMIT_SCHEMA_VERSION
+    && validRevision(record.revision)
+    && typeof record.baseText === 'string'
+    && hasExactKeys(record, ['schemaVersion', 'revision', 'baseText']);
+}
+
+function isUnsupportedEnvelopeVersion(version: unknown): boolean {
+  return typeof version !== 'number'
+    || !Number.isFinite(version)
+    || version > GUEST_BIRTH_PROFILE_SCHEMA_VERSION;
+}
+
+function hasExpectedEnvelopeProfiles(envelope: Record<string, unknown>): boolean {
+  return envelope.schemaVersion === GUEST_BIRTH_PROFILE_SCHEMA_VERSION
+    && isRecord(envelope.profiles);
+}
+
+function hasValidEnvelopeKeysAndRevision(envelope: Record<string, unknown>): boolean {
+  const keys = envelope.revision === undefined
+    ? ['schemaVersion', 'profiles']
+    : ['schemaVersion', 'revision', 'profiles'];
+  if (!hasExactKeys(envelope, keys)) return false;
+  return envelope.revision === undefined || validRevision(envelope.revision);
+}
+
+function matchesBaseProfileTriplet(
+  record: StoredBirthProfileRecord,
+  profile: GuestProfile,
+): boolean {
+  return record.nakshatra === profile.nakshatra
+    && Number(record.pada) === profile.pada
+    && record.lagna === profile.lagna;
+}
+
 export class GuestProfileStore {
   private profiles: GuestProfile[] = [];
   private persistence: ProfilePersistence = 'persistent';
@@ -400,12 +437,7 @@ export class GuestProfileStore {
       return undefined;
     }
     const record = value as Record<string, unknown>;
-    if (
-      record.schemaVersion !== GUEST_PROFILE_COMMIT_SCHEMA_VERSION
-      || !validRevision(record.revision)
-      || typeof record.baseText !== 'string'
-      || !hasExactKeys(record, ['schemaVersion', 'revision', 'baseText'])
-    ) {
+    if (!isValidCommitRecord(record)) {
       this.persistence = 'memory';
       this.issue = 'unsupported-storage-version';
       return undefined;
@@ -432,25 +464,17 @@ export class GuestProfileStore {
       return null;
     }
     const envelope = value as Record<string, unknown>;
-    const version = envelope.schemaVersion;
-    if (typeof version !== 'number' || !Number.isFinite(version)
-      || version > GUEST_BIRTH_PROFILE_SCHEMA_VERSION) {
+    if (isUnsupportedEnvelopeVersion(envelope.schemaVersion)) {
       this.persistence = 'memory';
       this.issue = 'unsupported-storage-version';
       return null;
     }
-    if (version !== GUEST_BIRTH_PROFILE_SCHEMA_VERSION
-      || !envelope.profiles || typeof envelope.profiles !== 'object'
-      || Array.isArray(envelope.profiles)) {
+    if (!hasExpectedEnvelopeProfiles(envelope)) {
       this.issue = 'malformed-birth-storage';
       this.clearBirthProfileExtensions();
       return null;
     }
-    const envelopeKeys = envelope.revision === undefined
-      ? ['schemaVersion', 'profiles']
-      : ['schemaVersion', 'revision', 'profiles'];
-    if (!hasExactKeys(envelope, envelopeKeys)
-      || (envelope.revision !== undefined && !validRevision(envelope.revision))) {
+    if (!hasValidEnvelopeKeysAndRevision(envelope)) {
       this.persistence = 'memory';
       this.issue = 'unsupported-storage-version';
       return null;
@@ -466,11 +490,7 @@ export class GuestProfileStore {
       const extension = extensions[profile.id];
       if (!extension) return profile;
       const record = extension as StoredBirthProfileRecord;
-      if (
-        record.nakshatra !== profile.nakshatra
-        || Number(record.pada) !== profile.pada
-        || record.lagna !== profile.lagna
-      ) {
+      if (!matchesBaseProfileTriplet(record, profile)) {
         extensionMismatch = true;
         return profile;
       }
@@ -502,57 +522,49 @@ export class GuestProfileStore {
       && commit.baseText === baseText;
   }
 
+  private verifyExtensionEligibility(
+    extensions: Record<string, unknown>,
+    migration: StoredProfileMigration,
+  ): boolean {
+    if (Object.values(extensions).some(extension => !isOwnedBirthProfileRecord(extension))) {
+      return false;
+    }
+    return Object.keys(extensions).every(id =>
+      !migration.ambiguousStoredIds.has(id) && migration.extensionEligibleIds.has(id));
+  }
+
   private loadBirthProfileExtensions(
     initial: boolean,
     baseText: string,
     migration: StoredProfileMigration,
     baseHasUnsupportedRows: boolean,
   ): BirthProfileLoadResult {
-    const noUpgrade: BirthProfileLoadResult = {
-      needsUpgrade: false,
-      suppressPersist: false,
-    };
+    const blocked: BirthProfileLoadResult = { needsUpgrade: false, suppressPersist: true };
     const storage = this.readBirthProfileStorage(initial);
-    if (!storage) return { ...noUpgrade, suppressPersist: true };
+    if (!storage) return blocked;
     const commit = this.parseStoredCommit(storage.commitText);
-    if (commit === undefined) return { ...noUpgrade, suppressPersist: true };
-    if (!storage.rawText) {
-      return this.missingBirthEnvelopeResult(commit);
-    }
+    if (commit === undefined) return blocked;
+    if (!storage.rawText) return this.missingBirthEnvelopeResult(commit);
+
     const envelope = this.parseBirthProfileEnvelope(storage.rawText);
-    if (!envelope) return { ...noUpgrade, suppressPersist: true };
+    if (!envelope) return blocked;
     const extensions = envelope.profiles as Record<string, unknown>;
-    if (baseHasUnsupportedRows && Object.keys(extensions).length > 0) {
-      return { ...noUpgrade, suppressPersist: true };
-    }
+    if (baseHasUnsupportedRows && Object.keys(extensions).length > 0) return blocked;
 
-    if (Object.values(extensions).some(extension => !isOwnedBirthProfileRecord(extension))) {
+    if (!this.verifyExtensionEligibility(extensions, migration)) {
       this.persistence = 'memory';
       this.issue = 'unsupported-storage-version';
-      return { ...noUpgrade, suppressPersist: true };
+      return blocked;
     }
-
     const envelopeRevision = envelope.revision;
-    const isLegacyEnvelope = envelopeRevision === undefined && commit === null;
-    if (!this.acceptBirthRevision(commit, envelopeRevision, baseText)) {
-      return { ...noUpgrade, suppressPersist: true };
-    }
-
-    const extensionIds = Object.keys(extensions);
-    if (extensionIds.some(id =>
-      migration.ambiguousStoredIds.has(id)
-      || !migration.extensionEligibleIds.has(id))) {
-      this.persistence = 'memory';
-      this.issue = 'unsupported-storage-version';
-      return { ...noUpgrade, suppressPersist: true };
-    }
+    if (!this.acceptBirthRevision(commit, envelopeRevision, baseText)) return blocked;
 
     if (!this.mergeBirthProfileExtensions(extensions)) {
       this.issue = 'uncommitted-birth-storage';
-      return { ...noUpgrade, suppressPersist: true };
+      return blocked;
     }
     return {
-      needsUpgrade: isLegacyEnvelope,
+      needsUpgrade: envelopeRevision === undefined && commit === null,
       suppressPersist: false,
     };
   }

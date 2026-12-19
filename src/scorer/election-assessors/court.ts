@@ -168,30 +168,36 @@ export interface CourtPeacePatternCoverage {
   budgetExhausted: boolean;
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+}
+
+function isValidRashiDegree(degree: unknown): degree is number {
+  return typeof degree === 'number' && Number.isFinite(degree) && degree >= 0 && degree < 30;
+}
+
+function hasBooleanFields(value: unknown, keys: readonly string[]): boolean {
+  if (!isPlainObject(value)) return false;
+  return keys.every(key => typeof value[key] === 'boolean');
+}
+
 function exactLagna(
   chart: ElectionChartSnapshot | null | undefined,
 ): { rashi: string; degree: number } | null {
-  if (!chart || typeof chart !== 'object' || Array.isArray(chart)) return null;
-  const lagna = chart.lagna;
-  if (
-    !lagna || typeof lagna !== 'object' || Array.isArray(lagna)
-    || !RASI_NAMES.includes(lagna.rashi)
-    || typeof lagna.degree !== 'number' || !Number.isFinite(lagna.degree)
-    || lagna.degree < 0 || lagna.degree >= 30
-  ) return null;
-  return { rashi: lagna.rashi, degree: lagna.degree };
+  if (!isPlainObject(chart) || !isPlainObject(chart.lagna)) return null;
+  const { rashi, degree } = chart.lagna;
+  if (typeof rashi !== 'string' || !RASI_NAMES.includes(rashi) || !isValidRashiDegree(degree)) {
+    return null;
+  }
+  return { rashi, degree };
 }
 
-export function evaluateCourtMeshaD1D9(
-  chart: ElectionChartSnapshot | null,
-  options: CourtMeshaD1D9Options = {},
-): PrimitiveOutcome {
-  if (
-    (options.supportedSystem !== undefined
-      && typeof options.supportedSystem !== 'boolean')
-    || (options.lagnaAuthorityUncertain !== undefined
-      && typeof options.lagnaAuthorityUncertain !== 'boolean')
-  ) {
+function isOptionalBoolean(value: unknown): boolean {
+  return value === undefined || typeof value === 'boolean';
+}
+
+function precheckCourtMeshaOptions(options: CourtMeshaD1D9Options): PrimitiveOutcome | null {
+  if (!isOptionalBoolean(options.supportedSystem) || !isOptionalBoolean(options.lagnaAuthorityUncertain)) {
     return {
       status: 'unknown',
       evidence: ['The Court D1/D9 evaluator configuration is malformed.'],
@@ -226,7 +232,13 @@ export function evaluateCourtMeshaD1D9(
       evidence: ['The authoritative local D1 Lagna is Mesha; D9 is not needed.'],
     };
   }
+  return null;
+}
 
+function evaluateSidecarMeshaNavamsa(
+  chart: ElectionChartSnapshot | null,
+  d1Rashi: string,
+): PrimitiveOutcome {
   const lagna = exactLagna(chart);
   if (!lagna) {
     return {
@@ -242,7 +254,6 @@ export function evaluateCourtMeshaD1D9(
       ],
     };
   }
-
   const d9Rashi = navamsaRashi({
     name: 'Lagna',
     rashi: lagna.rashi,
@@ -274,6 +285,15 @@ export function evaluateCourtMeshaD1D9(
   };
 }
 
+export function evaluateCourtMeshaD1D9(
+  chart: ElectionChartSnapshot | null,
+  options: CourtMeshaD1D9Options = {},
+): PrimitiveOutcome {
+  const precheck = precheckCourtMeshaOptions(options);
+  if (precheck) return precheck;
+  return evaluateSidecarMeshaNavamsa(chart, options.authoritativeD1Rashi as string);
+}
+
 export function courtMeshaAdmissionKind(
   authoritativeD1Rashi: string | null | undefined,
   d9Outcome: PrimitiveOutcome | null = null,
@@ -300,12 +320,16 @@ function validOutcome(sample: PrimitiveOutcome | undefined): boolean {
 function validCoverage(
   coverage: CourtMeshaD1D9Coverage | null | undefined,
 ): coverage is CourtMeshaD1D9Coverage {
-  return Boolean(
-    coverage && typeof coverage === 'object' && !Array.isArray(coverage)
-    && typeof coverage.localLagnaTransitionsComplete === 'boolean'
-    && typeof coverage.lagnaNavamsaTransitionsComplete === 'boolean'
-    && typeof coverage.budgetExhausted === 'boolean',
-  );
+  return hasBooleanFields(coverage, [
+    'localLagnaTransitionsComplete',
+    'lagnaNavamsaTransitionsComplete',
+    'budgetExhausted',
+  ]);
+}
+
+function allSamplesValid(samples: readonly PrimitiveOutcome[]): boolean {
+  return Array.isArray(samples)
+    && Array.from({ length: samples.length }, (_, index) => samples[index]).every(validOutcome);
 }
 
 interface CourtRejectWindowCoverage {
@@ -327,11 +351,7 @@ function aggregateCourtWindow(
     ? samples.find(sample => sample?.status === 'fail')
     : undefined;
   if (failed) return failed;
-  if (
-    !Array.isArray(samples)
-    || Array.from({ length: samples.length }, (_, index) => samples[index])
-      .some(sample => !validOutcome(sample))
-  ) {
+  if (!allSamplesValid(samples)) {
     return {
       status: 'unknown',
       evidence: ['Represented chart states are malformed or incomplete.'],
@@ -388,25 +408,23 @@ export function aggregateCourtMeshaD1D9Window(
   );
 }
 
+function hasCompletePlanetList(chart: unknown): boolean {
+  if (!isPlainObject(chart) || !Array.isArray(chart.planets)) return false;
+  const planets = chart.planets;
+  return Array.from({ length: planets.length }, (_, index) => planets[index]).every(Boolean);
+}
+
 export function evaluateCourtSixthHouseNaturalMalefic(
   chart: ElectionChartSnapshot,
   options: { houseFrameUncertain?: boolean } = {},
 ): PrimitiveOutcome {
-  if (
-    options.houseFrameUncertain !== undefined
-    && typeof options.houseFrameUncertain !== 'boolean'
-  ) {
+  if (!isOptionalBoolean(options.houseFrameUncertain)) {
     return {
       status: 'unknown',
       evidence: ['The Court sixth-house evaluator configuration is malformed.'],
     };
   }
-  if (
-    !chart || typeof chart !== 'object' || Array.isArray(chart)
-    || !Array.isArray(chart.planets)
-    || Array.from({ length: chart.planets.length }, (_, index) => chart.planets[index])
-      .some(planet => !planet)
-  ) {
+  if (!hasCompletePlanetList(chart)) {
     return {
       status: 'unknown',
       evidence: ['Complete canonical nine-graha facts are unavailable or invalid.'],
@@ -426,7 +444,7 @@ export function evaluateCourtSixthHouseNaturalMalefic(
 export function courtSixthHouseCandidateDisposition(
   outcome: PrimitiveOutcome,
 ): 'reject' | 'retain' | 'review' {
-  if (!outcome || typeof outcome !== 'object' || Array.isArray(outcome)) return 'review';
+  if (!isPlainObject(outcome)) return 'review';
   if (outcome.status === 'fail') return 'reject';
   if (outcome.status === 'pass') return 'retain';
   return 'review';
@@ -435,14 +453,13 @@ export function courtSixthHouseCandidateDisposition(
 function validCourtSixthHouseCoverage(
   coverage: CourtSixthHouseNaturalMaleficCoverage | null | undefined,
 ): coverage is CourtSixthHouseNaturalMaleficCoverage {
-  return Boolean(
-    coverage && typeof coverage === 'object' && !Array.isArray(coverage)
-    && typeof coverage.localLagnaTransitionsComplete === 'boolean'
-    && typeof coverage.grahaRasiTransitionsComplete === 'boolean'
-    && typeof coverage.chandraPhaseTransitionsComplete === 'boolean'
-    && typeof coverage.budhaAssociationTransitionsComplete === 'boolean'
-    && typeof coverage.budgetExhausted === 'boolean',
-  );
+  return hasBooleanFields(coverage, [
+    'localLagnaTransitionsComplete',
+    'grahaRasiTransitionsComplete',
+    'chandraPhaseTransitionsComplete',
+    'budhaAssociationTransitionsComplete',
+    'budgetExhausted',
+  ]);
 }
 
 export function aggregateCourtSixthHouseNaturalMaleficWindow(
@@ -472,12 +489,7 @@ export function evaluateCourtLagnaSixthLordSeparation(
     lagnaAuthorityUncertain?: boolean;
   } = {},
 ): PrimitiveOutcome {
-  if (
-    !options || typeof options !== 'object' || Array.isArray(options)
-    || (options.lagnaAuthorityUncertain !== undefined
-    && typeof options.lagnaAuthorityUncertain !== 'boolean'
-    )
-  ) {
+  if (!isPlainObject(options) || !isOptionalBoolean(options.lagnaAuthorityUncertain)) {
     return {
       status: 'unknown',
       evidence: ['The Court lord-separation evaluator configuration is malformed.'],
@@ -509,13 +521,12 @@ export function evaluateCourtLagnaSixthLordSeparation(
 function validCourtLagnaSixthLordCoverage(
   coverage: CourtLagnaSixthLordSeparationCoverage | null | undefined,
 ): coverage is CourtLagnaSixthLordSeparationCoverage {
-  return Boolean(
-    coverage && typeof coverage === 'object' && !Array.isArray(coverage)
-    && typeof coverage.localLagnaTransitionsComplete === 'boolean'
-    && typeof coverage.lagnaLordRasiTransitionsComplete === 'boolean'
-    && typeof coverage.sixthLordRasiTransitionsComplete === 'boolean'
-    && typeof coverage.budgetExhausted === 'boolean',
-  );
+  return hasBooleanFields(coverage, [
+    'localLagnaTransitionsComplete',
+    'lagnaLordRasiTransitionsComplete',
+    'sixthLordRasiTransitionsComplete',
+    'budgetExhausted',
+  ]);
 }
 
 export function aggregateCourtLagnaSixthLordSeparationWindow(
@@ -547,26 +558,21 @@ export function evaluateCourtPeacePattern(
 function validCourtPeacePatternCoverage(
   coverage: CourtPeacePatternCoverage | null | undefined,
 ): coverage is CourtPeacePatternCoverage {
-  return Boolean(
-    coverage && typeof coverage === 'object' && !Array.isArray(coverage)
-    && typeof coverage.localLagnaTransitionsComplete === 'boolean'
-    && typeof coverage.grahaRasiTransitionsComplete === 'boolean'
-    && typeof coverage.chandraPhaseTransitionsComplete === 'boolean'
-    && typeof coverage.budhaAssociationTransitionsComplete === 'boolean'
-    && typeof coverage.fullAspectTransitionsComplete === 'boolean'
-    && typeof coverage.budgetExhausted === 'boolean',
-  );
+  return hasBooleanFields(coverage, [
+    'localLagnaTransitionsComplete',
+    'grahaRasiTransitionsComplete',
+    'chandraPhaseTransitionsComplete',
+    'budhaAssociationTransitionsComplete',
+    'fullAspectTransitionsComplete',
+    'budgetExhausted',
+  ]);
 }
 
 export function aggregateCourtPeacePatternWindow(
   samples: readonly PrimitiveOutcome[],
   coverage: CourtPeacePatternCoverage,
 ): PrimitiveOutcome {
-  if (
-    !Array.isArray(samples)
-    || Array.from({ length: samples.length }, (_, index) => samples[index])
-      .some(sample => !validOutcome(sample))
-  ) {
+  if (!allSamplesValid(samples)) {
     return {
       status: 'unknown',
       evidence: ['Represented chart states are malformed or incomplete.'],

@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from copy import deepcopy
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
@@ -305,30 +305,32 @@ PRODUCT_POLICY_MANUAL_IDS = frozenset({
 })
 
 
+_FIELD_OPTIONAL_KEYS = frozenset({
+    'implementation_note',
+    'rule_id',
+    'implementation_owner',
+    'interpretation_policy_claim_id',
+})
+
+
 def _field(
     predicate_class: str,
     ranking_effect: str,
     rationale: str,
-    *,
-    implementation_note: str | None = None,
-    rule_id: str | None = None,
-    implementation_owner: str | None = None,
-    interpretation_policy_claim_id: str | None = None,
+    **metadata: str | None,
 ) -> dict[str, str]:
+    unexpected = set(metadata) - _FIELD_OPTIONAL_KEYS
+    if unexpected:
+        raise TypeError(f'Unexpected _field metadata keys: {sorted(unexpected)}')
     result = {
         'predicate_class': predicate_class,
         'ranking_effect': ranking_effect,
         'automation_rationale': rationale,
     }
-    if implementation_note:
-        result['implementation_note'] = implementation_note
-    if rule_id:
-        result['rule_id'] = rule_id
-    if implementation_owner:
-        result['implementation_owner'] = implementation_owner
-    if interpretation_policy_claim_id:
-        result['interpretation_policy_claim_id'] = (
-            interpretation_policy_claim_id)
+    for key in _FIELD_OPTIONAL_KEYS:
+        value = metadata.get(key)
+        if value:
+            result[key] = value
     return result
 
 
@@ -1291,14 +1293,84 @@ def _row_counts(rows: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
     }
 
 
+def _count_rows_with_prefix(
+    rows: list[dict[str, Any]], prefix: str
+) -> int:
+    return sum(row['predicate_class'].startswith(prefix) for row in rows)
+
+
+def _build_crosswalk_counts(
+    activities: list[dict[str, Any]],
+    browser_activity_count: int,
+    expert_activity_count: int,
+    rows: list[dict[str, Any]],
+) -> dict[str, Any]:
+    counts = _row_counts(rows)
+    return {
+        'activities': len(activities),
+        'browser_activities': browser_activity_count,
+        'python_mcp_only_activities': expert_activity_count,
+        'rows': len(rows),
+        'deterministic_panchangam_rows': _count_rows_with_prefix(
+            rows, _PANCHANGAM_PREDICATE_PREFIX),
+        'personal_rule_rows': _count_rows_with_prefix(rows, 'personal.'),
+        'election_chart_rule_rows': _count_rows_with_prefix(
+            rows, 'election-chart.'),
+        'manual_display_rows': sum(
+            row['predicate_class'] == _MANUAL_DISPLAY_ROW for row in rows),
+        'by_predicate_class': counts['class'],
+        'by_implementation_status': counts['status'],
+        'by_authority_status': counts['authority'],
+        'deterministic_by_authority_role': counts['role'],
+    }
+
+
+def _build_expert_scope(
+    builder: _CrosswalkBuilder,
+    expert_activities: tuple[str, ...],
+) -> dict[str, Any]:
+    expert_pairs = [
+        builder.add_expert_activity(activity)
+        for activity in expert_activities
+    ]
+    expert_activity_rows = [summary for summary, _rows in expert_pairs]
+    expert_rows = [
+        row for _summary, activity_rows in expert_pairs for row in activity_rows
+    ]
+    _validate_expert_rows(expert_rows, builder.seen_rule_ids)
+    return {
+        'description': (
+            'Canonical Python/MCP activity profiles that are not '
+            'currently offered by the browser selector.'),
+        'counts': {
+            'activities': len(expert_activity_rows),
+            'rows': len(expert_rows),
+            'deterministic_panchangam_rows': _count_rows_with_prefix(
+                expert_rows, _PANCHANGAM_PREDICATE_PREFIX),
+            'manual_display_rows': sum(
+                row['predicate_class'] == _MANUAL_DISPLAY_ROW
+                for row in expert_rows),
+        },
+        'activities': expert_activity_rows,
+        'rows': expert_rows,
+    }
+
+
+_GENERATED_FROM = [
+    'telugu_panchangam.personal.activity_rules.ACTIVITY_RULES',
+    'telugu_panchangam.personal.activity_check_contract',
+    'telugu_panchangam.personal.personal_election.PERSONAL_ELECTION_RULES',
+    'telugu_panchangam.personal.election_chart_rules.ELECTION_CHART_RULES',
+    'docs/reference/provenance.json',
+]
+
+
 def build_crosswalk(
     provenance: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Return the validated JSON-ready comprehensive crosswalk."""
     sys.path.insert(0, str(ROOT))
-    from telugu_panchangam.personal.activity_catalog import (
-        BROWSER_ACTIVITIES,
-    )
+    from telugu_panchangam.personal.activity_catalog import BROWSER_ACTIVITIES
     from telugu_panchangam.personal.activity_check_contract import (
         DETERMINISTIC_PANCHANGAM_FIELDS,
         build_activity_check_contract,
@@ -1316,116 +1388,52 @@ def build_crosswalk(
 
     ledger = deepcopy(dict(provenance or _load_provenance()))
     resolve = _resolver(ledger)
-    project_predicate_claim = resolve(PROJECT_PREDICATE_CLAIM)
-    scoring_policy_claim = resolve(SCORING_POLICY_CLAIM)
-    product_policy_claim = resolve(
-        _PRODUCT_SAFETY_POLICY_CLAIM)
-    contract = build_activity_check_contract()['activities']
     expert_activities = tuple(
         activity for activity in ACTIVITY_RULES
         if activity not in set(BROWSER_ACTIVITIES)
     )
-    all_activities = BROWSER_ACTIVITIES + expert_activities
     if set(expert_activities) != set(EXPERT_ACTIVITY_MANUAL_SECTIONS):
         raise ValueError('Expert activity manual-check map is stale')
-    browser_field_set = set(DETERMINISTIC_PANCHANGAM_FIELDS)
-    _validate_field_classifications(all_activities, ACTIVITY_RULES)
+    _validate_field_classifications(
+        BROWSER_ACTIVITIES + expert_activities, ACTIVITY_RULES)
     _validate_personal_config(PERSONAL_ELECTION_RULES)
 
     builder = _CrosswalkBuilder(
         resolve=resolve,
-        project_predicate_claim=project_predicate_claim,
-        scoring_policy_claim=scoring_policy_claim,
-        product_policy_claim=product_policy_claim,
-        contract=contract,
+        project_predicate_claim=resolve(PROJECT_PREDICATE_CLAIM),
+        scoring_policy_claim=resolve(SCORING_POLICY_CLAIM),
+        product_policy_claim=resolve(_PRODUCT_SAFETY_POLICY_CLAIM),
+        contract=build_activity_check_contract()['activities'],
         activity_rules=ACTIVITY_RULES,
         personal_rules=PERSONAL_ELECTION_RULES,
         chart_rules=ELECTION_CHART_RULES,
-        browser_field_set=browser_field_set,
+        browser_field_set=set(DETERMINISTIC_PANCHANGAM_FIELDS),
         chart_context={
             'house_system': ELECTION_CHART_HOUSE_SYSTEM,
             'node_convention': ELECTION_CHART_NODE_CONVENTION,
             'planets': ELECTION_CHART_PLANETS,
         },
     )
-    rows = builder.rows
-    activities: list[dict[str, Any]] = []
-    seen_rule_ids = builder.seen_rule_ids
-    expected_manual_ids = builder.expected_manual_ids
-
     activities = [
         builder.add_browser_activity(activity)
         for activity in BROWSER_ACTIVITIES
     ]
-
-    expert_pairs = [
-        builder.add_expert_activity(activity)
-        for activity in expert_activities
-    ]
-    expert_activity_rows = [summary for summary, _rows in expert_pairs]
-    expert_rows = [row for _summary, activity_rows in expert_pairs for row in activity_rows]
-    _validate_expert_rows(expert_rows, seen_rule_ids)
-    counts = _row_counts(rows)
-
+    expert_scope = _build_expert_scope(builder, expert_activities)
     result = {
         'schema_version': SCHEMA_VERSION,
-        'generated_from': [
-            'telugu_panchangam.personal.activity_rules.ACTIVITY_RULES',
-            'telugu_panchangam.personal.activity_check_contract',
-            (
-                'telugu_panchangam.personal.personal_election.'
-                'PERSONAL_ELECTION_RULES'
-            ),
-            (
-                'telugu_panchangam.personal.election_chart_rules.'
-                'ELECTION_CHART_RULES'
-            ),
-            'docs/reference/provenance.json',
-        ],
-        'counts': {
-            'activities': len(activities),
-            'browser_activities': len(BROWSER_ACTIVITIES),
-            'python_mcp_only_activities': len(expert_activities),
-            'rows': len(rows),
-            'deterministic_panchangam_rows': sum(
-                row['predicate_class'].startswith(_PANCHANGAM_PREDICATE_PREFIX)
-                for row in rows),
-            'personal_rule_rows': sum(
-                row['predicate_class'].startswith('personal.')
-                for row in rows),
-            'election_chart_rule_rows': sum(
-                row['predicate_class'].startswith('election-chart.')
-                for row in rows),
-            'manual_display_rows': sum(
-                row['predicate_class'] == _MANUAL_DISPLAY_ROW
-                for row in rows),
-            'by_predicate_class': counts['class'],
-            'by_implementation_status': counts['status'],
-            'by_authority_status': counts['authority'],
-            'deterministic_by_authority_role': counts['role'],
-        },
+        'generated_from': list(_GENERATED_FROM),
+        'counts': _build_crosswalk_counts(
+            activities,
+            len(BROWSER_ACTIVITIES),
+            len(expert_activities),
+            builder.rows,
+        ),
         'activities': activities,
-        'rows': rows,
-        'expert_scope': {
-            'description': (
-                'Canonical Python/MCP activity profiles that are not '
-                'currently offered by the browser selector.'),
-            'counts': {
-                'activities': len(expert_activity_rows),
-                'rows': len(expert_rows),
-                'deterministic_panchangam_rows': sum(
-                    row['predicate_class'].startswith(_PANCHANGAM_PREDICATE_PREFIX)
-                    for row in expert_rows),
-                'manual_display_rows': sum(
-                    row['predicate_class'] == _MANUAL_DISPLAY_ROW
-                    for row in expert_rows),
-            },
-            'activities': expert_activity_rows,
-            'rows': expert_rows,
-        },
+        'rows': builder.rows,
+        'expert_scope': expert_scope,
     }
     _validate_complete(
-        result, BROWSER_ACTIVITIES, expected_manual_ids)
+        result, BROWSER_ACTIVITIES, builder.expected_manual_ids)
     return result
 
 
@@ -1470,14 +1478,31 @@ def _validate_interpretation_policy(row: Mapping[str, Any]) -> None:
         raise ValueError(f'{rule_id}: interpretation policy is not heuristic')
 
 
+def _validate_claim_statuses(
+    rule_id: str,
+    claims: Iterable[Mapping[str, Any]],
+    expected_status: str,
+    detail: str,
+) -> None:
+    for claim in claims:
+        if claim['authority_status'] != expected_status:
+            raise ValueError(f'{rule_id}: {detail}')
+
+
 def _validate_supporting_claims(row: Mapping[str, Any]) -> None:
     rule_id = row['rule_id']
-    for related in row.get('related_context_claims', ()):
-        if related['authority_status'] != 'documented_conflict':
-            raise ValueError(f'{rule_id}: related context is not a conflict')
-    for supporting in row.get('supporting_claims', ()):
-        if supporting['authority_status'] != 'source_backed':
-            raise ValueError(f'{rule_id}: supporting facet is not source-backed')
+    _validate_claim_statuses(
+        rule_id,
+        row.get('related_context_claims', ()),
+        'documented_conflict',
+        'related context is not a conflict',
+    )
+    _validate_claim_statuses(
+        rule_id,
+        row.get('supporting_claims', ()),
+        'source_backed',
+        'supporting facet is not source-backed',
+    )
 
 
 def _validate_row(row: Mapping[str, Any]) -> None:

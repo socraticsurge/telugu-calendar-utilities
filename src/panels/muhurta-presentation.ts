@@ -79,46 +79,53 @@ export function muPluralSuffix(count: number): string {
   return count === 1 ? '' : 's';
 }
 
+const MU_CHART_OUTCOME_LABELS: Record<string, { pass: string; unknown: string; fail: string }> = {
+  reject: {
+    pass: 'Required check passed',
+    unknown: 'Required check could not be verified',
+    fail: 'Removed by mandatory chart rule',
+  },
+  qualify: {
+    pass: 'Qualification met',
+    unknown: 'Indeterminate at calculation boundary · review needed',
+    fail: 'Condition not met · slot retained · raw score unchanged · maximum rating Good',
+  },
+  inform: {
+    pass: 'Information pattern present · no ranking effect',
+    unknown: 'Information pattern could not be verified',
+    fail: 'Information pattern not continuous · no adverse inference',
+  },
+  prefer: {
+    pass: 'Preference met · tie-break only',
+    unknown: 'Preference could not be verified',
+    fail: 'Preference not present · no penalty',
+  },
+};
+
 export function muChartOutcomeLabel(outcome: MuChartOutcomeState): string {
-  if (outcome.effect === 'reject') {
-    if (outcome.status === 'pass') return 'Required check passed';
-    if (outcome.status === 'unknown') return 'Required check could not be verified';
-    return 'Removed by mandatory chart rule';
-  }
-  if (outcome.effect === 'qualify') {
-    if (outcome.status === 'pass') return 'Qualification met';
-    if (outcome.status === 'unknown') {
-      return 'Indeterminate at calculation boundary · review needed';
-    }
-    return 'Condition not met · slot retained · raw score unchanged · maximum rating Good';
-  }
-  if (outcome.effect === 'inform') {
-    if (outcome.status === 'pass') return 'Information pattern present · no ranking effect';
-    if (outcome.status === 'unknown') return 'Information pattern could not be verified';
-    return 'Information pattern not continuous · no adverse inference';
-  }
-  if (outcome.status === 'pass') return 'Preference met · tie-break only';
-  if (outcome.status === 'unknown') return 'Preference could not be verified';
-  return 'Preference not present · no penalty';
+  const labels = MU_CHART_OUTCOME_LABELS[outcome.effect] || MU_CHART_OUTCOME_LABELS.prefer;
+  if (outcome.status === 'pass') return labels.pass;
+  if (outcome.status === 'unknown') return labels.unknown;
+  return labels.fail;
+}
+
+function muReviewBoundaryMessage(stable: boolean): string {
+  return stable
+    ? 'One or more event-specific facts are indeterminate at a calculation boundary. The slot is retained, its raw score is unchanged, and the maximum rating is Good pending review.'
+    : 'Sampled states changed within this window, and one or more event-specific facts are indeterminate. The slot is retained, its raw score is unchanged, and the maximum rating is Good pending review.';
 }
 
 export function muChartBoundaryMessage(screening: MuChartBoundaryState): string {
   if (screening.boundaryConventionUncertain) {
     return 'This window touches the five-minute Lagna convention guard at an edge. House-dependent checks remain unresolved; sign-based aspects are still evaluated.';
   }
-  if (screening.needsReview) {
-    if (screening.stable) {
-      return 'One or more event-specific facts are indeterminate at a calculation boundary. The slot is retained, its raw score is unchanged, and the maximum rating is Good pending review.';
-    }
-    return 'Sampled states changed within this window, and one or more event-specific facts are indeterminate. The slot is retained, its raw score is unchanged, and the maximum rating is Good pending review.';
-  }
+  if (screening.needsReview) return muReviewBoundaryMessage(screening.stable);
   if (screening.qualificationFailed) {
     return 'At least one event-specific condition was conclusively not met. The slot is retained, its raw score is unchanged, and the maximum rating is Good; this is not an unknown or review result.';
   }
-  if (screening.stable) {
-    return 'The result was stable across every sampled Lagna-stable state in this window.';
-  }
-  return 'Sampled states changed, but every controlling outcome was resolved automatically.';
+  return screening.stable
+    ? 'The result was stable across every sampled Lagna-stable state in this window.'
+    : 'Sampled states changed, but every controlling outcome was resolved automatically.';
 }
 
 export function muDaylightOutcomeLabel(status: string): string {
@@ -332,31 +339,27 @@ export function muChartScreeningDisposition(
   return 'resolved';
 }
 
+const MU_COMPLETE_ASSESSMENT_TITLES: Record<string, string> = {
+  annaprasana: 'Annaprasana event-specific chart assessment complete',
+  gold: 'Gold event-specific chart clauses resolved',
+  court: 'Court filing chart assessment complete',
+  borrowing_money: 'Borrowing event-specific chart clause resolved',
+};
+
 export function muChartAssessmentTitle(
   activity: string,
   enrichment: MuChartCompletionState,
 ): string {
-  if (enrichment.boundaryReviewCount) {
-    return 'Chart screening applied with boundary review';
+  if (enrichment.boundaryReviewCount) return 'Chart screening applied with boundary review';
+  if (enrichment.reviewGatedCount) return 'Chart screening applied with unresolved facts';
+  if (enrichment.candidateLimitReached) return 'Chart screening applied to a bounded candidate set';
+  const completeTitle = MU_COMPLETE_ASSESSMENT_TITLES[activity];
+  if (completeTitle && muChartAssessorCanClaimComplete(activity, enrichment)) {
+    return completeTitle;
   }
-  if (enrichment.reviewGatedCount) {
-    return 'Chart screening applied with unresolved facts';
-  }
-  if (enrichment.candidateLimitReached) {
-    return 'Chart screening applied to a bounded candidate set';
-  }
-  if (muChartAssessorCanClaimComplete(activity, enrichment)) {
-    if (activity === 'annaprasana') {
-      return 'Annaprasana event-specific chart assessment complete';
-    }
-    if (activity === 'gold') return 'Gold event-specific chart clauses resolved';
-    if (activity === 'court') return 'Court filing chart assessment complete';
-    if (activity === 'borrowing_money') {
-      return 'Borrowing event-specific chart clause resolved';
-    }
-  }
-  if (activity === 'karnavedha') return 'Karnavedha event checks resolved';
-  return 'Exact chart screening applied';
+  return activity === 'karnavedha'
+    ? 'Karnavedha event checks resolved'
+    : 'Exact chart screening applied';
 }
 
 export function muSafetyOverrideFor(activity: string) {
@@ -366,39 +369,48 @@ export function muSafetyOverrideFor(activity: string) {
   )?.text || null;
 }
 
+const MU_COMPLETE_SCOPE_DETAILS: Record<string, readonly [string, string]> = {
+  annaprasana: [
+    ' · all six Annaprasana event-specific clauses resolved; the general election-chart baseline #284 remains open',
+    ' · all six Annaprasana event-specific clauses attempted; unresolved or bounded outcomes remain review-gated; the general election-chart baseline #284 remains open',
+  ],
+  court: [
+    ' · all five Court filing clauses resolved; two mandatory gates, two score-neutral preferences, and one non-ranking information pattern were evaluated',
+    ' · all five Court filing clauses attempted; unresolved, boundary-adjacent, or bounded outcomes remain visibly incomplete',
+  ],
+  borrowing_money: [
+    ' · the Raman same-Rasi Chandra–Kuja/Shani prohibition resolved; purpose-specific qualitative judgment and the shared election baseline remain manual',
+    ' · the Raman same-Rasi Chandra–Kuja/Shani prohibition was attempted; unresolved or bounded outcomes remain review-gated, and the shared election baseline remains incomplete',
+  ],
+};
+
+function muKarnavedhaScopeDetail(hasScreeningReview: boolean, candidateLimitReached: boolean): string {
+  if (hasScreeningReview) {
+    return ' · daylight Tithi and Nakshatra gates resolved; the vacant-8th chart gate has an unresolved fact; the general election-chart baseline is not assessed';
+  }
+  if (candidateLimitReached) {
+    return ' · daylight Tithi and Nakshatra gates resolved; the vacant-8th chart gate was attempted on a bounded candidate set; the general election-chart baseline is not assessed';
+  }
+  return ' · daylight Tithi, daylight Nakshatra and vacant-8th outcomes all resolved';
+}
+
 export function muResultScopeDetail(activity, chartEnrichment, partialAssessor: boolean): string {
-  const hasScreeningReview = !!(
-    chartEnrichment?.boundaryReviewCount
-    || chartEnrichment?.reviewGatedCount
+  const hasScreeningReview = Boolean(
+    chartEnrichment?.boundaryReviewCount || chartEnrichment?.reviewGatedCount,
   );
   if (activity === 'gold') {
     return hasScreeningReview
       ? ' · all four Gold v1 event-specific clauses attempted; unresolved outcomes remain review-gated; the general election-chart baseline is not assessed'
       : ' · all four Gold v1 event-specific outcomes resolved; the general election-chart baseline is not assessed';
   }
-  if (activity === 'annaprasana') {
+  const completePair = MU_COMPLETE_SCOPE_DETAILS[activity];
+  if (completePair) {
     return muChartAssessorCanClaimComplete(activity, chartEnrichment)
-      ? ' · all six Annaprasana event-specific clauses resolved; the general election-chart baseline #284 remains open'
-      : ' · all six Annaprasana event-specific clauses attempted; unresolved or bounded outcomes remain review-gated; the general election-chart baseline #284 remains open';
-  }
-  if (activity === 'court') {
-    return muChartAssessorCanClaimComplete(activity, chartEnrichment)
-      ? ' · all five Court filing clauses resolved; two mandatory gates, two score-neutral preferences, and one non-ranking information pattern were evaluated'
-      : ' · all five Court filing clauses attempted; unresolved, boundary-adjacent, or bounded outcomes remain visibly incomplete';
-  }
-  if (activity === 'borrowing_money') {
-    return muChartAssessorCanClaimComplete(activity, chartEnrichment)
-      ? ' · the Raman same-Rasi Chandra–Kuja/Shani prohibition resolved; purpose-specific qualitative judgment and the shared election baseline remain manual'
-      : ' · the Raman same-Rasi Chandra–Kuja/Shani prohibition was attempted; unresolved or bounded outcomes remain review-gated, and the shared election baseline remains incomplete';
+      ? completePair[0]
+      : completePair[1];
   }
   if (activity === 'karnavedha') {
-    if (hasScreeningReview) {
-      return ' · daylight Tithi and Nakshatra gates resolved; the vacant-8th chart gate has an unresolved fact; the general election-chart baseline is not assessed';
-    }
-    if (chartEnrichment?.candidateLimitReached) {
-      return ' · daylight Tithi and Nakshatra gates resolved; the vacant-8th chart gate was attempted on a bounded candidate set; the general election-chart baseline is not assessed';
-    }
-    return ' · daylight Tithi, daylight Nakshatra and vacant-8th outcomes all resolved';
+    return muKarnavedhaScopeDetail(hasScreeningReview, Boolean(chartEnrichment?.candidateLimitReached));
   }
   if (partialAssessor) {
     return ' · event-specific clauses computed; overall assessment remains partial/provisional because the shared baseline is not complete';
@@ -451,13 +463,16 @@ export function muChartStatusFor(
   }[chartEnrichment.state];
 }
 
-function muChartStatusHtml(
-  activity,
-  chartEnrichment,
-  chartStatus,
-  sourceScope,
-  partialAssessorDisclosure,
-): string {
+function muChartStatusHtml(params: {
+  activity;
+  chartEnrichment;
+  chartStatus;
+  sourceScope;
+  partialAssessorDisclosure;
+}): string {
+  const {
+    activity, chartEnrichment, chartStatus, sourceScope, partialAssessorDisclosure,
+  } = params;
   if (!chartEnrichment || !chartStatus) return '';
   const disposition = muChartScreeningDisposition(chartEnrichment);
   const message = roleForActivity(activity)
@@ -556,9 +571,9 @@ export function renderMuhurta() {
   const chartStatus = muChartStatusFor(
     activity, chartEnrichment, hasManualChartGuidance, scopeDetail,
   );
-  const chartStatusHtml = muChartStatusHtml(
+  const chartStatusHtml = muChartStatusHtml({
     activity, chartEnrichment, chartStatus, sourceScope, partialAssessorDisclosure,
-  );
+  });
   const roleRequirement = roleForActivity(activity);
   const roleStatus = muRoleStatus(roleProfile, chartEnrichment);
   const personalRoleHtml = roleRequirement

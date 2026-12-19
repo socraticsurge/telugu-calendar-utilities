@@ -28,8 +28,8 @@ from telugu_panchangam.panchangam_names import RASHI_NAMES
 from telugu_panchangam.personal.chandrabalam import chandra_position, chandra_verdict
 
 _API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models'
-PRIMARY_MODEL = 'gemini-3.1-flash-lite'
-FALLBACK_MODEL = 'gemini-2.0-flash'
+PRIMARY_MODEL = 'gemini-helium'
+FALLBACK_MODEL = 'gemini-3.5-flash-lite'
 TEMPERATURE = 0.4
 _MAX_RETRIES = 3
 _BASE_DELAY = 10.0

@@ -437,7 +437,7 @@ function renderLagnaResult(data, isoDate) {
 
 function loadLagnaRibbon(city, isoDate, renderSequence, renderKey) {
   if (!city) return;
-  loadLagna(city).then(data => {
+  void loadLagna(city).then(data => {
     const strip = document.getElementById('lagna-strip');
     if (
       !document.getElementById('lagna-ribbon')
@@ -587,7 +587,7 @@ function openFestivalDate(isoDate) {
   _tpDateVal = isoDate;
   const input = document.querySelector('input.tp-date-input') as HTMLInputElement | null;
   if (input) input.value = isoDate;
-  loadPreview();
+  void loadPreview();
 }
 
 let LAST_EVENTS = null;
@@ -757,6 +757,6 @@ export function initTodayPanel(todayISO) {
   _tpDateVal = todayISO;
   document.getElementById('tp-result').addEventListener('change', function (e) {
     const tgt = e.target as HTMLInputElement;
-    if (tgt.matches('input.tp-date-input')) { _tpDateVal = tgt.value; loadPreview(); }
+    if (tgt.matches('input.tp-date-input')) { _tpDateVal = tgt.value; void loadPreview(); }
   });
 }

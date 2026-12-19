@@ -199,6 +199,8 @@ def test_generate_verified_fails_explicitly_when_retry_budget_is_zero(monkeypatc
 
 def test_llm_interpretation_has_a_distinct_provenance_claim():
     assert LLM_PHALALU_PROVENANCE == 'daily_horoscope.llm_interpretation'
+    assert llm_phalalu.PRIMARY_MODEL == 'gemini-helium'
+    assert llm_phalalu.FALLBACK_MODEL == 'gemini-3.5-flash-lite'
 
 
 def _install_requests_stub(monkeypatch):

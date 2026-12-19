@@ -216,19 +216,18 @@ import {
   }
 
   function switchTool(which) {
-    const activeTrigger = document.activeElement;
-    const focusHeading = activeTrigger instanceof Element
-      && activeTrigger.matches('#sidebar .sidebar-item, .tool-tab');
+    const triggeredFromNav = document.activeElement instanceof Element
+      && document.activeElement.matches('#sidebar .sidebar-item, .tool-tab');
     updateToolPanels(which);
     document.body.dataset.tool = which;
     updateSidebar(which);
     updatePageTitle(which);
-    if (focusHeading && TOOL_PANELS.has(which)) {
+    if (triggeredFromNav && TOOL_PANELS.has(which)) {
       queueMicrotask(() => document.getElementById('m-page-title')?.focus());
     }
-    if (history.replaceState) history.replaceState(null, '', which === 'today' ? '#' : '#' + which);
-    if (typeof gcEvent === 'function') gcEvent('tab-' + which);
-    if (which === 'gochara') loadGochara();
+    history.replaceState?.(null, '', which === 'today' ? '#' : '#' + which);
+    gcEvent('tab-' + which);
+    if (which === 'gochara') void loadGochara();
   }
 
   const profileStore = createGuestProfileStore(browserStorage);
@@ -368,7 +367,7 @@ import {
       const sysSel = selEl('tp-system') as HTMLSelectElement;
       if (citySel.value !== sel.city) citySel.value = sel.city;
       if (sysSel.value !== sel.system) sysSel.value = sel.system;
-      loadPreview();
+      void loadPreview();
     }
   });
   const _d = new Date();
@@ -404,16 +403,20 @@ import {
 
   initTarabalamPanel(todayISO);
   document.body.dataset.tool = 'today';
-  if (location.hash === '#tarabalam') switchTool('tarabalam');
-  if (location.hash === '#gochara') switchTool('gochara');
-  if (location.hash === '#muhurta') switchTool('tarabalam');  // muhurtam lives there now
-  if (location.hash === '#profiles') switchTool('profiles');
-  if (location.hash === '#festivals') switchTool('festivals');
-  if (location.hash === '#subscribe') switchTool('subscribe');
-  if (location.hash === '#useinai') switchTool('useinai');
-  if (location.hash === '#about') switchTool('about');
+  const HASH_TOOLS: Record<string, string> = {
+    '#tarabalam': 'tarabalam',
+    '#gochara': 'gochara',
+    '#muhurta': 'tarabalam', // muhurtam lives there now
+    '#profiles': 'profiles',
+    '#festivals': 'festivals',
+    '#subscribe': 'subscribe',
+    '#useinai': 'useinai',
+    '#about': 'about',
+  };
+  const initialTool = HASH_TOOLS[location.hash];
+  if (initialTool) switchTool(initialTool);
   updateSubscribeUrl();
-  loadPreview();
+  void loadPreview();
 
   // ---------- Mobile shell — one nav: width flag + sidebar drawer ----------
   (function mobileShell() {
