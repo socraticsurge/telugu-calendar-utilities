@@ -58,7 +58,7 @@ def test_ci_retains_supported_runtimes_and_browser_coverage():
 def test_dependabot_tracks_python_node_and_action_locks():
     dependabot = DEPENDABOT.read_text()
 
-    assert dependabot.count("package-ecosystem: pip") == 1
+    assert dependabot.count("package-ecosystem: uv") == 1
     assert dependabot.count("package-ecosystem: npm") == 1
     assert dependabot.count("package-ecosystem: github-actions") == 1
 
