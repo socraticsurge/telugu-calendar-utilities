@@ -66,3 +66,8 @@ updates:
         patterns:
           - "vitest"
           - "@vitest/*"
+      eslint:
+        patterns:
+          - "eslint"
+          - "@eslint/*"
+          - "typescript-eslint"

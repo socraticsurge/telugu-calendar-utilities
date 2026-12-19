@@ -207,17 +207,43 @@ def _install_requests_stub(monkeypatch):
     import sys
     import types
 
-    class FakeHTTPError(Exception):
+    class FakeRequestException(Exception):
+        pass
+
+    class FakeHTTPError(FakeRequestException):
         def __init__(self, msg, response=None):
             super().__init__(msg)
             self.response = response
 
     stub = types.SimpleNamespace(
+        RequestException=FakeRequestException,
         HTTPError=FakeHTTPError,
         Response=types.SimpleNamespace,
     )
     monkeypatch.setitem(sys.modules, 'requests', stub)
     return stub
+
+
+def test_extract_candidate_text_skips_thinking_parts():
+    payload = {
+        'candidates': [
+            {
+                'content': {
+                    'parts': [
+                        {'thought': True, 'text': 'internal reasoning'},
+                        {'thought': True, 'text': '', 'thoughtSignature': 'sig'},
+                        {'text': '[{"rasi": "Mesha"}]'},
+                    ]
+                }
+            }
+        ]
+    }
+    assert llm_phalalu._extract_candidate_text(payload) == '[{"rasi": "Mesha"}]'
+
+
+def test_extract_candidate_text_rejects_missing_candidates():
+    with pytest.raises(ValueError, match='No candidates returned'):
+        llm_phalalu._extract_candidate_text({})
 
 
 @pytest.mark.parametrize('status_code', [402, 429, 503])
@@ -234,6 +260,29 @@ def test_generate_rasi_phalalu_falls_back_on_billing_quota_or_transient_error(
         if model == llm_phalalu.PRIMARY_MODEL:
             resp = requests_stub.Response(status_code=status_code)
             raise requests_stub.HTTPError(f'{status_code} error', response=resp)
+        return copy.deepcopy(valid_items)
+
+    monkeypatch.setattr(llm_phalalu, '_generate_verified', fake_generate_verified)
+    positions = [
+        {'graha': graha, 'rasi': rasi, 'nakshatra': 'Ashwini', 'pada': 1}
+        for graha, rasi in _SKY.items()
+    ]
+    result = llm_phalalu.generate_rasi_phalalu('2026-12-19', positions)
+
+    assert models_called == [llm_phalalu.PRIMARY_MODEL, llm_phalalu.FALLBACK_MODEL]
+    assert result['model_used'] == llm_phalalu.FALLBACK_MODEL
+
+
+def test_generate_rasi_phalalu_falls_back_on_malformed_primary_response(monkeypatch):
+    _install_requests_stub(monkeypatch)
+    all_rashis = _all_rashis()
+    valid_items = _base_items(all_rashis)
+    models_called = []
+
+    def fake_generate_verified(model, user_prompt, rashis):
+        models_called.append(model)
+        if model == llm_phalalu.PRIMARY_MODEL:
+            raise ValueError("No JSON array found in model response: ''")
         return copy.deepcopy(valid_items)
 
     monkeypatch.setattr(llm_phalalu, '_generate_verified', fake_generate_verified)

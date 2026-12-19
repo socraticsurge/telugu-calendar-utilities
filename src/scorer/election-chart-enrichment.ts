@@ -305,6 +305,25 @@ interface ChartChunk<TSlot extends EnrichableMuhurtamSlot> {
   canonicalLagnaPlans: string[][];
 }
 
+function isValidSampleMinutePlan(
+  minutes: readonly number[],
+  startMinute: number,
+  endMinute: number,
+): boolean {
+  if (!minutes.length || minutes.length > MAX_INSTANTS_PER_REQUEST) return false;
+  return minutes.every(minute =>
+    Number.isInteger(minute) && minute >= startMinute && minute <= endMinute);
+}
+
+function isValidCanonicalLagnaPlan(
+  lagnas: unknown,
+  expectedCount: number,
+): lagnas is string[] {
+  return Array.isArray(lagnas)
+    && lagnas.length === expectedCount
+    && lagnas.every(lagna => typeof lagna === 'string' && RASI_NAMES.includes(lagna));
+}
+
 function chartCheckPlan(slot: EnrichableMuhurtamSlot): ChartCheckPlan {
   const endMinute = Math.max(slot.s0, slot.e0 - 1);
   const minutes = [...new Set([
@@ -312,21 +331,14 @@ function chartCheckPlan(slot: EnrichableMuhurtamSlot): ChartCheckPlan {
     ...(slot.chartCheckMinutes || []),
     endMinute,
   ])].sort((left, right) => left - right);
-  if (
-    !minutes.length || minutes.length > MAX_INSTANTS_PER_REQUEST
-    || minutes.some(minute =>
-      !Number.isInteger(minute) || minute < slot.s0 || minute > endMinute)
-  ) {
+  if (!isValidSampleMinutePlan(minutes, slot.s0, endMinute)) {
     throw new Error('Invalid chart sampling plan.');
   }
   const lagnas = slot.chartCheckLagnas;
-  if (
-    !Array.isArray(lagnas) || lagnas.length !== minutes.length
-    || lagnas.some(lagna => typeof lagna !== 'string' || !RASI_NAMES.includes(lagna))
-  ) {
+  if (!isValidCanonicalLagnaPlan(lagnas, minutes.length)) {
     throw new Error('Canonical Lagna mapping is unavailable.');
   }
-  return { minutes, lagnas: lagnas as string[] };
+  return { minutes, lagnas };
 }
 
 function nextChartChunk<TSlot extends EnrichableMuhurtamSlot>(
@@ -366,6 +378,17 @@ function recordPersonalRejection<TSlot extends EnrichableMuhurtamSlot>(
   }
 }
 
+function appendBoundedEvidence(
+  target: string[],
+  incoming: readonly string[] | undefined,
+): void {
+  for (const observed of incoming || []) {
+    if (!target.includes(observed) && target.length < 3) {
+      target.push(observed);
+    }
+  }
+}
+
 function recordChartRejection<TSlot extends EnrichableMuhurtamSlot>(
   progress: EnrichmentProgress<TSlot>,
   screening: ElectionChartScreening,
@@ -381,11 +404,7 @@ function recordChartRejection<TSlot extends EnrichableMuhurtamSlot>(
       evidence: [],
     };
     item.count += 1;
-    for (const observed of outcome.evidence || []) {
-      if (!item.evidence.includes(observed) && item.evidence.length < 3) {
-        item.evidence.push(observed);
-      }
-    }
+    appendBoundedEvidence(item.evidence, outcome.evidence);
     progress.chartRemovedRules.set(outcome.ruleId, item);
   }
 }
@@ -424,13 +443,83 @@ function retainScreenedSlot<TSlot extends EnrichableMuhurtamSlot>(
   progress.survivors.push(slot);
 }
 
-async function screenChartChunk<TSlot extends EnrichableMuhurtamSlot>(
-  progress: EnrichmentProgress<TSlot>,
-  chunk: ChartChunk<TSlot>,
+interface ScreenChunkContext<TSlot extends EnrichableMuhurtamSlot> {
+  progress: EnrichmentProgress<TSlot>;
+  options: ElectionChartEnrichmentOptions;
+  derive: DeriveElectionCharts;
+  screeningDeadline: number;
+}
+
+function buildSlotChartScreening(
   options: ElectionChartEnrichmentOptions,
-  derive: DeriveElectionCharts,
-  screeningDeadline: number,
+  canonicalCharts: ReturnType<typeof projectCanonicalWholeSignHouses>[],
+  canonicalLagnas: string[],
+  boundaryAffectsGeneric: boolean,
+): ElectionChartScreening {
+  const isCourt = options.activity === 'court' || options.activity === 'litigation';
+  return {
+    ...evaluateElectionSnapshots(options.activity, canonicalCharts, {
+      houseFrameUncertain: boundaryAffectsGeneric,
+      authoritativeLagnaRashis: canonicalLagnas,
+      lagnaAuthorityUncertain: boundaryAffectsGeneric,
+      supportedSystem: options.system === 'drik',
+      ...(isCourt
+        ? {
+          courtTransitionCoverage: inferCourtTransitionCoverage(
+            canonicalCharts,
+            canonicalLagnas,
+            !boundaryAffectsGeneric,
+          ),
+        }
+        : {}),
+      ...(options.activity === 'borrowing_money'
+        ? { borrowingTransitionCoverage: inferBorrowingTransitionCoverage(canonicalCharts) }
+        : {}),
+    }),
+    ...(boundaryAffectsGeneric ? { boundaryConventionUncertain: true } : {}),
+  };
+}
+
+function evaluateChunkSlot<TSlot extends EnrichableMuhurtamSlot>(
+  context: ScreenChunkContext<TSlot>,
+  sourceSlot: TSlot,
+  rawCharts: Awaited<ReturnType<DeriveElectionCharts>>['charts'],
+  canonicalLagnas: string[],
+): void {
+  const { progress, options } = context;
+  const canonicalCharts = rawCharts.map((chart, chartIndex) =>
+    projectCanonicalWholeSignHouses(chart, canonicalLagnas[chartIndex]));
+  const hasBoundaryReview = Boolean(sourceSlot.chartBoundaryNeedsReview);
+  const boundaryAffectsGeneric = hasBoundaryReview && automatedRulesFor(options.activity).length > 0;
+  const boundaryAffectsPersonal = hasBoundaryReview
+    && (options.activity === 'travel' || options.activity === 'gruhapravesha');
+  if (boundaryAffectsGeneric || boundaryAffectsPersonal) progress.boundaryReviewCount += 1;
+
+  const personalSnapshots = canonicalCharts.map((chart, chartIndex) => {
+    const facts = exactPersonalFacts(chart, canonicalLagnas[chartIndex]);
+    return boundaryAffectsPersonal ? { ...facts, lagna: null } : facts;
+  });
+  const personal = evaluatePersonalElectionSnapshots(
+    options.activity,
+    options.personalParticipant || null,
+    personalSnapshots,
+  );
+  const screening = buildSlotChartScreening(
+    options,
+    canonicalCharts,
+    canonicalLagnas,
+    boundaryAffectsGeneric,
+  );
+  if (personal.rejected) recordPersonalRejection(progress, personal);
+  else if (screening.rejected) recordChartRejection(progress, screening);
+  else retainScreenedSlot(progress, sourceSlot, personal, screening);
+}
+
+async function screenChartChunk<TSlot extends EnrichableMuhurtamSlot>(
+  context: ScreenChunkContext<TSlot>,
+  chunk: ChartChunk<TSlot>,
 ): Promise<void> {
+  const { progress, options, derive, screeningDeadline } = context;
   const instants = chunk.slots.flatMap((slot, index) =>
     chunk.samplePlans[index].map(minute =>
       localWallTimeToInstant(slot.isoDate, minute, options.location.timezone)));
@@ -451,57 +540,10 @@ async function screenChartChunk<TSlot extends EnrichableMuhurtamSlot>(
   progress.engine = mergeEngineProvenance(progress.engine, response.engine);
   let chartOffset = 0;
   for (let index = 0; index < chunk.slots.length; index += 1) {
-    const charts = response.charts.slice(
-      chartOffset,
-      chartOffset + chunk.samplePlans[index].length,
-    );
-    chartOffset += chunk.samplePlans[index].length;
-    const canonicalCharts = charts.map((chart, chartIndex) =>
-      projectCanonicalWholeSignHouses(
-        chart,
-        chunk.canonicalLagnaPlans[index][chartIndex],
-      ));
-    const sourceSlot = chunk.slots[index];
-    const boundaryAffectsGeneric = Boolean(sourceSlot.chartBoundaryNeedsReview)
-      && automatedRulesFor(options.activity).length > 0;
-    const boundaryAffectsPersonal = Boolean(sourceSlot.chartBoundaryNeedsReview)
-      && (options.activity === 'travel' || options.activity === 'gruhapravesha');
-    if (boundaryAffectsGeneric || boundaryAffectsPersonal) progress.boundaryReviewCount += 1;
-    const personal = evaluatePersonalElectionSnapshots(
-      options.activity,
-      options.personalParticipant || null,
-      canonicalCharts.map((chart, chartIndex) => {
-        const facts = exactPersonalFacts(chart, chunk.canonicalLagnaPlans[index][chartIndex]);
-        return boundaryAffectsPersonal ? { ...facts, lagna: null } : facts;
-      }),
-    );
-    const screening: ElectionChartScreening = {
-      ...evaluateElectionSnapshots(options.activity, canonicalCharts, {
-        houseFrameUncertain: boundaryAffectsGeneric,
-        authoritativeLagnaRashis: chunk.canonicalLagnaPlans[index],
-        lagnaAuthorityUncertain: boundaryAffectsGeneric,
-        supportedSystem: options.system === 'drik',
-        ...(options.activity === 'court' || options.activity === 'litigation'
-          ? {
-            courtTransitionCoverage: inferCourtTransitionCoverage(
-              canonicalCharts,
-              chunk.canonicalLagnaPlans[index],
-              !boundaryAffectsGeneric,
-            ),
-          }
-          : {}),
-        ...(options.activity === 'borrowing_money'
-          ? {
-            borrowingTransitionCoverage:
-              inferBorrowingTransitionCoverage(canonicalCharts),
-          }
-          : {}),
-      }),
-      ...(boundaryAffectsGeneric ? { boundaryConventionUncertain: true } : {}),
-    };
-    if (personal.rejected) recordPersonalRejection(progress, personal);
-    else if (screening.rejected) recordChartRejection(progress, screening);
-    else retainScreenedSlot(progress, sourceSlot, personal, screening);
+    const sampleLength = chunk.samplePlans[index].length;
+    const rawCharts = response.charts.slice(chartOffset, chartOffset + sampleLength);
+    chartOffset += sampleLength;
+    evaluateChunkSlot(context, chunk.slots[index], rawCharts, chunk.canonicalLagnaPlans[index]);
   }
   progress.processed += chunk.slots.length;
 }
@@ -663,7 +705,7 @@ export async function enrichElectionChartSlots<TSlot extends EnrichableMuhurtamS
   try {
     while (progress.processed < baseSlots.length && progress.requestCount < MAX_CHART_REQUESTS) {
       const chunk = nextChartChunk(baseSlots, progress.processed);
-      await screenChartChunk(progress, chunk, options, derive, screeningDeadline);
+      await screenChartChunk({ progress, options, derive, screeningDeadline }, chunk);
       const ranked = rank(progress.survivors);
       if (ranked.length >= RESULT_LIMIT) {
         const boundary = ranked[RESULT_LIMIT - 1];

@@ -12,9 +12,22 @@ separate published releases.
 
 ## [Unreleased]
 
+## [1.19.0] — 2026-12-19
+
 ### Added
 
+- Add Phoenix, Arizona (`America/Phoenix`, 23rd supported city, 69 published ICS feeds) across Panchangam, MCP tools, Lagna transitions, and website selectors ([#646](https://github.com/socraticsurge/telugu-calendar-utilities/issues/646), [#666](https://github.com/socraticsurge/telugu-calendar-utilities/pull/666)).
+- Improve the Today daily-glance UX with browser regression coverage wired into CI ([#210](https://github.com/socraticsurge/telugu-calendar-utilities/issues/210), [#628](https://github.com/socraticsurge/telugu-calendar-utilities/pull/628), [#652](https://github.com/socraticsurge/telugu-calendar-utilities/pull/652)).
 - Stage one compact UTC-minute slot-fact table per calculation system for the existing feed window; preserve the current website until all three datasets are published (#182).
+
+### Changed
+
+- Switch daily Rasi Phalalu LLM generation to `gemini-helium` as primary and `gemini-3.5-flash-lite` as fallback for Free-Tier daily reliability, expanding fallback triggers across quota/transient HTTP statuses (`402, 403, 404, 429, 500, 502, 503, 504`) ([#667](https://github.com/socraticsurge/telugu-calendar-utilities/pull/667), [#676](https://github.com/socraticsurge/telugu-calendar-utilities/pull/676)).
+- Uplift CodeScene maintainability hotspots across `court.ts`, `muhurta-presentation.ts`, `election-chart-enrichment.ts`, `guest-profile-store.ts`, `main.ts`, `check_computation_inventory.py`, and `export_muhurtam_rule_crosswalk.py` without changing calculation engines, ICS output, or exported contracts ([#676](https://github.com/socraticsurge/telugu-calendar-utilities/pull/676)).
+
+### Fixed
+
+- Resolve all 7 open SonarCloud reliability bugs (`typescript:S9383`) on intentional fire-and-forget async UI loaders and refresh locked Python, npm, and SHA-pinned GitHub Actions dependencies with zero `pip-audit` or critical/high npm advisories ([#652](https://github.com/socraticsurge/telugu-calendar-utilities/pull/652), [#667](https://github.com/socraticsurge/telugu-calendar-utilities/pull/667), [#676](https://github.com/socraticsurge/telugu-calendar-utilities/pull/676)).
 
 ## [1.18.19] — 2026-09-21
 

@@ -16,9 +16,9 @@ def test_frontend_quality_tools_and_runner_are_exactly_pinned():
     )
     assert package["scripts"]["test:coverage"] == "vitest run --coverage"
     expected = {
-        "eslint": "10.10.0",
+        "eslint": "10.17.0",
         "@eslint/js": "10.0.1",
-        "typescript-eslint": "8.70.0",
+        "typescript-eslint": "8.76.0",
         "vitest": "5.1.2",
         "@vitest/coverage-v8": "5.1.2",
     }
