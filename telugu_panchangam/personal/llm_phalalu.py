@@ -176,6 +176,7 @@ def _post(model: str, body: dict) -> str:
 
 
 _RETRYABLE = {429, 500, 502, 503, 504}
+_FALLBACK_STATUSES = {402, 403, 404, 429, 500, 502, 503, 504}
 
 
 def _call_with_retry(model: str, body: dict) -> str:
@@ -398,10 +399,11 @@ def generate_rasi_phalalu(date_str: str, positions: list[dict]) -> dict:
         print(f'Generating with {PRIMARY_MODEL}')
         items = _generate_verified(PRIMARY_MODEL, user_prompt, all_rashis)
     except requests.HTTPError as e:
-        if e.response.status_code != 429:
+        status = getattr(e.response, 'status_code', None)
+        if status not in _FALLBACK_STATUSES:
             raise
         print(
-            f'Primary model exhausted after retries — falling back to {FALLBACK_MODEL}'
+            f'Primary model unavailable (HTTP {status}) — falling back to {FALLBACK_MODEL}'
         )
         model_used = FALLBACK_MODEL
         items = _generate_verified(FALLBACK_MODEL, user_prompt, all_rashis)

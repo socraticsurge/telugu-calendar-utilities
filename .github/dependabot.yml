@@ -21,6 +21,13 @@ updates:
       - pip
     commit-message:
       prefix: "chore(deps)"
+    ignore:
+      # Protected by tests/test_mcp_dependency_contract.py until MCP 2.x API is verified
+      - dependency-name: "mcp"
+        versions: [">= 2.0.0"]
+      # Protected by tests/test_mcp_dependency_contract.py to preserve frozen ICS output
+      - dependency-name: "icalendar"
+        versions: [">= 7.3.0"]
 
   - package-ecosystem: github-actions
     directory: /

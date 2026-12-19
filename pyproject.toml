@@ -26,8 +26,8 @@ dependencies = [
 # `pip install -e .[test]` so existing tooling keeps working.
 test = [
     "pytest>=8.0.0",
-    "pyyaml==6.0.3",
-    "ruff==0.16.7",
+    "pyyaml==6.0.4",
+    "ruff==0.17.7",
 ]
 # Browser-smoke deps. Heavy install (~100 MB chromium); kept separate
 # so plain `pip install -e .[test]` stays light for local dev — the
