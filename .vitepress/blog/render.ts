@@ -1,4 +1,4 @@
-import { escapeHtml } from './markdown.mjs';
+import { type BlogPost, type TocItem, escapeHtml } from './markdown';
 
 export const SITE_ORIGIN = 'https://panchangam.astrochaganti.com';
 
@@ -1246,7 +1246,7 @@ const SHARED_SHELL_SCRIPT = `<script>
   })();
 </script>`;
 
-function formatHumanDate(isoDate) {
+function formatHumanDate(isoDate: string): string {
   const [y, m, d] = isoDate.split('-').map(Number);
   const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
   return dt.toLocaleDateString('en-US', {
@@ -1257,7 +1257,7 @@ function formatHumanDate(isoDate) {
   });
 }
 
-function renderTocList(toc) {
+function renderTocList(toc: readonly TocItem[]): string {
   if (toc.length === 0) return '';
   const items = toc
     .map(
@@ -1268,7 +1268,7 @@ function renderTocList(toc) {
   return `<ul class="toc-list">${items}</ul>`;
 }
 
-export function renderArticlePage(post, _allPosts) {
+export function renderArticlePage(post: BlogPost): string {
   const canonicalUrl = `${SITE_ORIGIN}/blog/${post.slug}/`;
   const ogImage = post.heroImage ? `${SITE_ORIGIN}${post.heroImage}` : `${SITE_ORIGIN}/og-image.png`;
   const humanDate = formatHumanDate(post.date);
@@ -1415,7 +1415,7 @@ ${SHARED_SHELL_SCRIPT}
 </html>`;
 }
 
-export function renderBlogIndex(posts) {
+export function renderBlogIndex(posts: readonly BlogPost[]): string {
   const canonicalUrl = `${SITE_ORIGIN}/blog/`;
 
   const jsonLd = JSON.stringify({
@@ -1505,7 +1505,7 @@ ${SHARED_SHELL_SCRIPT}
 </html>`;
 }
 
-export function renderRssFeed(posts) {
+export function renderRssFeed(posts: readonly BlogPost[]): string {
   const itemsXml = posts
     .map(post => {
       const url = `${SITE_ORIGIN}/blog/${post.slug}/`;

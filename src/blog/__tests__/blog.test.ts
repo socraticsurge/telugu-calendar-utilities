@@ -1,6 +1,6 @@
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -9,19 +9,19 @@ import {
   parseFrontmatter,
   renderMarkdown,
   slugifyHeading,
-} from '../markdown.mjs';
+} from '../../../.vitepress/blog/markdown';
 import {
   BLOG_STYLES,
   SITE_ORIGIN,
   renderArticlePage,
   renderBlogIndex,
   renderRssFeed,
-} from '../render.mjs';
+} from '../../../.vitepress/blog/render';
 import {
   blogVitePlugin,
   buildBlogArtifacts,
   loadPostsFromDir,
-} from '../vite-plugin.mjs';
+} from '../../../.vitepress/blog/vite-plugin';
 
 const SAMPLE_POST_MD = `---
 title: Vaikuntha Ekadashi — The Northern Threshold
@@ -107,7 +107,9 @@ describe('blog markdown & frontmatter compiler', () => {
   });
 
   it('parses YAML-like frontmatter and rejects missing or unclosed blocks', () => {
-    const parsed = parseFrontmatter('---\ntitle: Hello\nslug: hello\n---\nBody text');
+    const parsed = parseFrontmatter(
+      '---\n# comment\ninvalid line without colon\ntitle: "Hello"\nslug: \'hello\'\n---\nBody text',
+    );
     expect(parsed.attributes.title).toBe('Hello');
     expect(parsed.attributes.slug).toBe('hello');
     expect(parsed.body).toBe('Body text');
@@ -159,6 +161,73 @@ describe('blog markdown & frontmatter compiler', () => {
       parseBlogPost('---\ntitle: Missing Slug\ndate: 2026-12-20\nsummary: Short\n---\nText'),
     ).toThrow(/slug/i);
   });
+
+  it('renders nested bold/italic combinations without leaking stray asterisks or crossing spans', () => {
+    const md = [
+      '- **The Redemption of King Sankhana (*Varaha Purana*):** Stripped of his throne, **King Sankhana** heard an *Akashavani* voice.',
+      '- **Swami Pushkarini Teertha Mukkoti (*Brahma* & *Skanda Puranas*):** All **three and a half crore** (*sardha-trikoti*) rivers enter.',
+      '1. **Tiruppavai:** Replaced by **Sri Andal\'s thirty *Tiruppavai* pasurams** and **`06:45 AM PST`**.',
+      '2. **Bold ending in *italic***, ***italic* starting bold**, *italic with **bold** inside*, and ***both***.',
+    ].join('\n');
+
+    const { html } = renderMarkdown(md);
+    expect(html).toContain(
+      '<strong>The Redemption of King Sankhana (<em>Varaha Purana</em>):</strong> Stripped of his throne, <strong>King Sankhana</strong> heard an <em>Akashavani</em> voice.',
+    );
+    expect(html).toContain(
+      '<strong>Swami Pushkarini Teertha Mukkoti (<em>Brahma</em> &amp; <em>Skanda Puranas</em>):</strong>',
+    );
+    expect(html).toContain(
+      '<strong>Sri Andal&#39;s thirty <em>Tiruppavai</em> pasurams</strong> and <strong><code>06:45 AM PST</code></strong>',
+    );
+    expect(html).toContain('<strong>Bold ending in <em>italic</em></strong>');
+    expect(html).toContain('<strong><em>italic</em> starting bold</strong>');
+    expect(html).toContain('<em>italic with <strong>bold</strong> inside</em>');
+    expect(html).toContain('<strong><em>both</em></strong>');
+
+    const visibleText = html.replaceAll(/<[^>]+>/g, '');
+    expect(visibleText).not.toContain('*');
+  });
+
+  it('audits all published blog posts for leaked Markdown syntax, missing images, or broken TOC anchors', () => {
+    const realPostsDir = resolve(import.meta.dirname, '..', 'posts');
+    const realImagesDir = resolve(import.meta.dirname, '..', 'images');
+    const posts = loadPostsFromDir(realPostsDir);
+    expect(posts.length).toBeGreaterThan(0);
+
+    const indexDoc = renderBlogIndex(posts);
+    const indexVisible = indexDoc
+      .replaceAll(/<script[\s\S]*?<\/script>/gi, '')
+      .replaceAll(/<style[\s\S]*?<\/style>/gi, '')
+      .replaceAll(/<[^>]+>/g, '');
+    expect(indexVisible).not.toMatch(/[*_`]|:::|##|\](?=\()/);
+
+    for (const post of posts) {
+      const fullDoc = renderArticlePage(post);
+      const visible = fullDoc
+        .replaceAll(/<script[\s\S]*?<\/script>/gi, '')
+        .replaceAll(/<style[\s\S]*?<\/style>/gi, '')
+        .replaceAll(/<[^>]+>/g, '');
+
+      expect(visible, `stray Markdown token in ${post.slug}`).not.toMatch(
+        /[*_`]|:::|##|\](?=\()/,
+      );
+
+      for (const tocEntry of post.toc) {
+        expect(post.html).toContain(`id="${tocEntry.id}"`);
+        expect(tocEntry.text).not.toMatch(/[*_`~]/);
+      }
+
+      const imgMatches = [...fullDoc.matchAll(/<img\b[^>]*\bsrc="\/blog\/images\/([^"]+)"/g)];
+      expect(imgMatches.length).toBeGreaterThan(0);
+      for (const match of imgMatches) {
+        expect(
+          existsSync(join(realImagesDir, match[1])),
+          `missing image ${match[1]} referenced in ${post.slug}`,
+        ).toBe(true);
+      }
+    }
+  });
 });
 
 describe('blog HTML & RSS renderer', () => {
@@ -184,7 +253,7 @@ describe('blog HTML & RSS renderer', () => {
         ),
     );
 
-    const articleHtml = renderArticlePage(post, [post, olderPost]);
+    const articleHtml = renderArticlePage(post);
     expect(articleHtml.match(/<h1\b/g)?.length).toBe(1);
     expect(articleHtml).toContain('class="skip-link"');
     expect(articleHtml).toContain('id="sidebar"');
@@ -202,6 +271,15 @@ describe('blog HTML & RSS renderer', () => {
     expect(indexHtml).toContain('/blog/vaikuntha-ekadashi-2026/');
     expect(indexHtml).toContain('/blog/dhanurmasam-dawn-notes/');
     expect(indexHtml).toContain('/blog/feed.xml');
+
+    const minimalPost = parseBlogPost(
+      '---\ntitle: Minimal\nslug: minimal\ndate: 2026-12-20\nsummary: Plain note\n---\nJust a paragraph.\n\n![No caption](/blog/images/plain.jpg)',
+    );
+    const minimalArticle = renderArticlePage(minimalPost);
+    expect(minimalArticle).toContain('og-image.png');
+    expect(minimalArticle).not.toContain('<details class="blog-contents">');
+    expect(renderBlogIndex([minimalPost])).not.toContain(' has-thumb"');
+    expect(renderBlogIndex([])).toContain('No articles published yet.');
 
     const rss = renderRssFeed([post, olderPost]);
     expect(rss).toContain('<rss version="2.0"');
@@ -296,7 +374,9 @@ describe('blog build & Vite plugin integration', () => {
     expect(callRoute('/blog/images/vaikuntha-dwaram-hero.png').headers['Content-Type']).toBe(
       'image/png',
     );
+    expect(callRoute('/blog/images/missing.png').status).toBe(404);
     expect(callRoute('/blog/images/../secret').status).toBe(404);
     expect(callRoute('/blog/nonexistent-post/').status).toBe(404);
+    expect(loadPostsFromDir(join(root, 'does-not-exist'))).toEqual([]);
   });
 });
