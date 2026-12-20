@@ -22,6 +22,16 @@ export interface BlogPost {
   readonly toc: readonly TocItem[];
 }
 
+interface HeadingContext {
+  readonly toc: TocItem[];
+  readonly uniqueSlug: (headingText: string) => string;
+}
+
+interface BlockResult {
+  readonly html: string;
+  readonly nextIndex: number;
+}
+
 export function escapeHtml(text: string): string {
   return String(text)
     .replaceAll('&', '&amp;')
@@ -41,19 +51,25 @@ export function slugifyHeading(text: string): string {
   return cleaned || 'section';
 }
 
+function isQuotedPair(first: string, last: string): boolean {
+  if (first === '"') return last === '"';
+  if (first === "'") return last === "'";
+  return false;
+}
+
 function stripQuotes(value: string): string {
-  if (
-    (value.startsWith('"') && value.endsWith('"')) ||
-    (value.startsWith("'") && value.endsWith("'"))
-  ) {
-    return value.slice(1, -1);
-  }
-  return value;
+  if (value.length < 2) return value;
+  return isQuotedPair(value[0], value[value.length - 1]) ? value.slice(1, -1) : value;
+}
+
+function isIgnorableFrontmatterLine(trimmed: string): boolean {
+  if (!trimmed) return true;
+  return trimmed.startsWith('#');
 }
 
 function applyFrontmatterLine(line: string, attributes: Record<string, string>): void {
   const trimmed = line.trim();
-  if (!trimmed || trimmed.startsWith('#')) return;
+  if (isIgnorableFrontmatterLine(trimmed)) return;
   const colonIdx = trimmed.indexOf(':');
   if (colonIdx === -1) return;
   const key = trimmed.slice(0, colonIdx).trim();
@@ -107,8 +123,7 @@ function formatInline(raw: string): string {
     /\[([^\]]+)\]\(([^)\s]+)\)/g,
     (_match, label: string, href: string) => {
       const idx = linkTokens.length;
-      const external = /^https?:\/\//i.test(href);
-      const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : '';
+      const attrs = /^https?:\/\//i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : '';
       linkTokens.push(
         `<a href="${escapeHtml(href)}"${attrs}>${formatEmphasis(escapeHtml(label))}</a>`,
       );
@@ -140,23 +155,31 @@ function renderTable(lines: string[]): string {
   return `<div class="blog-table-wrap"><table><thead><tr>${headHtml}</tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
 }
 
+function isCitationShlokaLine(line: string): boolean {
+  if (line.startsWith('—')) return true;
+  return line.startsWith('~');
+}
+
 function renderShlokaLine(line: string): string {
-  if (line.startsWith('—') || line.startsWith('~')) {
+  if (isCitationShlokaLine(line)) {
     return `<span class="blog-shloka-cite">${formatInline(line.replace(/^~\s*/, ''))}</span>`;
   }
   return `<span class="blog-shloka-line">${formatInline(line)}</span>`;
 }
 
+function renderShlokaBlock(contentLines: string[]): string {
+  const linesHtml = contentLines
+    .map(line => line.trim())
+    .filter(Boolean)
+    .map(renderShlokaLine)
+    .join('');
+  return `<aside class="blog-shloka" aria-label="Sanskrit verse">${linesHtml}</aside>`;
+}
+
 function renderCustomBlock(kind: string, contentLines: string[]): string {
   if (kind === 'shloka') {
-    const linesHtml = contentLines
-      .map(line => line.trim())
-      .filter(Boolean)
-      .map(renderShlokaLine)
-      .join('');
-    return `<aside class="blog-shloka" aria-label="Sanskrit verse">${linesHtml}</aside>`;
+    return renderShlokaBlock(contentLines);
   }
-
   const isObservance = kind === 'observance';
   const label = isObservance ? 'Observance rule' : 'Panchangam note';
   const variant = isObservance ? 'observance' : 'note';
@@ -167,7 +190,6 @@ function renderCustomBlock(kind: string, contentLines: string[]): string {
     .filter(Boolean)
     .map(chunk => `<p>${formatInline(chunk.replaceAll('\n', ' '))}</p>`)
     .join('');
-
   return `<aside class="blog-callout blog-callout-${variant}"><div class="blog-callout-title">${label}</div>${paragraphs}</aside>`;
 }
 
@@ -185,11 +207,7 @@ function collectMatchingLines(
   return { collected, nextIndex: idx };
 }
 
-function consumeFenceBlock(
-  lines: string[],
-  startIndex: number,
-  kind: string,
-): { html: string; nextIndex: number } {
+function consumeFenceBlock(lines: string[], startIndex: number, kind: string): BlockResult {
   const { collected, nextIndex } = collectMatchingLines(
     lines,
     startIndex + 1,
@@ -199,16 +217,17 @@ function consumeFenceBlock(
   return { html: renderCustomBlock(kind, collected), nextIndex: afterClose };
 }
 
-function renderHeadingBlock(
-  headingMatch: RegExpExecArray,
-  uniqueSlug: (headingText: string) => string,
-  toc: TocItem[],
-): string {
+function isTocLevel(level: number): level is 2 | 3 {
+  if (level === 2) return true;
+  return level === 3;
+}
+
+function renderHeadingBlock(headingMatch: RegExpExecArray, context: HeadingContext): string {
   const level = headingMatch[1].length;
   const rawHeading = headingMatch[2].trim();
-  const id = uniqueSlug(rawHeading);
-  if (level === 2 || level === 3) {
-    toc.push({ id, text: rawHeading.replaceAll(/[`*_~]/g, ''), level });
+  const id = context.uniqueSlug(rawHeading);
+  if (isTocLevel(level)) {
+    context.toc.push({ id, text: rawHeading.replaceAll(/[`*_~]/g, ''), level });
   }
   return `<h${level} id="${id}">${formatInline(rawHeading)}</h${level}>`;
 }
@@ -220,27 +239,19 @@ function renderImageBlock(imageMatch: RegExpExecArray): string {
 }
 
 function isTableStart(lines: string[], index: number): boolean {
-  return (
-    lines[index].trim().startsWith('|') &&
-    index + 1 < lines.length &&
-    /^\|\s*:?-{2,}/.test(lines[index + 1].trim())
-  );
+  if (!lines[index].trim().startsWith('|')) return false;
+  const nextLine = index + 1 < lines.length ? lines[index + 1].trim() : '';
+  return /^\|\s*:?-{2,}/.test(nextLine);
 }
 
 function isParagraphLine(line: string): boolean {
   const trimmed = line.trim();
-  return (
-    trimmed !== '' &&
-    !/^(#{2,4}\s|:::\s*|---+$|!\[|\||>\s?|[-*]\s+|\d+\.\s+)/.test(trimmed)
-  );
+  if (!trimmed) return false;
+  return !/^(#{2,4}\s|:::\s*|---+$|!\[|\||>\s?|[-*]\s+|\d+\.\s+)/.test(trimmed);
 }
 
-function consumeListBlock(
-  lines: string[],
-  startIndex: number,
-  pattern: RegExp,
-  tag: 'ul' | 'ol',
-): { html: string; nextIndex: number } {
+function consumeListBlock(lines: string[], startIndex: number, tag: 'ul' | 'ol'): BlockResult {
+  const pattern = tag === 'ul' ? /^[-*]\s+/ : /^\d+\.\s+/;
   const { collected, nextIndex } = collectMatchingLines(lines, startIndex, line =>
     pattern.test(line.trim()),
   );
@@ -250,40 +261,37 @@ function consumeListBlock(
   return { html: `<${tag}>${itemsHtml}</${tag}>`, nextIndex };
 }
 
-function consumeMarkdownBlock(
-  lines: string[],
+function tryConsumeSingleLineBlock(
+  trimmed: string,
   index: number,
-  uniqueSlug: (headingText: string) => string,
-  toc: TocItem[],
-): { html: string; nextIndex: number } {
-  const trimmed = lines[index].trim();
-
+  context: HeadingContext,
+): BlockResult | null {
   if (/^---+$/.test(trimmed)) {
     return { html: '<hr>', nextIndex: index + 1 };
   }
-
-  const fenceMatch = /^:::\s*([a-zA-Z0-9_-]+)\s*$/.exec(trimmed);
-  if (fenceMatch) {
-    return consumeFenceBlock(lines, index, fenceMatch[1].toLowerCase());
-  }
-
   const headingMatch = /^(#{2,4})\s+(.+)$/.exec(trimmed);
   if (headingMatch) {
-    return { html: renderHeadingBlock(headingMatch, uniqueSlug, toc), nextIndex: index + 1 };
+    return { html: renderHeadingBlock(headingMatch, context), nextIndex: index + 1 };
   }
-
   const imageMatch = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]+)")?\)$/.exec(trimmed);
   if (imageMatch) {
     return { html: renderImageBlock(imageMatch), nextIndex: index + 1 };
   }
+  return null;
+}
 
+function tryConsumeStructuredBlock(lines: string[], index: number): BlockResult | null {
+  const trimmed = lines[index].trim();
+  const fenceMatch = /^:::\s*([a-zA-Z0-9_-]+)\s*$/.exec(trimmed);
+  if (fenceMatch) {
+    return consumeFenceBlock(lines, index, fenceMatch[1].toLowerCase());
+  }
   if (isTableStart(lines, index)) {
     const { collected, nextIndex } = collectMatchingLines(lines, index, line =>
       line.trim().startsWith('|'),
     );
     return { html: renderTable(collected), nextIndex };
   }
-
   if (trimmed.startsWith('>')) {
     const { collected, nextIndex } = collectMatchingLines(lines, index, line =>
       line.trim().startsWith('>'),
@@ -291,13 +299,22 @@ function consumeMarkdownBlock(
     const text = collected.map(line => line.trim().replace(/^>\s?/, '')).join(' ');
     return { html: `<blockquote><p>${formatInline(text)}</p></blockquote>`, nextIndex };
   }
+  return null;
+}
+
+function consumeMarkdownBlock(lines: string[], index: number, context: HeadingContext): BlockResult {
+  const trimmed = lines[index].trim();
+  const single = tryConsumeSingleLineBlock(trimmed, index, context);
+  if (single) return single;
+
+  const structured = tryConsumeStructuredBlock(lines, index);
+  if (structured) return structured;
 
   if (/^[-*]\s+/.test(trimmed)) {
-    return consumeListBlock(lines, index, /^[-*]\s+/, 'ul');
+    return consumeListBlock(lines, index, 'ul');
   }
-
   if (/^\d+\.\s+/.test(trimmed)) {
-    return consumeListBlock(lines, index, /^\d+\.\s+/, 'ol');
+    return consumeListBlock(lines, index, 'ol');
   }
 
   const { collected, nextIndex } = collectMatchingLines(lines, index, isParagraphLine);
@@ -305,18 +322,20 @@ function consumeMarkdownBlock(
   return { html: `<p>${formatInline(text)}</p>`, nextIndex };
 }
 
-export function renderMarkdown(markdown: string): { html: string; toc: TocItem[] } {
-  const lines = String(markdown).replaceAll('\r\n', '\n').split('\n');
-  const blocks: string[] = [];
-  const toc: TocItem[] = [];
+function createSlugTracker(): (headingText: string) => string {
   const slugCounts = new Map<string, number>();
-
-  const uniqueSlug = (headingText: string): string => {
+  return (headingText: string): string => {
     const base = slugifyHeading(headingText);
     const seen = slugCounts.get(base) ?? 0;
     slugCounts.set(base, seen + 1);
     return seen === 0 ? base : `${base}-${seen + 1}`;
   };
+}
+
+export function renderMarkdown(markdown: string): { html: string; toc: TocItem[] } {
+  const lines = String(markdown).replaceAll('\r\n', '\n').split('\n');
+  const blocks: string[] = [];
+  const context: HeadingContext = { toc: [], uniqueSlug: createSlugTracker() };
 
   let idx = 0;
   while (idx < lines.length) {
@@ -324,42 +343,63 @@ export function renderMarkdown(markdown: string): { html: string; toc: TocItem[]
       idx += 1;
       continue;
     }
-    const { html, nextIndex } = consumeMarkdownBlock(lines, idx, uniqueSlug, toc);
+    const { html, nextIndex } = consumeMarkdownBlock(lines, idx, context);
     blocks.push(html);
     idx = nextIndex;
   }
 
-  return { html: blocks.join('\n'), toc };
+  return { html: blocks.join('\n'), toc: context.toc };
 }
 
-export function parseBlogPost(raw: string, sourceFile = 'post.md'): BlogPost {
-  const { attributes, body } = parseFrontmatter(raw);
+function assertRequiredAttributes(attributes: Record<string, string>, sourceFile: string): void {
   for (const requiredKey of ['title', 'slug', 'date', 'summary']) {
     if (!attributes[requiredKey]) {
       throw new Error(`Blog post ${sourceFile} is missing required "${requiredKey}" field.`);
     }
   }
+}
 
-  const { html, toc } = renderMarkdown(body);
-  const tags = (attributes.tags ?? '')
+function optionalAttr(attributes: Record<string, string>, key: string): string | undefined {
+  const value = attributes[key];
+  return value ? value : undefined;
+}
+
+function attrWithDefault(
+  attributes: Record<string, string>,
+  key: string,
+  fallback: string,
+): string {
+  const value = attributes[key];
+  return value ? value : fallback;
+}
+
+function parseTagList(rawTags: string | undefined): string[] {
+  if (!rawTags) return [];
+  return rawTags
     .split(',')
     .map(tag => tag.trim())
     .filter(Boolean);
+}
+
+export function parseBlogPost(raw: string, sourceFile = 'post.md'): BlogPost {
+  const { attributes, body } = parseFrontmatter(raw);
+  assertRequiredAttributes(attributes, sourceFile);
+  const { html, toc } = renderMarkdown(body);
 
   return {
     slug: attributes.slug,
     title: attributes.title,
-    subtitle: attributes.subtitle || undefined,
+    subtitle: optionalAttr(attributes, 'subtitle'),
     date: attributes.date,
-    updated: attributes.updated || undefined,
-    author: attributes.author || 'Astro Chaganti',
-    readingTime: attributes.readingTime || '8 min read',
-    category: attributes.category || 'Sacred Almanac',
-    tags,
+    updated: optionalAttr(attributes, 'updated'),
+    author: attrWithDefault(attributes, 'author', 'Astro Chaganti'),
+    readingTime: attrWithDefault(attributes, 'readingTime', '8 min read'),
+    category: attrWithDefault(attributes, 'category', 'Sacred Almanac'),
+    tags: parseTagList(attributes.tags),
     summary: attributes.summary,
-    heroImage: attributes.heroImage || undefined,
-    heroAlt: attributes.heroAlt || undefined,
-    heroCaption: attributes.heroCaption || undefined,
+    heroImage: optionalAttr(attributes, 'heroImage'),
+    heroAlt: optionalAttr(attributes, 'heroAlt'),
+    heroCaption: optionalAttr(attributes, 'heroCaption'),
     html,
     toc,
   };

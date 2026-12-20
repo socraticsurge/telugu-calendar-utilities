@@ -14,6 +14,11 @@ import type { Plugin } from 'vite';
 import { type BlogPost, parseBlogPost } from './markdown';
 import { renderArticlePage, renderBlogIndex, renderRssFeed } from './render';
 
+interface BlogDirs {
+  readonly postsDir: string;
+  readonly imagesDir: string;
+}
+
 const IMAGE_CONTENT_TYPES: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -65,15 +70,25 @@ export function buildBlogArtifacts(options: {
   return posts;
 }
 
+function isSafeImageFilename(filename: string): boolean {
+  if (!filename) return false;
+  return !filename.includes('/') && !filename.includes('..');
+}
+
+function isExistingRegularFile(filePath: string): boolean {
+  if (!existsSync(filePath)) return false;
+  return statSync(filePath).isFile();
+}
+
 function serveBlogImage(pathname: string, imagesDir: string, res: ServerResponse): void {
   const filename = decodeURIComponent(pathname.slice('/blog/images/'.length));
-  if (!filename || filename.includes('/') || filename.includes('..')) {
+  if (!isSafeImageFilename(filename)) {
     res.writeHead(404);
     res.end('Not found');
     return;
   }
   const imgPath = join(imagesDir, filename);
-  if (!existsSync(imgPath) || !statSync(imgPath).isFile()) {
+  if (!isExistingRegularFile(imgPath)) {
     res.writeHead(404);
     res.end('Not found');
     return;
@@ -83,24 +98,14 @@ function serveBlogImage(pathname: string, imagesDir: string, res: ServerResponse
   res.end(readFileSync(imgPath));
 }
 
-function serveBlogRoute(
-  pathname: string,
-  postsDir: string,
-  imagesDir: string,
-  res: ServerResponse,
-): void {
-  if (pathname === '/blog') {
-    res.writeHead(302, { Location: '/blog/' });
-    res.end();
-    return;
-  }
-  if (pathname.startsWith('/blog/images/')) {
-    serveBlogImage(pathname, imagesDir, res);
-    return;
-  }
+function isIndexRoute(pathname: string): boolean {
+  if (pathname === '/blog/') return true;
+  return pathname === '/blog/index.html';
+}
 
+function serveBlogPostOrIndex(pathname: string, postsDir: string, res: ServerResponse): void {
   const posts = loadPostsFromDir(postsDir);
-  if (pathname === '/blog/' || pathname === '/blog/index.html') {
+  if (isIndexRoute(pathname)) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.end(renderBlogIndex(posts));
     return;
@@ -110,7 +115,6 @@ function serveBlogRoute(
     res.end(renderRssFeed(posts));
     return;
   }
-
   const slug = pathname.slice('/blog/'.length).replace(/\/index\.html$/, '').replace(/\/$/, '');
   const matched = posts.find(post => post.slug === slug);
   if (!matched) {
@@ -122,10 +126,30 @@ function serveBlogRoute(
   res.end(renderArticlePage(matched));
 }
 
+function serveBlogRoute(pathname: string, dirs: BlogDirs, res: ServerResponse): void {
+  if (pathname === '/blog') {
+    res.writeHead(302, { Location: '/blog/' });
+    res.end();
+    return;
+  }
+  if (pathname.startsWith('/blog/images/')) {
+    serveBlogImage(pathname, dirs.imagesDir, res);
+    return;
+  }
+  serveBlogPostOrIndex(pathname, dirs.postsDir, res);
+}
+
+function isBlogRequestPath(pathname: string): boolean {
+  if (pathname === '/blog') return true;
+  return pathname.startsWith('/blog/');
+}
+
 export function blogVitePlugin(options?: { postsDir?: string; imagesDir?: string }): Plugin {
   const repoRoot = resolve(import.meta.dirname, '..', '..');
-  const postsDir = options?.postsDir ?? resolve(repoRoot, 'src', 'blog', 'posts');
-  const imagesDir = options?.imagesDir ?? resolve(repoRoot, 'src', 'blog', 'images');
+  const dirs: BlogDirs = {
+    postsDir: options?.postsDir ?? resolve(repoRoot, 'src', 'blog', 'posts'),
+    imagesDir: options?.imagesDir ?? resolve(repoRoot, 'src', 'blog', 'images'),
+  };
   let resolvedOutDir = resolve(repoRoot, 'dist');
 
   return {
@@ -136,15 +160,19 @@ export function blogVitePlugin(options?: { postsDir?: string; imagesDir?: string
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const pathname = (req.url ?? '/').split('?', 1)[0];
-        if (pathname !== '/blog' && !pathname.startsWith('/blog/')) {
+        if (!isBlogRequestPath(pathname)) {
           next();
           return;
         }
-        serveBlogRoute(pathname, postsDir, imagesDir, res);
+        serveBlogRoute(pathname, dirs, res);
       });
     },
     closeBundle() {
-      buildBlogArtifacts({ postsDir, imagesDir, outDir: resolvedOutDir });
+      buildBlogArtifacts({
+        postsDir: dirs.postsDir,
+        imagesDir: dirs.imagesDir,
+        outDir: resolvedOutDir,
+      });
     },
   };
 }

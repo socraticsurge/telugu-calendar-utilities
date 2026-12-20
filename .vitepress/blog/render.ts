@@ -1268,125 +1268,13 @@ function renderTocList(toc: readonly TocItem[]): string {
   return `<ul class="toc-list">${items}</ul>`;
 }
 
-export function renderArticlePage(post: BlogPost): string {
-  const canonicalUrl = `${SITE_ORIGIN}/blog/${post.slug}/`;
-  const ogImage = post.heroImage ? `${SITE_ORIGIN}${post.heroImage}` : `${SITE_ORIGIN}/og-image.png`;
-  const humanDate = formatHumanDate(post.date);
-  const tocHtml = renderTocList(post.toc);
-
-  const jsonLd = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: post.title,
-    description: post.summary,
-    datePublished: post.date,
-    dateModified: post.updated ?? post.date,
-    image: [ogImage],
-    author: {
-      '@type': 'Organization',
-      name: post.author,
-      url: SITE_ORIGIN,
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'Astro Chaganti',
-      url: SITE_ORIGIN,
-    },
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': canonicalUrl,
-    },
-  });
-
-  const whatsAppText = encodeURIComponent(`${post.title}: ${canonicalUrl}`);
-
-  const heroHtml = post.heroImage
-    ? `<figure class="hero-figure">
-        <img src="${escapeHtml(post.heroImage)}" alt="${escapeHtml(post.heroAlt ?? post.title)}" width="1408" height="792" fetchpriority="high" decoding="async">
-        ${post.heroCaption ? `<figcaption>${escapeHtml(post.heroCaption)}</figcaption>` : ''}
-      </figure>`
-    : '';
-
-  const contentsDisclosure = tocHtml
-    ? `<details class="blog-contents"><summary>On this page</summary>${tocHtml}</details>`
-    : '';
-
-  const tagsHtml =
-    post.tags.length > 0
-      ? `<ul class="tag-list" aria-label="Article topics">${post.tags
-          .map(tag => `<li class="tag-chip">${escapeHtml(tag)}</li>`)
-          .join('')}</ul>`
-      : '';
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${escapeHtml(post.title)} | Astro Chaganti Panchangam</title>
-  <meta name="description" content="${escapeHtml(post.summary)}">
-  <link rel="icon" href="${FAVICON_DATA_URI}">
-  <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
-  <link rel="alternate" type="application/rss+xml" title="Astro Chaganti Panchangam Blog" href="${SITE_ORIGIN}/blog/feed.xml">
-  <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Astro Chaganti Panchangam">
-  <meta property="og:title" content="${escapeHtml(post.title)}">
-  <meta property="og:description" content="${escapeHtml(post.summary)}">
-  <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
-  <meta property="og:image" content="${escapeHtml(ogImage)}">
-  <meta property="article:published_time" content="${escapeHtml(post.date)}">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${escapeHtml(post.title)}">
-  <meta name="twitter:description" content="${escapeHtml(post.summary)}">
-  <meta name="twitter:image" content="${escapeHtml(ogImage)}">
-  <script type="application/ld+json">${jsonLd}</script>
-  <style>${BLOG_STYLES}</style>
-</head>
-<body>
-<a class="skip-link" href="#main">Skip to content</a>
-${SHARED_SHELL_MARKUP}
-<main class="page" id="main">
-  <div class="blog-surface">
-    <nav class="blog-back-nav" aria-label="Blog navigation">
-      <a class="blog-back-link" href="/blog/">← All articles</a>
-    </nav>
-
-    <article class="blog-article">
-      <header class="article-header">
-        <div class="article-meta">
-          <span class="article-category">${escapeHtml(post.category)}</span>
-          <time datetime="${escapeHtml(post.date)}">${escapeHtml(humanDate)}</time>
-          <span aria-hidden="true">·</span>
-          <span>${escapeHtml(post.readingTime)}</span>
-        </div>
-        <h1 class="article-title">${escapeHtml(post.title)}</h1>
-        ${post.subtitle ? `<p class="article-subtitle">${escapeHtml(post.subtitle)}</p>` : ''}
-      </header>
-
-      ${heroHtml}
-      ${contentsDisclosure}
-
-      <div class="article-prose">
-        ${post.html}
-      </div>
-
-      ${tagsHtml}
-
-      <footer class="article-footer-bar">
-        <a class="blog-back-link" href="/blog/">← All articles</a>
-        <a class="btn-link" href="https://wa.me/?text=${whatsAppText}" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
-      </footer>
-    </article>
-  </div>
-</main>
-<dialog class="img-lightbox" id="img-lightbox" closedby="any" aria-label="Enlarged illustration">
+const LIGHTBOX_DIALOG_MARKUP = `<dialog class="img-lightbox" id="img-lightbox" closedby="any" aria-label="Enlarged illustration">
   <form method="dialog" class="img-lightbox-head">
     <span class="img-lightbox-caption" id="img-lightbox-caption"></span>
     <button type="submit" class="img-lightbox-close">Close</button>
   </form>
   <div class="img-lightbox-body" id="img-lightbox-body"></div>
 </dialog>
-${SHARED_SHELL_SCRIPT}
 <script>
   (() => {
     const dialog = document.getElementById('img-lightbox');
@@ -1410,14 +1298,159 @@ ${SHARED_SHELL_SCRIPT}
       if (event.target === dialog) dialog.close();
     });
   })();
-</script>
+</script>`;
+
+function buildArticleJsonLd(post: BlogPost, canonicalUrl: string, ogImage: string): string {
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.summary,
+    datePublished: post.date,
+    dateModified: post.updated ?? post.date,
+    image: [ogImage],
+    author: { '@type': 'Organization', name: post.author, url: SITE_ORIGIN },
+    publisher: { '@type': 'Organization', name: 'Astro Chaganti', url: SITE_ORIGIN },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+  });
+}
+
+function renderArticleHero(post: BlogPost): string {
+  if (!post.heroImage) return '';
+  const alt = escapeHtml(post.heroAlt ?? post.title);
+  const caption = post.heroCaption ? `<figcaption>${escapeHtml(post.heroCaption)}</figcaption>` : '';
+  return `<figure class="hero-figure">
+        <img src="${escapeHtml(post.heroImage)}" alt="${alt}" width="1408" height="792" fetchpriority="high" decoding="async">
+        ${caption}
+      </figure>`;
+}
+
+function renderArticleTags(tags: readonly string[]): string {
+  if (tags.length === 0) return '';
+  const chips = tags.map(tag => `<li class="tag-chip">${escapeHtml(tag)}</li>`).join('');
+  return `<ul class="tag-list" aria-label="Article topics">${chips}</ul>`;
+}
+
+function renderArticleHead(post: BlogPost, canonicalUrl: string, ogImage: string): string {
+  const jsonLd = buildArticleJsonLd(post, canonicalUrl, ogImage);
+  return `<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(post.title)} | Astro Chaganti Panchangam</title>
+  <meta name="description" content="${escapeHtml(post.summary)}">
+  <link rel="icon" href="${FAVICON_DATA_URI}">
+  <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
+  <link rel="alternate" type="application/rss+xml" title="Astro Chaganti Panchangam Blog" href="${SITE_ORIGIN}/blog/feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Astro Chaganti Panchangam">
+  <meta property="og:title" content="${escapeHtml(post.title)}">
+  <meta property="og:description" content="${escapeHtml(post.summary)}">
+  <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
+  <meta property="og:image" content="${escapeHtml(ogImage)}">
+  <meta property="article:published_time" content="${escapeHtml(post.date)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(post.title)}">
+  <meta name="twitter:description" content="${escapeHtml(post.summary)}">
+  <meta name="twitter:image" content="${escapeHtml(ogImage)}">
+  <script type="application/ld+json">${jsonLd}</script>
+  <style>${BLOG_STYLES}</style>
+</head>`;
+}
+
+function renderArticleMain(post: BlogPost, canonicalUrl: string): string {
+  const humanDate = formatHumanDate(post.date);
+  const tocHtml = renderTocList(post.toc);
+  const whatsAppText = encodeURIComponent(`${post.title}: ${canonicalUrl}`);
+  const subtitleHtml = post.subtitle
+    ? `<p class="article-subtitle">${escapeHtml(post.subtitle)}</p>`
+    : '';
+  const contentsDisclosure = tocHtml
+    ? `<details class="blog-contents"><summary>On this page</summary>${tocHtml}</details>`
+    : '';
+
+  return `<main class="page" id="main">
+  <div class="blog-surface">
+    <nav class="blog-back-nav" aria-label="Blog navigation">
+      <a class="blog-back-link" href="/blog/">← All articles</a>
+    </nav>
+    <article class="blog-article">
+      <header class="article-header">
+        <div class="article-meta">
+          <span class="article-category">${escapeHtml(post.category)}</span>
+          <time datetime="${escapeHtml(post.date)}">${escapeHtml(humanDate)}</time>
+          <span aria-hidden="true">·</span>
+          <span>${escapeHtml(post.readingTime)}</span>
+        </div>
+        <h1 class="article-title">${escapeHtml(post.title)}</h1>
+        ${subtitleHtml}
+      </header>
+      ${renderArticleHero(post)}
+      ${contentsDisclosure}
+      <div class="article-prose">${post.html}</div>
+      ${renderArticleTags(post.tags)}
+      <footer class="article-footer-bar">
+        <a class="blog-back-link" href="/blog/">← All articles</a>
+        <a class="btn-link" href="https://wa.me/?text=${whatsAppText}" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+      </footer>
+    </article>
+  </div>
+</main>`;
+}
+
+export function renderArticlePage(post: BlogPost): string {
+  const canonicalUrl = `${SITE_ORIGIN}/blog/${post.slug}/`;
+  const ogImage = post.heroImage ? `${SITE_ORIGIN}${post.heroImage}` : `${SITE_ORIGIN}/og-image.png`;
+  return `<!DOCTYPE html>
+<html lang="en">
+${renderArticleHead(post, canonicalUrl, ogImage)}
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+${SHARED_SHELL_MARKUP}
+${renderArticleMain(post, canonicalUrl)}
+${LIGHTBOX_DIALOG_MARKUP}
+${SHARED_SHELL_SCRIPT}
 </body>
 </html>`;
 }
 
+function renderIndexItemThumb(post: BlogPost): string {
+  if (!post.heroImage) return '';
+  const alt = escapeHtml(post.heroAlt ?? post.title);
+  return `<div class="blog-index-thumb">
+      <img src="${escapeHtml(post.heroImage)}" alt="${alt}" width="312" height="176" decoding="async">
+    </div>`;
+}
+
+function renderBlogIndexItem(post: BlogPost): string {
+  const linkClass = post.heroImage ? 'blog-index-link has-thumb' : 'blog-index-link';
+  return `<li class="blog-index-item">
+    <a class="${linkClass}" href="/blog/${escapeHtml(post.slug)}/">
+      <div>
+        <div class="blog-index-meta">
+          <time datetime="${escapeHtml(post.date)}">${escapeHtml(formatHumanDate(post.date))}</time>
+          <span aria-hidden="true">·</span>
+          <span class="blog-index-cat">${escapeHtml(post.category)}</span>
+          <span aria-hidden="true">·</span>
+          <span>${escapeHtml(post.readingTime)}</span>
+        </div>
+        <h2 class="blog-index-title">${escapeHtml(post.title)}</h2>
+        <p class="blog-index-summary">${escapeHtml(post.summary)}</p>
+        <span class="blog-index-read">Read article →</span>
+      </div>
+      ${renderIndexItemThumb(post)}
+    </a>
+  </li>`;
+}
+
+function renderBlogIndexList(posts: readonly BlogPost[]): string {
+  if (posts.length === 0) {
+    return '<p style="color:var(--ux-muted);">No articles published yet.</p>';
+  }
+  return `<ul class="blog-index-list">${posts.map(renderBlogIndexItem).join('')}</ul>`;
+}
+
 export function renderBlogIndex(posts: readonly BlogPost[]): string {
   const canonicalUrl = `${SITE_ORIGIN}/blog/`;
-
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'Blog',
@@ -1425,45 +1458,8 @@ export function renderBlogIndex(posts: readonly BlogPost[]): string {
     description:
       'Festivals, Purana stories, temple traditions, and engine-verified Panchangam notes.',
     url: canonicalUrl,
-    publisher: {
-      '@type': 'Organization',
-      name: 'Astro Chaganti',
-      url: SITE_ORIGIN,
-    },
+    publisher: { '@type': 'Organization', name: 'Astro Chaganti', url: SITE_ORIGIN },
   });
-
-  const listHtml =
-    posts.length > 0
-      ? `<ul class="blog-index-list">
-          ${posts
-            .map(
-              post => `<li class="blog-index-item">
-                <a class="blog-index-link${post.heroImage ? ' has-thumb' : ''}" href="/blog/${escapeHtml(post.slug)}/">
-                  <div>
-                    <div class="blog-index-meta">
-                      <time datetime="${escapeHtml(post.date)}">${escapeHtml(formatHumanDate(post.date))}</time>
-                      <span aria-hidden="true">·</span>
-                      <span class="blog-index-cat">${escapeHtml(post.category)}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>${escapeHtml(post.readingTime)}</span>
-                    </div>
-                    <h2 class="blog-index-title">${escapeHtml(post.title)}</h2>
-                    <p class="blog-index-summary">${escapeHtml(post.summary)}</p>
-                    <span class="blog-index-read">Read article →</span>
-                  </div>
-                  ${
-                    post.heroImage
-                      ? `<div class="blog-index-thumb">
-                          <img src="${escapeHtml(post.heroImage)}" alt="${escapeHtml(post.heroAlt ?? post.title)}" width="312" height="176" decoding="async">
-                        </div>`
-                      : ''
-                  }
-                </a>
-              </li>`,
-            )
-            .join('')}
-        </ul>`
-      : '<p style="color:var(--ux-muted);">No articles published yet.</p>';
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -1497,7 +1493,7 @@ ${SHARED_SHELL_MARKUP}
       </h1>
       <a class="rss-link" href="/blog/feed.xml">RSS feed</a>
     </div>
-    ${listHtml}
+    ${renderBlogIndexList(posts)}
   </div>
 </main>
 ${SHARED_SHELL_SCRIPT}
