@@ -1,8 +1,10 @@
 import { defineConfig } from 'vitest/config';
 import { resolve } from 'node:path';
+import { blogVitePlugin } from './src/blog/vite-plugin.mjs';
 
 export default defineConfig({
   base: '/',
+  plugins: [blogVitePlugin()],
   server: {
     port: process.env.PORT ? Number.parseInt(process.env.PORT) : 5173,
     strictPort: false,
