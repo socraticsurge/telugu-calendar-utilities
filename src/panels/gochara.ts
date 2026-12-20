@@ -305,22 +305,36 @@ async function loadGochara() {
     }
     // date input removed — always show today
 
-    // Fetch the stable latest artifact and use it only when it belongs to
-    // today. Requesting a date-shaped path made the normal deterministic
-    // fallback emit a browser 404 on every day without an interpretation.
+    // Fetch the stable latest artifact and accept it when it matches either
+    // the viewer's local calendar date or the current Asia/Kolkata date.
     try {
-      const d = new Date();
-      const todayISO = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const pr = await fetch('rasi_phalalu/latest.json', { cache: 'no-cache' });
       if (pr.ok) {
         const candidate = await pr.json();
-        if (candidate?.date === todayISO) LLM_PHALALU = candidate;
+        if (isCurrentPhalaluDate(candidate?.date)) LLM_PHALALU = candidate;
       }
     } catch (_) { /* no LLM phalalu today — computed fallback will be used */ }
   }
   // Profiles may have changed elsewhere; rebuild from the subscribed store.
   goBuildViewSelect();
   renderGochara();
+}
+
+function isoDateInTimeZone(date: Date, timeZone?: string): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    ...(timeZone ? { timeZone } : {}),
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const partValue = (type: string) => parts.find(p => p.type === type)?.value || '';
+  return `${partValue('year')}-${partValue('month')}-${partValue('day')}`;
+}
+
+function isCurrentPhalaluDate(candidateDate: unknown, now = new Date()): boolean {
+  if (typeof candidateDate !== 'string' || !candidateDate) return false;
+  return candidateDate === isoDateInTimeZone(now)
+    || candidateDate === isoDateInTimeZone(now, 'Asia/Kolkata');
 }
 
 function goDateIndex() {
@@ -775,27 +789,64 @@ function renderUpcomingMoves(index) {
   root.replaceChildren(movesBox);
 }
 
-function interpretationDetails(entry) {
-  const details = goElement('details', 'go-interpretation-details');
-  details.append(goElement('summary', '', "Read today's interpretive guidance"));
-  const interpretation = goElement('div', 'go-interpretation-content');
-  interpretation.append(goElement('p', '', entry.text));
-  if (entry.advice) {
-    const advice = goElement('div');
-    advice.style.cssText = 'margin-top:0.65rem;padding:0.5rem 0.65rem;background:#FFF8ED;border-left:3px solid var(--amber);border-radius:0 6px 6px 0;';
-    const label = goElement('span', 'go-guidance-label', "Today's guidance");
-    label.style.cssText = 'font-size:0.68rem;text-transform:uppercase;letter-spacing:0.05em;font-weight:600;display:block;margin-bottom:0.2rem;';
-    const guidance = goElement('span', '', entry.advice);
-    guidance.style.cssText = 'font-size:0.84rem;color:#44403c;line-height:1.5;';
-    advice.append(label, guidance);
-    interpretation.append(advice);
+function interpretationParagraphs(entry): string[] {
+  if (Array.isArray(entry.paragraphs) && entry.paragraphs.length) {
+    return entry.paragraphs.map(p => String(p || '').trim()).filter(Boolean);
   }
+  return String(entry.text || '')
+    .split(/\n{2,}/)
+    .map(p => p.trim())
+    .filter(Boolean);
+}
+
+function buildGuidanceCallout(labelText: string, bodyText: string, modifier = '') {
+  const callout = goElement(
+    'div',
+    modifier ? `go-guidance-callout ${modifier}` : 'go-guidance-callout',
+  );
+  callout.append(
+    goElement('span', 'go-guidance-label', labelText),
+    goElement('span', 'go-guidance-text', bodyText),
+  );
+  return callout;
+}
+
+function structuredGuidancePairs(guidance): Array<[string, string, string]> {
+  if (!guidance) return [];
+  const pairs: Array<[string, string, string]> = [
+    ['Lean into today', String(guidance.lean_into || '').trim(), 'go-guidance-callout--lean'],
+    ['Pace or avoid', String(guidance.mindful_of || '').trim(), 'go-guidance-callout--pace'],
+  ];
+  return pairs.filter(([, text]) => Boolean(text));
+}
+
+function appendGuidanceBlocks(container: HTMLElement, entry): void {
+  const pairs = structuredGuidancePairs(entry.guidance);
+  if (pairs.length) {
+    const grid = goElement('div', 'go-guidance-grid');
+    pairs.forEach(([label, text, mod]) => grid.append(buildGuidanceCallout(label, text, mod)));
+    container.append(grid);
+    return;
+  }
+  if (entry.advice) {
+    container.append(buildGuidanceCallout("Today's guidance", entry.advice));
+  }
+}
+
+function interpretationDetails(entry) {
+  const details = goElement('details', 'go-interpretation-details') as HTMLDetailsElement;
+  details.open = true;
+  details.append(goElement('summary', '', "Today's interpretive reading"));
+  const interpretation = goElement('div', 'go-interpretation-content');
+  interpretationParagraphs(entry).forEach(paragraph => {
+    interpretation.append(goElement('p', 'go-interpretation-prose', paragraph));
+  });
+  appendGuidanceBlocks(interpretation, entry);
   const boundary = goElement(
     'p',
-    '',
+    'go-interpretation-boundary',
     'AI-written interpretation: cited transit positions and verdicts are engine-checked; prose and guidance are interpretive, not independently scripturally verified.',
   );
-  boundary.style.cssText = 'font-size:0.72rem;color:#746B5E;margin-top:0.65rem;';
   interpretation.append(boundary);
   details.append(interpretation);
   return details;
@@ -821,6 +872,7 @@ function renderPhalalu(janmaRasi, row, view) {
     reading.append(goElement('p', 'go-phalalu-condition', phalalu.condition));
   }
   reading.append(goElement('p', 'go-phalalu-summary', phalalu.summary));
+  if (llmEntry) reading.append(interpretationDetails(llmEntry));
   const computedDetails = goElement('details', 'go-phalalu-details');
   computedDetails.append(goElement(
     'summary',
@@ -831,7 +883,6 @@ function renderPhalalu(janmaRasi, row, view) {
   phalalu.detailLines.forEach(line => detailLines.append(goElement('p', '', line)));
   computedDetails.append(detailLines);
   reading.append(computedDetails);
-  if (llmEntry) reading.append(interpretationDetails(llmEntry));
   reading.append(goElement(
     'p',
     'go-phalalu-boundary',
