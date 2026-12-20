@@ -441,15 +441,15 @@ def _item_prose_text(item: dict) -> str:
     return item.get('text', '').strip()
 
 
-def _item_guidance_fields(item: dict) -> tuple[str, ...]:
+def _item_guidance_fields(item: dict) -> list[str]:
     if 'lean_into' in item or 'mindful_of' in item:
-        return (
+        return [
             item.get('overview', ''),
             item.get('dynamics', ''),
             item.get('lean_into', ''),
             item.get('mindful_of', ''),
-        )
-    return (item.get('text', ''), item.get('advice', ''))
+        ]
+    return [item.get('text', ''), item.get('advice', '')]
 
 
 def _verify_collection_shape(items: list[dict]) -> None:

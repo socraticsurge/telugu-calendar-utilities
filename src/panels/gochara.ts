@@ -811,17 +811,20 @@ function buildGuidanceCallout(labelText: string, bodyText: string, modifier = ''
   return callout;
 }
 
+function structuredGuidancePairs(guidance): Array<[string, string, string]> {
+  if (!guidance) return [];
+  const pairs: Array<[string, string, string]> = [
+    ['Lean into today', String(guidance.lean_into || '').trim(), 'go-guidance-callout--lean'],
+    ['Pace or avoid', String(guidance.mindful_of || '').trim(), 'go-guidance-callout--pace'],
+  ];
+  return pairs.filter(([, text]) => Boolean(text));
+}
+
 function appendGuidanceBlocks(container: HTMLElement, entry): void {
-  const leanInto = entry.guidance?.lean_into?.trim();
-  const mindfulOf = entry.guidance?.mindful_of?.trim();
-  if (leanInto || mindfulOf) {
+  const pairs = structuredGuidancePairs(entry.guidance);
+  if (pairs.length) {
     const grid = goElement('div', 'go-guidance-grid');
-    if (leanInto) {
-      grid.append(buildGuidanceCallout('Lean into today', leanInto, 'go-guidance-callout--lean'));
-    }
-    if (mindfulOf) {
-      grid.append(buildGuidanceCallout('Pace or avoid', mindfulOf, 'go-guidance-callout--pace'));
-    }
+    pairs.forEach(([label, text, mod]) => grid.append(buildGuidanceCallout(label, text, mod)));
     container.append(grid);
     return;
   }
