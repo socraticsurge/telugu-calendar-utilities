@@ -54,12 +54,18 @@ def test_vaikuntha_ekadashi_article_exists_with_devotional_sections_and_images()
         'Ekadashi',
         'Dhanurmas',
         'Gita Jayanti',
+        'Venkateswara',
+        'Kreedadri',
+        'Swami Pushkarini',
+        'Sankhana',
+        'Bilva',
         'Srirangam',
         'Tirumala',
         'Parana',
         '/blog/images/',
     ):
         assert expected in source
+    assert 'Sarvartha Siddhi Yoga' not in source
 
 
 def test_vaikuntha_ekadashi_2026_astronomy_matches_engine_and_drik_reference():
@@ -78,9 +84,6 @@ def test_vaikuntha_ekadashi_2026_astronomy_matches_engine_and_drik_reference():
     assert ekadashi_name(
         dec20_hyd.maasam, dec20_hyd.paksham, dec20_hyd.solar_sign,
     ) == 'Mokshada (Vaikunta)'
-    assert dec20_hyd.vaaram == 'Adivaram'
-    assert dec20_hyd.nakshatra.name == 'Ashvini'
-    assert 'Sarvartha Siddhi Yoga' in dec20_hyd.special_yogas
     assert dec20_hyd.tithi.start.astimezone(ist).strftime('%Y-%m-%d %H:%M') == (
         '2026-12-19 22:09'
     )

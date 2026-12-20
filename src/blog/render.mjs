@@ -36,7 +36,7 @@ export const BLOG_STYLES = `
   --ux-good-border: rgba(79, 107, 44, 0.28);
   --ux-display: Georgia, 'Times New Roman', serif;
   --ux-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  --ux-prose-measure: 68ch;
+  --ux-prose-measure: 74ch;
 }
 
 *, *::before, *::after {
@@ -270,6 +270,7 @@ p, li, blockquote {
   display: block;
   width: 100%;
   height: auto;
+  cursor: zoom-in;
 }
 
 .hero-figure figcaption,
@@ -566,11 +567,70 @@ p, li, blockquote {
 }
 
 .blog-figure {
-  margin: 1.75rem 0;
+  margin: 1.9rem -0.6rem;
   border: 1px solid var(--ux-line);
   border-radius: 8px;
   overflow: hidden;
   background: var(--ux-surface-muted);
+}
+
+@media (max-width: 640px) {
+  .blog-figure {
+    margin: 1.6rem 0;
+  }
+}
+
+.img-lightbox {
+  max-width: min(94vw, 1360px);
+  max-height: 92vh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--ux-line);
+  border-radius: 10px;
+  background: var(--ux-surface);
+  color: var(--ux-ink);
+  box-shadow: 0 18px 48px rgba(31, 26, 23, 0.28);
+}
+
+.img-lightbox::backdrop {
+  background: rgba(31, 26, 23, 0.72);
+}
+
+.img-lightbox-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--ux-line-soft);
+  background: var(--ux-surface-muted);
+}
+
+.img-lightbox-caption {
+  font-size: 0.875rem;
+  color: var(--ux-muted);
+}
+
+.img-lightbox-close {
+  min-height: 44px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 6px;
+  border: 1px solid var(--ux-brand-border);
+  background: var(--ux-surface);
+  color: var(--ux-brand);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.img-lightbox-body img {
+  display: block;
+  width: 100%;
+  max-height: calc(92vh - 4.25rem);
+  height: auto;
+  object-fit: contain;
+  background: var(--ux-ground);
 }
 
 .blog-table-wrap {
@@ -897,7 +957,7 @@ export function renderArticlePage(post, allPosts) {
 
   const heroHtml = post.heroImage
     ? `<figure class="hero-figure">
-        <img src="${escapeHtml(post.heroImage)}" alt="${escapeHtml(post.heroAlt ?? post.title)}" width="1280" height="720" fetchpriority="high">
+        <img src="${escapeHtml(post.heroImage)}" alt="${escapeHtml(post.heroAlt ?? post.title)}" width="1408" height="792" fetchpriority="high" decoding="async">
         ${post.heroCaption ? `<figcaption>${escapeHtml(post.heroCaption)}</figcaption>` : ''}
       </figure>`
     : '';
@@ -1016,6 +1076,37 @@ ${renderHeader(false)}
     </aside>
   </div>
 </main>
+<dialog class="img-lightbox" id="img-lightbox" closedby="any" aria-label="Enlarged illustration">
+  <form method="dialog" class="img-lightbox-head">
+    <span class="img-lightbox-caption" id="img-lightbox-caption"></span>
+    <button type="submit" class="img-lightbox-close">Close</button>
+  </form>
+  <div class="img-lightbox-body" id="img-lightbox-body"></div>
+</dialog>
+<script>
+  (() => {
+    const dialog = document.getElementById('img-lightbox');
+    const bodyEl = document.getElementById('img-lightbox-body');
+    const captionEl = document.getElementById('img-lightbox-caption');
+    if (!dialog || !bodyEl || !captionEl || typeof dialog.showModal !== 'function') return;
+    document.querySelectorAll('.hero-figure img, .blog-figure img').forEach(img => {
+      img.addEventListener('click', () => {
+        const enlarged = document.createElement('img');
+        enlarged.src = img.currentSrc || img.src;
+        enlarged.alt = img.alt || '';
+        enlarged.width = 1408;
+        enlarged.height = 792;
+        bodyEl.replaceChildren(enlarged);
+        const figcap = img.closest('figure')?.querySelector('figcaption');
+        captionEl.textContent = figcap ? figcap.textContent : (img.alt || '');
+        dialog.showModal();
+      });
+    });
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+  })();
+</script>
 ${renderFooter()}
 </body>
 </html>`;
@@ -1122,6 +1213,37 @@ ${renderHeader(true)}
   ${featuredHtml}
   ${archiveHtml}
 </main>
+<dialog class="img-lightbox" id="img-lightbox" closedby="any" aria-label="Enlarged illustration">
+  <form method="dialog" class="img-lightbox-head">
+    <span class="img-lightbox-caption" id="img-lightbox-caption"></span>
+    <button type="submit" class="img-lightbox-close">Close</button>
+  </form>
+  <div class="img-lightbox-body" id="img-lightbox-body"></div>
+</dialog>
+<script>
+  (() => {
+    const dialog = document.getElementById('img-lightbox');
+    const bodyEl = document.getElementById('img-lightbox-body');
+    const captionEl = document.getElementById('img-lightbox-caption');
+    if (!dialog || !bodyEl || !captionEl || typeof dialog.showModal !== 'function') return;
+    document.querySelectorAll('.hero-figure img, .blog-figure img').forEach(img => {
+      img.addEventListener('click', () => {
+        const enlarged = document.createElement('img');
+        enlarged.src = img.currentSrc || img.src;
+        enlarged.alt = img.alt || '';
+        enlarged.width = 1408;
+        enlarged.height = 792;
+        bodyEl.replaceChildren(enlarged);
+        const figcap = img.closest('figure')?.querySelector('figcaption');
+        captionEl.textContent = figcap ? figcap.textContent : (img.alt || '');
+        dialog.showModal();
+      });
+    });
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+  })();
+</script>
 ${renderFooter()}
 </body>
 </html>`;

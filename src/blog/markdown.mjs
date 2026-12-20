@@ -199,7 +199,7 @@ export function renderMarkdown(markdown) {
       const [, alt, src, caption] = imageMatch;
       const captionHtml = caption ? `<figcaption>${formatInline(caption)}</figcaption>` : '';
       blocks.push(
-        `<figure class="blog-figure"><img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="1280" height="720" loading="lazy">${captionHtml}</figure>`,
+        `<figure class="blog-figure"><img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="1408" height="792" decoding="async">${captionHtml}</figure>`,
       );
       i += 1;
       continue;

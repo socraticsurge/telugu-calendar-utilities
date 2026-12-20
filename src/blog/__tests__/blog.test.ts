@@ -133,7 +133,8 @@ describe('blog markdown & frontmatter compiler', () => {
     expect(html).toContain('class="blog-callout blog-callout-observance"');
     expect(html).toContain('class="blog-callout blog-callout-note"');
     expect(html).toContain('<figure class="blog-figure">');
-    expect(html).toContain('loading="lazy"');
+    expect(html).toContain('decoding="async"');
+    expect(html).not.toContain('loading="lazy"');
     expect(html).toContain('<figcaption>Classical Kalamkari depiction of Sri Maha Vishnu on Adishesha.</figcaption>');
     expect(html).toContain('<div class="blog-table-wrap"><table>');
     expect(html).toContain('<ol>');
