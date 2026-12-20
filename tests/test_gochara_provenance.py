@@ -95,5 +95,13 @@ def test_llm_prose_cannot_inherit_transit_authority():
 
     html = (ROOT / 'index.html').read_text(encoding='utf-8')
     frontend = (ROOT / 'src/panels/gochara.ts').read_text(encoding='utf-8')
+    computations = (ROOT / 'docs/reference/computations.json').read_text(encoding='utf-8')
     assert 'do not inherit the scriptural authority' in html
-    assert 'prose and guidance are interpretive' in frontend
+    assert 'prose and guidance' in html
+    assert '/docs/computations/interpretation.daily-rasi-phalalu-generated' in html
+    assert 'AI-written interpretation:' not in frontend
+    assert (
+        'AI-written interpretation: cited transit positions and verdicts are '
+        'engine-checked; prose and guidance are interpretive, not independently '
+        'scripturally verified.'
+    ) in computations

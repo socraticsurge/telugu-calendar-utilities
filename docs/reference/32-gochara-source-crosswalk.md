@@ -71,12 +71,16 @@ than claims found in the cited slokas.
 
 ## Generated interpretation boundary
 
-The website may publish a daily LLM-written interpretation above the computed
-fallback reading. Its `transits_cited` graha, house and verdict triples are
-checked against the engine. That check does not prove every prose sentence or
-piece of advice. Those fields carry the separate
+The website publishes a daily LLM-written interpretation (two scannable
+paragraphs plus *Lean into today* and *Pace or avoid* guidance cards) above the
+computed transit checks drawer. Its `transits_cited` graha, house and verdict
+triples are checked against the engine. That check does not prove every prose
+sentence or piece of advice. Those fields carry the separate
 `daily_horoscope.llm_interpretation` heuristic claim and must not inherit the
-textual authority of the transit table.
+textual authority of the transit table; this boundary is documented in the
+panel's *Evidence boundary* disclosure and the *Method, evidence and limits*
+computation record (`interpretation.daily-rasi-phalalu-generated`) rather than
+repeated inside every daily reading card.
 
 The 2026-07-21 published artifact demonstrated the boundary failure that this
 contract fixes: while its declared transit triples were accepted, uncited prose

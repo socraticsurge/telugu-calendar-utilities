@@ -1450,12 +1450,6 @@ h2.panel-heading { display: none !important; }
   line-height: 1.5;
 }
 
-.go-interpretation-boundary {
-  margin-top: 0.65rem;
-  color: var(--ux-muted) !important;
-  font-size: var(--ux-text-xs) !important;
-}
-
 .go-phalalu-boundary {
   color: var(--ux-muted) !important;
   font-size: var(--ux-text-xs) !important;

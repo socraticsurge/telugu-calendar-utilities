@@ -110,6 +110,7 @@ test('keeps deterministic Janma-Rashi evidence available when interpretive prose
   expect(interpretation.querySelectorAll('.go-interpretation-prose')).toHaveLength(2);
   expect(interpretation.querySelectorAll('.go-guidance-callout')).toHaveLength(2);
   expect(reading.textContent).toContain('Leave breathing room between conversations.');
+  expect(reading.textContent).not.toContain('AI-written interpretation:');
   expect(
     reading.querySelector('.go-phalalu-summary').compareDocumentPosition(interpretation)
       & Node.DOCUMENT_POSITION_FOLLOWING,
