@@ -187,13 +187,17 @@ describe('blog HTML & RSS renderer', () => {
     const articleHtml = renderArticlePage(post, [post, olderPost]);
     expect(articleHtml.match(/<h1\b/g)?.length).toBe(1);
     expect(articleHtml).toContain('class="skip-link"');
+    expect(articleHtml).toContain('id="sidebar"');
+    expect(articleHtml).toContain('class="sidebar-item active" href="/blog/" aria-current="page"');
     expect(articleHtml).toContain(`${SITE_ORIGIN}/blog/vaikuntha-ekadashi-2026/`);
     expect(articleHtml).toContain('"@type":"BlogPosting"');
     expect(articleHtml).toContain('fetchpriority="high"');
-    expect(articleHtml).toContain('Entering Dhanurmasam');
+    expect(articleHtml).toContain('← All articles');
 
     const indexHtml = renderBlogIndex([post, olderPost]);
     expect(indexHtml.match(/<h1\b/g)?.length).toBe(1);
+    expect(indexHtml).toContain('id="sidebar"');
+    expect(indexHtml).toContain('class="blog-index-list"');
     expect(indexHtml).toContain('"@type":"Blog"');
     expect(indexHtml).toContain('/blog/vaikuntha-ekadashi-2026/');
     expect(indexHtml).toContain('/blog/dhanurmasam-dawn-notes/');
