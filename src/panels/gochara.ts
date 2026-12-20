@@ -842,12 +842,6 @@ function interpretationDetails(entry) {
     interpretation.append(goElement('p', 'go-interpretation-prose', paragraph));
   });
   appendGuidanceBlocks(interpretation, entry);
-  const boundary = goElement(
-    'p',
-    'go-interpretation-boundary',
-    'AI-written interpretation: cited transit positions and verdicts are engine-checked; prose and guidance are interpretive, not independently scripturally verified.',
-  );
-  interpretation.append(boundary);
   details.append(interpretation);
   return details;
 }
