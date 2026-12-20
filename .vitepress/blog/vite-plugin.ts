@@ -11,12 +11,30 @@ import type { ServerResponse } from 'node:http';
 import { extname, join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 
-import { type BlogPost, parseBlogPost } from './markdown';
+import { parseBlogPost } from './frontmatter';
+import type { BlogPost } from './markdown';
 import { renderArticlePage, renderBlogIndex, renderRssFeed } from './render';
+
+export interface BlogArtifactOptions {
+  readonly postsDir: string;
+  readonly imagesDir: string;
+  readonly outDir: string;
+}
+
+export interface BlogPluginOptions {
+  readonly postsDir?: string;
+  readonly imagesDir?: string;
+}
 
 interface BlogDirs {
   readonly postsDir: string;
   readonly imagesDir: string;
+}
+
+interface BlogRouteRequest {
+  readonly pathname: string;
+  readonly dirs: BlogDirs;
+  readonly res: ServerResponse;
 }
 
 const IMAGE_CONTENT_TYPES: Record<string, string> = {
@@ -31,28 +49,24 @@ export function loadPostsFromDir(postsDir: string): BlogPost[] {
   if (!existsSync(postsDir)) return [];
   const entries = readdirSync(postsDir).filter(name => extname(name).toLowerCase() === '.md');
   const posts = entries.map(name =>
-    parseBlogPost(readFileSync(join(postsDir, name), 'utf8'), name),
+    parseBlogPost(readFileSync(join(postsDir, name), 'utf8'), { sourceFile: name }),
   );
   return posts.sort((a, b) => b.date.localeCompare(a.date));
 }
 
-function copyBlogImages(imagesDir: string, blogRoot: string): void {
-  if (!existsSync(imagesDir)) return;
-  const outImagesDir = join(blogRoot, 'images');
+function copyBlogImages(options: BlogArtifactOptions): void {
+  if (!existsSync(options.imagesDir)) return;
+  const outImagesDir = join(options.outDir, 'blog', 'images');
   mkdirSync(outImagesDir, { recursive: true });
-  for (const file of readdirSync(imagesDir)) {
-    const srcPath = join(imagesDir, file);
+  for (const file of readdirSync(options.imagesDir)) {
+    const srcPath = join(options.imagesDir, file);
     if (statSync(srcPath).isFile()) {
       copyFileSync(srcPath, join(outImagesDir, file));
     }
   }
 }
 
-export function buildBlogArtifacts(options: {
-  postsDir: string;
-  imagesDir: string;
-  outDir: string;
-}): BlogPost[] {
+export function buildBlogArtifacts(options: BlogArtifactOptions): BlogPost[] {
   const posts = loadPostsFromDir(options.postsDir);
   const blogRoot = join(options.outDir, 'blog');
   mkdirSync(blogRoot, { recursive: true });
@@ -66,85 +80,70 @@ export function buildBlogArtifacts(options: {
     writeFileSync(join(postDir, 'index.html'), renderArticlePage(post), 'utf8');
   }
 
-  copyBlogImages(options.imagesDir, blogRoot);
+  copyBlogImages(options);
   return posts;
 }
 
-function isSafeImageFilename(filename: string): boolean {
-  if (!filename) return false;
-  return !filename.includes('/') && !filename.includes('..');
-}
-
-function isExistingRegularFile(filePath: string): boolean {
-  if (!existsSync(filePath)) return false;
-  return statSync(filePath).isFile();
-}
-
-function serveBlogImage(pathname: string, imagesDir: string, res: ServerResponse): void {
-  const filename = decodeURIComponent(pathname.slice('/blog/images/'.length));
-  if (!isSafeImageFilename(filename)) {
-    res.writeHead(404);
-    res.end('Not found');
+function serveBlogImage(request: BlogRouteRequest): void {
+  const filename = decodeURIComponent(request.pathname.slice('/blog/images/'.length));
+  const hasSlash = !filename || filename.includes('/');
+  if (hasSlash || filename.includes('..')) {
+    request.res.writeHead(404);
+    request.res.end('Not found');
     return;
   }
-  const imgPath = join(imagesDir, filename);
-  if (!isExistingRegularFile(imgPath)) {
-    res.writeHead(404);
-    res.end('Not found');
+  const imgPath = join(request.dirs.imagesDir, filename);
+  const fileExists = existsSync(imgPath) && statSync(imgPath).isFile();
+  if (!fileExists) {
+    request.res.writeHead(404);
+    request.res.end('Not found');
     return;
   }
   const mime = IMAGE_CONTENT_TYPES[extname(filename).toLowerCase()] ?? 'application/octet-stream';
-  res.setHeader('Content-Type', mime);
-  res.end(readFileSync(imgPath));
+  request.res.setHeader('Content-Type', mime);
+  request.res.end(readFileSync(imgPath));
 }
 
-function isIndexRoute(pathname: string): boolean {
-  if (pathname === '/blog/') return true;
-  return pathname === '/blog/index.html';
-}
-
-function serveBlogPostOrIndex(pathname: string, postsDir: string, res: ServerResponse): void {
-  const posts = loadPostsFromDir(postsDir);
-  if (isIndexRoute(pathname)) {
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.end(renderBlogIndex(posts));
+function serveBlogPageOrFeed(request: BlogRouteRequest, posts: readonly BlogPost[]): void {
+  if (request.pathname === '/blog/' || request.pathname === '/blog/index.html') {
+    request.res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    request.res.end(renderBlogIndex(posts));
     return;
   }
-  if (pathname === '/blog/feed.xml') {
-    res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
-    res.end(renderRssFeed(posts));
+  if (request.pathname === '/blog/feed.xml') {
+    request.res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
+    request.res.end(renderRssFeed(posts));
     return;
   }
-  const slug = pathname.slice('/blog/'.length).replace(/\/index\.html$/, '').replace(/\/$/, '');
+  const slug = request.pathname
+    .slice('/blog/'.length)
+    .replace(/\/index\.html$/, '')
+    .replace(/\/$/, '');
   const matched = posts.find(post => post.slug === slug);
   if (!matched) {
-    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Article not found');
+    request.res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    request.res.end('Article not found');
     return;
   }
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.end(renderArticlePage(matched));
+  request.res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  request.res.end(renderArticlePage(matched));
 }
 
-function serveBlogRoute(pathname: string, dirs: BlogDirs, res: ServerResponse): void {
-  if (pathname === '/blog') {
-    res.writeHead(302, { Location: '/blog/' });
-    res.end();
+function serveBlogRoute(request: BlogRouteRequest): void {
+  if (request.pathname === '/blog') {
+    request.res.writeHead(302, { Location: '/blog/' });
+    request.res.end();
     return;
   }
-  if (pathname.startsWith('/blog/images/')) {
-    serveBlogImage(pathname, dirs.imagesDir, res);
+  if (request.pathname.startsWith('/blog/images/')) {
+    serveBlogImage(request);
     return;
   }
-  serveBlogPostOrIndex(pathname, dirs.postsDir, res);
+  const posts = loadPostsFromDir(request.dirs.postsDir);
+  serveBlogPageOrFeed(request, posts);
 }
 
-function isBlogRequestPath(pathname: string): boolean {
-  if (pathname === '/blog') return true;
-  return pathname.startsWith('/blog/');
-}
-
-export function blogVitePlugin(options?: { postsDir?: string; imagesDir?: string }): Plugin {
+export function blogVitePlugin(options?: BlogPluginOptions): Plugin {
   const repoRoot = resolve(import.meta.dirname, '..', '..');
   const dirs: BlogDirs = {
     postsDir: options?.postsDir ?? resolve(repoRoot, 'src', 'blog', 'posts'),
@@ -160,11 +159,12 @@ export function blogVitePlugin(options?: { postsDir?: string; imagesDir?: string
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const pathname = (req.url ?? '/').split('?', 1)[0];
-        if (!isBlogRequestPath(pathname)) {
+        const isBlogPath = pathname === '/blog' || pathname.startsWith('/blog/');
+        if (!isBlogPath) {
           next();
           return;
         }
-        serveBlogRoute(pathname, dirs, res);
+        serveBlogRoute({ pathname, dirs, res });
       });
     },
     closeBundle() {

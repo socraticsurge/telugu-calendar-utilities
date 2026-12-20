@@ -22,15 +22,37 @@ export interface BlogPost {
   readonly toc: readonly TocItem[];
 }
 
-interface HeadingContext {
+export interface RenderedMarkdown {
+  readonly html: string;
   readonly toc: TocItem[];
-  readonly uniqueSlug: (headingText: string) => string;
+}
+
+interface InlineFragment {
+  readonly raw: string;
+}
+
+interface MarkdownTable {
+  readonly lines: readonly string[];
+}
+
+interface CustomBlock {
+  readonly kind: string;
+  readonly lines: readonly string[];
+}
+
+interface BlockCursor {
+  readonly lines: readonly string[];
+  readonly index: number;
+  readonly toc: TocItem[];
+  readonly slugCounts: Map<string, number>;
 }
 
 interface BlockResult {
   readonly html: string;
   readonly nextIndex: number;
 }
+
+const SINGLE_ITALIC_RE = /(?<!\*)\*(?!\*|\s)([^*]+)(?<!\s)\*(?!\*)/g;
 
 export function escapeHtml(text: string): string {
   return String(text)
@@ -51,57 +73,8 @@ export function slugifyHeading(text: string): string {
   return cleaned || 'section';
 }
 
-function isQuotedPair(first: string, last: string): boolean {
-  if (first === '"') return last === '"';
-  if (first === "'") return last === "'";
-  return false;
-}
-
-function stripQuotes(value: string): string {
-  if (value.length < 2) return value;
-  return isQuotedPair(value[0], value[value.length - 1]) ? value.slice(1, -1) : value;
-}
-
-function isIgnorableFrontmatterLine(trimmed: string): boolean {
-  if (!trimmed) return true;
-  return trimmed.startsWith('#');
-}
-
-function applyFrontmatterLine(line: string, attributes: Record<string, string>): void {
-  const trimmed = line.trim();
-  if (isIgnorableFrontmatterLine(trimmed)) return;
-  const colonIdx = trimmed.indexOf(':');
-  if (colonIdx === -1) return;
-  const key = trimmed.slice(0, colonIdx).trim();
-  const value = stripQuotes(trimmed.slice(colonIdx + 1).trim());
-  attributes[key] = value;
-}
-
-export function parseFrontmatter(raw: string): {
-  attributes: Record<string, string>;
-  body: string;
-} {
-  const normalized = String(raw).replaceAll('\r\n', '\n');
-  if (!normalized.startsWith('---\n')) {
-    throw new Error('Blog post is missing opening --- frontmatter fence.');
-  }
-  const closingIdx = normalized.indexOf('\n---\n', 4);
-  if (closingIdx === -1) {
-    throw new Error('Blog post has unclosed --- frontmatter fence.');
-  }
-  const headerBlock = normalized.slice(4, closingIdx);
-  const body = normalized.slice(closingIdx + 5).trim();
-  const attributes: Record<string, string> = {};
-  for (const line of headerBlock.split('\n')) {
-    applyFrontmatterLine(line, attributes);
-  }
-  return { attributes, body };
-}
-
-const SINGLE_ITALIC_RE = /(?<!\*)\*(?!\*|\s)([^*]+)(?<!\s)\*(?!\*)/g;
-
-function formatEmphasis(escapedText: string): string {
-  return escapedText
+function emphasizeEscaped(fragment: InlineFragment): string {
+  return fragment.raw
     .replaceAll(/\*\*\*(?!\s)([^*]+)(?<!\s)\*\*\*/g, '<strong><em>$1</em></strong>')
     .replaceAll(/\*\*\*(?!\s)([^*]+)(?<!\s)\*(?!\*)/g, '**<em>$1</em>')
     .replaceAll(/(?<!\*)\*(?!\*|\s)([^*]+)(?<!\s)\*\*\*/g, '<em>$1</em>**')
@@ -110,9 +83,9 @@ function formatEmphasis(escapedText: string): string {
     .replaceAll(SINGLE_ITALIC_RE, '<em>$1</em>');
 }
 
-function formatInline(raw: string): string {
+function renderInline(fragment: InlineFragment): string {
   const codeTokens: string[] = [];
-  const withCodePlaceholders = raw.replaceAll(/`([^`]+)`/g, (_match, code: string) => {
+  const withCodePlaceholders = fragment.raw.replaceAll(/`([^`]+)`/g, (_match, code: string) => {
     const idx = codeTokens.length;
     codeTokens.push(`<code>${escapeHtml(code)}</code>`);
     return `\uE000CODE${idx}\uE001`;
@@ -124,283 +97,192 @@ function formatInline(raw: string): string {
     (_match, label: string, href: string) => {
       const idx = linkTokens.length;
       const attrs = /^https?:\/\//i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : '';
-      linkTokens.push(
-        `<a href="${escapeHtml(href)}"${attrs}>${formatEmphasis(escapeHtml(label))}</a>`,
-      );
+      const formattedLabel = emphasizeEscaped({ raw: escapeHtml(label) });
+      linkTokens.push(`<a href="${escapeHtml(href)}"${attrs}>${formattedLabel}</a>`);
       return `\uE000LINK${idx}\uE001`;
     },
   );
 
-  return formatEmphasis(escapeHtml(withLinkPlaceholders))
+  return emphasizeEscaped({ raw: escapeHtml(withLinkPlaceholders) })
     .replaceAll(/\uE000LINK(\d+)\uE001/g, (_m, i: string) => linkTokens[Number(i)])
     .replaceAll(/\uE000CODE(\d+)\uE001/g, (_m, i: string) => codeTokens[Number(i)]);
 }
 
-function parseTableRow(line: string): string[] {
-  return line
-    .trim()
-    .replace(/^\|/, '')
-    .replace(/\|$/, '')
-    .split('|')
-    .map(cell => cell.trim());
-}
+function renderTable(table: MarkdownTable): string {
+  const splitRow = (rowLine: string): string[] =>
+    rowLine
+      .trim()
+      .replace(/^\|/, '')
+      .replace(/\|$/, '')
+      .split('|')
+      .map(cell => cell.trim());
 
-function renderTable(lines: string[]): string {
-  const headers = parseTableRow(lines[0]);
-  const bodyRows = lines.slice(2).map(parseTableRow);
-  const headHtml = headers.map(cell => `<th>${formatInline(cell)}</th>`).join('');
+  const headers = splitRow(table.lines[0]);
+  const bodyRows = table.lines.slice(2).map(splitRow);
+  const headHtml = headers.map(cell => `<th>${renderInline({ raw: cell })}</th>`).join('');
   const rowsHtml = bodyRows
-    .map(row => `<tr>${row.map(cell => `<td>${formatInline(cell)}</td>`).join('')}</tr>`)
+    .map(
+      row =>
+        `<tr>${row.map(cell => `<td>${renderInline({ raw: cell })}</td>`).join('')}</tr>`,
+    )
     .join('');
   return `<div class="blog-table-wrap"><table><thead><tr>${headHtml}</tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
 }
 
-function isCitationShlokaLine(line: string): boolean {
-  if (line.startsWith('—')) return true;
-  return line.startsWith('~');
-}
-
-function renderShlokaLine(line: string): string {
-  if (isCitationShlokaLine(line)) {
-    return `<span class="blog-shloka-cite">${formatInline(line.replace(/^~\s*/, ''))}</span>`;
-  }
-  return `<span class="blog-shloka-line">${formatInline(line)}</span>`;
-}
-
-function renderShlokaBlock(contentLines: string[]): string {
-  const linesHtml = contentLines
+function renderShlokaBlock(block: CustomBlock): string {
+  const linesHtml = block.lines
     .map(line => line.trim())
     .filter(Boolean)
-    .map(renderShlokaLine)
+    .map(line => {
+      if (/^[—~]/.test(line)) {
+        return `<span class="blog-shloka-cite">${renderInline({ raw: line.replace(/^~\s*/, '') })}</span>`;
+      }
+      return `<span class="blog-shloka-line">${renderInline({ raw: line })}</span>`;
+    })
     .join('');
   return `<aside class="blog-shloka" aria-label="Sanskrit verse">${linesHtml}</aside>`;
 }
 
-function renderCustomBlock(kind: string, contentLines: string[]): string {
-  if (kind === 'shloka') {
-    return renderShlokaBlock(contentLines);
+function renderCustomBlock(block: CustomBlock): string {
+  if (block.kind === 'shloka') {
+    return renderShlokaBlock(block);
   }
-  const isObservance = kind === 'observance';
+  const isObservance = block.kind === 'observance';
   const label = isObservance ? 'Observance rule' : 'Panchangam note';
   const variant = isObservance ? 'observance' : 'note';
-  const paragraphs = contentLines
+  const paragraphs = block.lines
     .join('\n')
     .split(/\n{2,}/)
     .map(chunk => chunk.trim())
     .filter(Boolean)
-    .map(chunk => `<p>${formatInline(chunk.replaceAll('\n', ' '))}</p>`)
+    .map(chunk => `<p>${renderInline({ raw: chunk.replaceAll('\n', ' ') })}</p>`)
     .join('');
   return `<aside class="blog-callout blog-callout-${variant}"><div class="blog-callout-title">${label}</div>${paragraphs}</aside>`;
 }
 
-function collectMatchingLines(
-  lines: string[],
-  startIndex: number,
+function collectWhile(
+  cursor: BlockCursor,
   predicate: (line: string) => boolean,
 ): { collected: string[]; nextIndex: number } {
   const collected: string[] = [];
-  let idx = startIndex;
-  while (idx < lines.length && predicate(lines[idx])) {
-    collected.push(lines[idx]);
+  let idx = cursor.index;
+  while (idx < cursor.lines.length && predicate(cursor.lines[idx])) {
+    collected.push(cursor.lines[idx]);
     idx += 1;
   }
   return { collected, nextIndex: idx };
 }
 
-function consumeFenceBlock(lines: string[], startIndex: number, kind: string): BlockResult {
-  const { collected, nextIndex } = collectMatchingLines(
-    lines,
-    startIndex + 1,
-    line => line.trim() !== ':::',
-  );
-  const afterClose = nextIndex < lines.length ? nextIndex + 1 : nextIndex;
-  return { html: renderCustomBlock(kind, collected), nextIndex: afterClose };
-}
-
-function isTocLevel(level: number): level is 2 | 3 {
-  if (level === 2) return true;
-  return level === 3;
-}
-
-function renderHeadingBlock(headingMatch: RegExpExecArray, context: HeadingContext): string {
+function renderHeadingMatch(headingMatch: RegExpExecArray, cursor: BlockCursor): string {
   const level = headingMatch[1].length;
   const rawHeading = headingMatch[2].trim();
-  const id = context.uniqueSlug(rawHeading);
-  if (isTocLevel(level)) {
-    context.toc.push({ id, text: rawHeading.replaceAll(/[`*_~]/g, ''), level });
+  const base = slugifyHeading(rawHeading);
+  const seen = cursor.slugCounts.get(base) ?? 0;
+  cursor.slugCounts.set(base, seen + 1);
+  const id = seen === 0 ? base : `${base}-${seen + 1}`;
+  if (level === 2 || level === 3) {
+    cursor.toc.push({ id, text: rawHeading.replaceAll(/[`*_~]/g, ''), level });
   }
-  return `<h${level} id="${id}">${formatInline(rawHeading)}</h${level}>`;
+  return `<h${level} id="${id}">${renderInline({ raw: rawHeading })}</h${level}>`;
 }
 
-function renderImageBlock(imageMatch: RegExpExecArray): string {
+function renderImageMatch(imageMatch: RegExpExecArray): string {
   const [, alt, src, caption] = imageMatch;
-  const captionHtml = caption ? `<figcaption>${formatInline(caption)}</figcaption>` : '';
+  const captionHtml = caption ? `<figcaption>${renderInline({ raw: caption })}</figcaption>` : '';
   return `<figure class="blog-figure"><img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="1408" height="792" decoding="async">${captionHtml}</figure>`;
 }
 
-function isTableStart(lines: string[], index: number): boolean {
-  if (!lines[index].trim().startsWith('|')) return false;
-  const nextLine = index + 1 < lines.length ? lines[index + 1].trim() : '';
-  return /^\|\s*:?-{2,}/.test(nextLine);
-}
-
-function isParagraphLine(line: string): boolean {
-  const trimmed = line.trim();
-  if (!trimmed) return false;
-  return !/^(#{2,4}\s|:::\s*|---+$|!\[|\||>\s?|[-*]\s+|\d+\.\s+)/.test(trimmed);
-}
-
-function consumeListBlock(lines: string[], startIndex: number, tag: 'ul' | 'ol'): BlockResult {
-  const pattern = tag === 'ul' ? /^[-*]\s+/ : /^\d+\.\s+/;
-  const { collected, nextIndex } = collectMatchingLines(lines, startIndex, line =>
-    pattern.test(line.trim()),
-  );
-  const itemsHtml = collected
-    .map(line => `<li>${formatInline(line.trim().replace(pattern, ''))}</li>`)
-    .join('');
-  return { html: `<${tag}>${itemsHtml}</${tag}>`, nextIndex };
-}
-
-function tryConsumeSingleLineBlock(
-  trimmed: string,
-  index: number,
-  context: HeadingContext,
-): BlockResult | null {
+function tryConsumeSingleBlock(cursor: BlockCursor): BlockResult | null {
+  const trimmed = cursor.lines[cursor.index].trim();
   if (/^---+$/.test(trimmed)) {
-    return { html: '<hr>', nextIndex: index + 1 };
+    return { html: '<hr>', nextIndex: cursor.index + 1 };
   }
   const headingMatch = /^(#{2,4})\s+(.+)$/.exec(trimmed);
   if (headingMatch) {
-    return { html: renderHeadingBlock(headingMatch, context), nextIndex: index + 1 };
+    return { html: renderHeadingMatch(headingMatch, cursor), nextIndex: cursor.index + 1 };
   }
   const imageMatch = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]+)")?\)$/.exec(trimmed);
   if (imageMatch) {
-    return { html: renderImageBlock(imageMatch), nextIndex: index + 1 };
+    return { html: renderImageMatch(imageMatch), nextIndex: cursor.index + 1 };
   }
   return null;
 }
 
-function tryConsumeStructuredBlock(lines: string[], index: number): BlockResult | null {
-  const trimmed = lines[index].trim();
+function consumeFenceBlock(cursor: BlockCursor, fenceMatch: RegExpExecArray): BlockResult {
+  const innerCursor: BlockCursor = { ...cursor, index: cursor.index + 1 };
+  const { collected, nextIndex } = collectWhile(innerCursor, line => line.trim() !== ':::');
+  const afterClose = nextIndex < cursor.lines.length ? nextIndex + 1 : nextIndex;
+  const html = renderCustomBlock({ kind: fenceMatch[1].toLowerCase(), lines: collected });
+  return { html, nextIndex: afterClose };
+}
+
+function hasTableHeaderAt(cursor: BlockCursor): boolean {
+  if (!cursor.lines[cursor.index].trim().startsWith('|')) return false;
+  const nextLine = cursor.lines[cursor.index + 1]?.trim() ?? '';
+  return /^\|\s*:?-{2,}/.test(nextLine);
+}
+
+function tryConsumeStructuredBlock(cursor: BlockCursor): BlockResult | null {
+  const trimmed = cursor.lines[cursor.index].trim();
   const fenceMatch = /^:::\s*([a-zA-Z0-9_-]+)\s*$/.exec(trimmed);
   if (fenceMatch) {
-    return consumeFenceBlock(lines, index, fenceMatch[1].toLowerCase());
+    return consumeFenceBlock(cursor, fenceMatch);
   }
-  if (isTableStart(lines, index)) {
-    const { collected, nextIndex } = collectMatchingLines(lines, index, line =>
-      line.trim().startsWith('|'),
-    );
-    return { html: renderTable(collected), nextIndex };
+  if (hasTableHeaderAt(cursor)) {
+    const { collected, nextIndex } = collectWhile(cursor, line => line.trim().startsWith('|'));
+    return { html: renderTable({ lines: collected }), nextIndex };
   }
   if (trimmed.startsWith('>')) {
-    const { collected, nextIndex } = collectMatchingLines(lines, index, line =>
-      line.trim().startsWith('>'),
-    );
-    const text = collected.map(line => line.trim().replace(/^>\s?/, '')).join(' ');
-    return { html: `<blockquote><p>${formatInline(text)}</p></blockquote>`, nextIndex };
+    const { collected, nextIndex } = collectWhile(cursor, line => line.trim().startsWith('>'));
+    const raw = collected.map(line => line.trim().replace(/^>\s?/, '')).join(' ');
+    return { html: `<blockquote><p>${renderInline({ raw })}</p></blockquote>`, nextIndex };
   }
   return null;
 }
 
-function consumeMarkdownBlock(lines: string[], index: number, context: HeadingContext): BlockResult {
-  const trimmed = lines[index].trim();
-  const single = tryConsumeSingleLineBlock(trimmed, index, context);
-  if (single) return single;
-
-  const structured = tryConsumeStructuredBlock(lines, index);
-  if (structured) return structured;
-
-  if (/^[-*]\s+/.test(trimmed)) {
-    return consumeListBlock(lines, index, 'ul');
+function consumeListOrParagraph(cursor: BlockCursor): BlockResult {
+  const trimmed = cursor.lines[cursor.index].trim();
+  const isBullet = /^[-*]\s+/.test(trimmed);
+  const isOrdered = /^\d+\.\s+/.test(trimmed);
+  if (isBullet || isOrdered) {
+    const tag = isBullet ? 'ul' : 'ol';
+    const pattern = isBullet ? /^[-*]\s+/ : /^\d+\.\s+/;
+    const { collected, nextIndex } = collectWhile(cursor, line => pattern.test(line.trim()));
+    const items = collected
+      .map(line => `<li>${renderInline({ raw: line.trim().replace(pattern, '') })}</li>`)
+      .join('');
+    return { html: `<${tag}>${items}</${tag}>`, nextIndex };
   }
-  if (/^\d+\.\s+/.test(trimmed)) {
-    return consumeListBlock(lines, index, 'ol');
-  }
 
-  const { collected, nextIndex } = collectMatchingLines(lines, index, isParagraphLine);
-  const text = collected.map(line => line.trim()).join(' ');
-  return { html: `<p>${formatInline(text)}</p>`, nextIndex };
+  const { collected, nextIndex } = collectWhile(cursor, line => {
+    const candidate = line.trim();
+    if (!candidate) return false;
+    return !/^(#{2,4}\s|:::\s*|---+$|!\[|\||>\s?|[-*]\s+|\d+\.\s+)/.test(candidate);
+  });
+  const raw = collected.map(line => line.trim()).join(' ');
+  return { html: `<p>${renderInline({ raw })}</p>`, nextIndex };
 }
 
-function createSlugTracker(): (headingText: string) => string {
-  const slugCounts = new Map<string, number>();
-  return (headingText: string): string => {
-    const base = slugifyHeading(headingText);
-    const seen = slugCounts.get(base) ?? 0;
-    slugCounts.set(base, seen + 1);
-    return seen === 0 ? base : `${base}-${seen + 1}`;
-  };
-}
-
-export function renderMarkdown(markdown: string): { html: string; toc: TocItem[] } {
+export function renderMarkdown(markdown: string): RenderedMarkdown {
   const lines = String(markdown).replaceAll('\r\n', '\n').split('\n');
   const blocks: string[] = [];
-  const context: HeadingContext = { toc: [], uniqueSlug: createSlugTracker() };
+  const toc: TocItem[] = [];
+  const slugCounts = new Map<string, number>();
 
-  let idx = 0;
-  while (idx < lines.length) {
-    if (!lines[idx].trim()) {
-      idx += 1;
+  let index = 0;
+  while (index < lines.length) {
+    if (!lines[index].trim()) {
+      index += 1;
       continue;
     }
-    const { html, nextIndex } = consumeMarkdownBlock(lines, idx, context);
-    blocks.push(html);
-    idx = nextIndex;
+    const cursor: BlockCursor = { lines, index, toc, slugCounts };
+    const result =
+      tryConsumeSingleBlock(cursor) ??
+      tryConsumeStructuredBlock(cursor) ??
+      consumeListOrParagraph(cursor);
+    blocks.push(result.html);
+    index = result.nextIndex;
   }
 
-  return { html: blocks.join('\n'), toc: context.toc };
-}
-
-function assertRequiredAttributes(attributes: Record<string, string>, sourceFile: string): void {
-  for (const requiredKey of ['title', 'slug', 'date', 'summary']) {
-    if (!attributes[requiredKey]) {
-      throw new Error(`Blog post ${sourceFile} is missing required "${requiredKey}" field.`);
-    }
-  }
-}
-
-function optionalAttr(attributes: Record<string, string>, key: string): string | undefined {
-  const value = attributes[key];
-  return value ? value : undefined;
-}
-
-function attrWithDefault(
-  attributes: Record<string, string>,
-  key: string,
-  fallback: string,
-): string {
-  const value = attributes[key];
-  return value ? value : fallback;
-}
-
-function parseTagList(rawTags: string | undefined): string[] {
-  if (!rawTags) return [];
-  return rawTags
-    .split(',')
-    .map(tag => tag.trim())
-    .filter(Boolean);
-}
-
-export function parseBlogPost(raw: string, sourceFile = 'post.md'): BlogPost {
-  const { attributes, body } = parseFrontmatter(raw);
-  assertRequiredAttributes(attributes, sourceFile);
-  const { html, toc } = renderMarkdown(body);
-
-  return {
-    slug: attributes.slug,
-    title: attributes.title,
-    subtitle: optionalAttr(attributes, 'subtitle'),
-    date: attributes.date,
-    updated: optionalAttr(attributes, 'updated'),
-    author: attrWithDefault(attributes, 'author', 'Astro Chaganti'),
-    readingTime: attrWithDefault(attributes, 'readingTime', '8 min read'),
-    category: attrWithDefault(attributes, 'category', 'Sacred Almanac'),
-    tags: parseTagList(attributes.tags),
-    summary: attributes.summary,
-    heroImage: optionalAttr(attributes, 'heroImage'),
-    heroAlt: optionalAttr(attributes, 'heroAlt'),
-    heroCaption: optionalAttr(attributes, 'heroCaption'),
-    html,
-    toc,
-  };
+  return { html: blocks.join('\n'), toc };
 }

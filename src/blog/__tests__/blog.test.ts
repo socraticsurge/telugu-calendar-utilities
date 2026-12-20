@@ -3,11 +3,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 
+import { parseBlogPost, parseFrontmatter } from '../../../.vitepress/blog/frontmatter';
 import {
   type BlogPost,
   escapeHtml,
-  parseBlogPost,
-  parseFrontmatter,
   renderMarkdown,
   slugifyHeading,
 } from '../../../.vitepress/blog/markdown';
@@ -211,7 +210,7 @@ test('renders headings, duplicate slugs, lists, tables, figures, callouts, and l
 });
 
 test('validates required post metadata when parsing a blog post', () => {
-  const post = parseBlogPost(SAMPLE_POST_MD, 'vaikuntha.md');
+  const post = parseBlogPost(SAMPLE_POST_MD, { sourceFile: 'vaikuntha.md' });
   expect(post.slug).toBe('vaikuntha-ekadashi-2026');
   expect(post.tags).toEqual(['Ekadashi', 'Dhanurmasam', 'Vaishnava Tradition', 'Panchangam']);
 
