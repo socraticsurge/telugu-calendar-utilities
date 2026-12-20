@@ -1387,11 +1387,73 @@ h2.panel-heading { display: none !important; }
 }
 
 .go-interpretation-details {
+  margin-top: var(--ux-space-3);
   border-top: 1px solid var(--ux-line);
 }
 
 .go-interpretation-content {
   padding-bottom: var(--ux-space-2);
+}
+
+.go-interpretation-prose {
+  max-width: var(--ux-prose-measure);
+  margin: 0 0 var(--ux-space-3);
+  line-height: 1.65;
+}
+
+.go-guidance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--ux-space-3);
+  margin-top: var(--ux-space-2);
+}
+
+.go-guidance-callout {
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  background: #FFF8ED;
+  border-left: 3px solid var(--amber);
+  border-radius: 0 6px 6px 0;
+}
+
+.go-guidance-grid .go-guidance-callout {
+  margin-top: 0;
+}
+
+.go-guidance-callout--lean {
+  background: #F4F9F4;
+  border-left-color: #3D7A52;
+}
+
+.go-guidance-callout--lean .go-guidance-label {
+  color: #2F6241;
+}
+
+.go-guidance-callout--pace {
+  background: #FFF8ED;
+  border-left-color: var(--amber);
+}
+
+.go-guidance-label {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: #8B7355;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.go-guidance-text {
+  color: #44403c;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.go-interpretation-boundary {
+  margin-top: 0.65rem;
+  color: var(--ux-muted) !important;
+  font-size: var(--ux-text-xs) !important;
 }
 
 .go-phalalu-boundary {

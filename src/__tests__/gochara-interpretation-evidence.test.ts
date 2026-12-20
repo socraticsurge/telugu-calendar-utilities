@@ -66,8 +66,16 @@ test('keeps deterministic Janma-Rashi evidence available when interpretive prose
           date: iso,
           rashis: {
             Mesha: {
-              text: 'Interpretive overview for today.',
-              advice: 'Keep the first decision small.',
+              paragraphs: [
+                'Interpretive overview for today.',
+                'Practical areas where momentum flows easily.',
+              ],
+              text: 'Interpretive overview for today.\n\nPractical areas where momentum flows easily.',
+              guidance: {
+                lean_into: 'Keep the first decision small.',
+                mindful_of: 'Leave breathing room between conversations.',
+              },
+              advice: 'Keep the first decision small. Leave breathing room between conversations.',
             },
           },
         }),
@@ -98,9 +106,16 @@ test('keeps deterministic Janma-Rashi evidence available when interpretive prose
   expect(details.querySelectorAll('.go-phalalu-detail-lines p')).toHaveLength(8);
   const interpretation = reading.querySelector('.go-interpretation-details');
   expect(interpretation).not.toBeNull();
-  expect(interpretation.open).toBe(false);
+  expect(interpretation.open).toBe(true);
+  expect(interpretation.querySelectorAll('.go-interpretation-prose')).toHaveLength(2);
+  expect(interpretation.querySelectorAll('.go-guidance-callout')).toHaveLength(2);
+  expect(reading.textContent).toContain('Leave breathing room between conversations.');
   expect(
     reading.querySelector('.go-phalalu-summary').compareDocumentPosition(interpretation)
+      & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(
+    interpretation.compareDocumentPosition(details)
       & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
 
@@ -190,6 +205,65 @@ test('ignores a stale latest interpretation without losing computed guidance', a
   expect(reading.textContent).not.toContain('This stale interpretation must not render.');
   expect(reading.querySelector('.go-interpretation-details')).toBeNull();
   expect(reading.querySelector('.go-phalalu-details')).not.toBeNull();
+});
+
+test('accepts an Asia/Kolkata-dated latest interpretation when viewer local date trails IST', async () => {
+  vi.useFakeTimers();
+  // 2026-12-19 23:00 UTC -> still Dec 19 in UTC/Americas, already Dec 20 04:30 in Asia/Kolkata
+  vi.setSystemTime(new Date('2026-12-19T23:00:00Z'));
+  try {
+    vi.stubGlobal('fetch', vi.fn(async input => {
+      const url = String(input);
+      if (url === 'gochara.json') {
+        return {
+          ok: true,
+          json: async () => ({
+            start: '2026-12-19',
+            grahas: GRAHAS,
+            rasis: RASIS,
+            days: [
+              [0, 1, 2, 3, 4, 5, 6, 7, 8],
+              [0, 1, 2, 3, 4, 5, 6, 7, 8],
+            ],
+            retro: [
+              [false, false, false, false, false, false, false, false, false],
+              [false, false, false, false, false, false, false, false, false],
+            ],
+          }),
+        };
+      }
+      if (url === 'rasi_phalalu/latest.json') {
+        return {
+          ok: true,
+          json: async () => ({
+            date: '2026-12-20',
+            rashis: {
+              Mesha: {
+                text: 'Fresh IST morning reading visible across timezones.',
+                advice: 'Move steadily through your priorities.',
+              },
+            },
+          }),
+        };
+      }
+      throw new Error(`Unexpected fetch: ${url}`);
+    }));
+
+    const panelPath = '../panels/gochara';
+    const panel = await import(/* @vite-ignore */ panelPath);
+    await panel.loadGochara();
+    const select = document.getElementById('go-view');
+    select.value = '0';
+    panel.renderGochara();
+
+    const reading = document.getElementById('go-phalalu');
+    const interpretation = reading.querySelector('.go-interpretation-details');
+    expect(interpretation).not.toBeNull();
+    expect(interpretation.open).toBe(true);
+    expect(reading.textContent).toContain('Fresh IST morning reading visible across timezones.');
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test('renders fetched labels and interpretive prose as inert text', async () => {
