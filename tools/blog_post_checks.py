@@ -192,12 +192,18 @@ def check_custom_blocks_and_style(full_text: str, body: str) -> list[str]:
     ]
 
 
+_HEADING_TOPIC_RE = re.compile(
+    r'\b(?:Venkateswara|Srinivasa|Tirumala|Venkatachala)\b',
+    re.IGNORECASE,
+)
+
+
 def _has_venkateswara_heading(body: str) -> bool:
-    pattern = re.compile(
-        r'^##\s+.*\b(?:Venkateswara|Srinivasa|Tirumala|Venkatachala)\b',
-        re.IGNORECASE | re.MULTILINE,
+    return any(
+        _HEADING_TOPIC_RE.search(line) is not None
+        for line in body.splitlines()
+        if line.lstrip().startswith('## ')
     )
-    return pattern.search(body) is not None
 
 
 def check_venkateswara_presence(body: str) -> list[str]:

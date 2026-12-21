@@ -218,7 +218,7 @@ def _select_catalogued_posts(
         return catalog, []
     selector_set = set(selectors)
     selected = [c for c in catalog if _candidate_tokens(c) & selector_set]
-    known = set().union(*(_candidate_tokens(c) for c in catalog)) if catalog else set()
+    known = {token for candidate in catalog for token in _candidate_tokens(candidate)}
     unknown = [raw_sel for raw_sel in selectors if raw_sel not in known]
     return selected, unknown
 
