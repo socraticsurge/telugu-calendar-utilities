@@ -104,17 +104,15 @@ def test_brief_includes_three_systems_planetary_sky_12_cities_and_tirumala_cues(
     assert 'Mokshada (Vaikunta)' in md
 
 
-def test_brief_cli_writes_json_and_markdown(tmp_path: Path):
-    json_out = tmp_path / 'brief.json'
-    rc_json = brief_main(['--date', '2026-12-22', '--format', 'json', '--output', str(json_out)])
+def test_brief_cli_writes_json_and_markdown(capsys):
+    rc_json = brief_main(['--date', '2026-12-22', '--format', 'json'])
     assert rc_json == 0
-    payload = json.loads(json_out.read_text(encoding='utf-8'))
+    payload = json.loads(capsys.readouterr().out)
     assert payload['target_date'] == '2026-12-22'
 
-    md_out = tmp_path / 'brief.md'
-    rc_md = brief_main(['--date', '2026-12-22', '--format', 'markdown', '--output', str(md_out)])
+    rc_md = brief_main(['--date', '2026-12-22', '--format', 'markdown'])
     assert rc_md == 0
-    assert '2026-12-22' in md_out.read_text(encoding='utf-8')
+    assert '2026-12-22' in capsys.readouterr().out
 
 
 def test_published_vaikuntha_ekadashi_post_passes_verifier():
