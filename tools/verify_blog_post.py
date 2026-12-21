@@ -256,8 +256,8 @@ def main(argv: list[str] | None = None) -> int:
     targets, unknown = _select_catalogued_posts(args.posts, args.all)
     for missing in unknown:
         print(f'ERROR: Unknown post selector outside src/blog/posts: {missing}', file=sys.stderr)
-    target_failures = [_verify_and_report_target(target) for target in targets]
-    return 1 if (unknown or any(target_failures)) else 0
+    failed_count = sum(1 for target in targets if _verify_and_report_target(target))
+    return 1 if (unknown or failed_count > 0) else 0
 
 
 if __name__ == '__main__':
