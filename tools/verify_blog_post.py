@@ -48,6 +48,7 @@ _REQUIRED_FRONTMATTER_KEYS: tuple[str, ...] = (
 _ALLOWED_IMAGE_SUFFIXES = frozenset({'.jpg', '.jpeg', '.png', '.webp', '.svg'})
 _ALLOWED_CUSTOM_BLOCKS = frozenset({_KIND_SHLOKA, 'note', 'observance'})
 _QUOTE_WRAP_RE = re.compile(r"""^(['"])(.*)\1$""")
+_SINGLE_SEGMENT_NAME_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]*$')
 _INLINE_IMAGE_RE = re.compile(r'^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$')
 _NON_LATIN_SCRIPT_RE = re.compile(r'[\u0900-\u097F\u0C00-\u0C7F]')
 _HHMM_RE = re.compile(r'\b([01]\d|2[0-3]):([0-5]\d)\b')
@@ -161,7 +162,7 @@ def _validate_image_ref(src: str, images_dir: Path) -> list[str]:
     if not src.startswith(_BLOG_IMAGE_PREFIX):
         return [f'Image path {src!r} must start with {_BLOG_IMAGE_PREFIX}.']
     rel_name = src[len(_BLOG_IMAGE_PREFIX) :]
-    if '/' in rel_name or '..' in rel_name or not rel_name:
+    if not _SINGLE_SEGMENT_NAME_RE.fullmatch(rel_name):
         return [f'Image path {src!r} must reference a single filename in images_dir.']
     if Path(rel_name).suffix.lower() not in _ALLOWED_IMAGE_SUFFIXES:
         return [f'Unsupported image extension in {src!r}.']
@@ -293,7 +294,7 @@ def _check_venkateswara_presence(body: str) -> list[str]:
         re.search(r'\b(?:Venkateswara|Srinivasa|Tirumala|Venkatachala)\b', h, re.IGNORECASE)
         for h in headings
     )
-    if has_venkateswara and has_tirumala and has_heading:
+    if all((has_venkateswara, has_tirumala, has_heading)):
         return []
     return [
         'Post must feature a dedicated ## section and narrative related to '
