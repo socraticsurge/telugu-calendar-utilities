@@ -286,7 +286,7 @@ def format_brief_markdown(brief: dict[str, Any]) -> str:
         f"- **Weekday Seva:** {brief[_K_TIRUMALA_CUES]['vaaram_seva']}",
         *(f'- {item}' for item in brief[_K_TIRUMALA_CUES]['special_alignments']),
         '',
-        '## Pre-Verified 12-City Timings Table',
+        '## 12-City Diaspora Reference (Context Only — Do Not Embed Table in Post)',
         '',
         brief['diaspora_cities']['markdown_table'],
     ]

@@ -1,16 +1,13 @@
-"""Image, Markdown fence, devotional section, and Drik timings checks for blog posts."""
+"""Image, Markdown fence, devotional section, and editorial style checks for blog posts."""
 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from telugu_panchangam.cities import CITIES
 from telugu_panchangam.engines.drik import DrikGanitaEngine
-from tools.blog_brief import BLOG_CITY_NAMES
 
 _BLOG_IMAGE_PREFIX = '/blog/images/'
 _KIND_SHLOKA = 'shloka'
@@ -20,16 +17,15 @@ _ALLOWED_CUSTOM_BLOCKS = frozenset({_KIND_SHLOKA, 'note', 'observance'})
 _SINGLE_SEGMENT_NAME_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]*$')
 _INLINE_IMAGE_RE = re.compile(r'^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$')
 _NON_LATIN_SCRIPT_RE = re.compile(r'[\u0900-\u097F\u0C00-\u0C7F]')
-_HHMM_RE = re.compile(r'\b([01]\d|2[0-3]):([0-5]\d)\b')
+_HEADING_TOPIC_RE = re.compile(
+    r'\b(?:Venkateswara|Srinivasa|Tirumala|Venkatachala)\b',
+    re.IGNORECASE,
+)
+_TIMINGS_HEADING_RE = re.compile(r'\bVerified Panchangam Timings\b', re.IGNORECASE)
+_CLOCK_24H_RE = re.compile(r'\b(?:[01]\d|2[0-3]):[0-5]\d\b')
+_CLOCK_12H_RE = re.compile(r'\b\d{1,2}:[0-5]\d\s?[ap]m\b', re.IGNORECASE)
 _MIN_INLINE_IMAGES = 2
 _MAX_INLINE_IMAGES = 4
-
-
-@dataclass(frozen=True)
-class _SunriseContext:
-    post_date: date
-    engine: DrikGanitaEngine
-    sunrise_col: int | None
 
 
 def require_rule(condition: bool, message: str) -> list[str]:
@@ -192,12 +188,6 @@ def check_custom_blocks_and_style(full_text: str, body: str) -> list[str]:
     ]
 
 
-_HEADING_TOPIC_RE = re.compile(
-    r'\b(?:Venkateswara|Srinivasa|Tirumala|Venkatachala)\b',
-    re.IGNORECASE,
-)
-
-
 def _has_venkateswara_heading(body: str) -> bool:
     return any(
         _HEADING_TOPIC_RE.search(line) is not None
@@ -217,108 +207,16 @@ def check_venkateswara_presence(body: str) -> list[str]:
     )
 
 
-def _split_table_row(line: str) -> list[str]:
-    return [cell.strip() for cell in line.strip().strip('|').split('|')]
-
-
-def _is_divider_row(line: str) -> bool:
-    cells = _split_table_row(line)
-    return bool(cells) and set(cells[0]) <= {'-', ':', ' '}
-
-
-def _sunrise_index_in_header(cells: list[str]) -> int | None:
-    for idx, header in enumerate(cells):
-        if 'sunrise' in header.lower():
-            return idx
-    return None
-
-
-def _find_sunrise_column(table_lines: list[str]) -> int | None:
-    for idx, line in enumerate(table_lines[:-1]):
-        if _is_divider_row(table_lines[idx + 1]):
-            return _sunrise_index_in_header(_split_table_row(line))
-    return None
-
-
-def _match_canonical_city(first_cell: str) -> str | None:
-    lowered = first_cell.lower()
-    for city in BLOG_CITY_NAMES:
-        if city.lower() in lowered:
-            return city
-    return None
-
-
-def _computed_sunrise_minutes(
-    city_name: str,
-    ctx: _SunriseContext,
-) -> tuple[int, str]:
-    loc = next(c for c in CITIES if c.name == city_name)
-    day = ctx.engine.calculate(ctx.post_date, loc, include_eclipse=False)
-    local_sr = day.sunrise.astimezone(ZoneInfo(loc.timezone))
-    return local_sr.hour * 60 + local_sr.minute, local_sr.strftime('%H:%M')
-
-
-def _check_city_sunrise_cell(
-    city_name: str,
-    sunrise_cell: str,
-    ctx: _SunriseContext,
-) -> list[str]:
-    match = _HHMM_RE.search(sunrise_cell)
-    if match is None:
-        return [f'Missing HH:MM sunrise in timings table for {city_name}.']
-    cited_mins = int(match.group(1)) * 60 + int(match.group(2))
-    computed_mins, computed_hm = _computed_sunrise_minutes(city_name, ctx)
-    return require_rule(
-        abs(cited_mins - computed_mins) <= 1,
-        f'Sunrise mismatch for {city_name} on {ctx.post_date.isoformat()}: '
-        f'table cites {match.group(0)}, Drik computes {computed_hm}.',
+def _has_timings_table_heading(body: str) -> bool:
+    return any(
+        _TIMINGS_HEADING_RE.search(line) is not None
+        for line in body.splitlines()
+        if line.lstrip().startswith('## ')
     )
 
 
-def _inspect_table_data_row(
-    cells: list[str],
-    ctx: _SunriseContext,
-) -> tuple[str | None, list[str]]:
-    city_name = _match_canonical_city(cells[0]) if cells else None
-    if city_name is None:
-        return None, []
-    if ctx.sunrise_col is None or ctx.sunrise_col >= len(cells):
-        return city_name, []
-    return city_name, _check_city_sunrise_cell(city_name, cells[ctx.sunrise_col], ctx)
-
-
-def _extract_table_lines(body: str) -> list[str]:
-    return [line for line in body.splitlines() if line.strip().startswith('|')]
-
-
-def _check_timings_table(
-    body: str,
-    post_date: date,
-    engine: DrikGanitaEngine,
-) -> list[str]:
-    table_lines = _extract_table_lines(body)
-    ctx = _SunriseContext(
-        post_date=post_date,
-        engine=engine,
-        sunrise_col=_find_sunrise_column(table_lines),
-    )
-    found_cities: set[str] = set()
-    errors: list[str] = []
-    for line in table_lines:
-        if _is_divider_row(line):
-            continue
-        city_name, row_errors = _inspect_table_data_row(_split_table_row(line), ctx)
-        if city_name:
-            found_cities.add(city_name)
-        errors.extend(row_errors)
-    missing = [city for city in BLOG_CITY_NAMES if city not in found_cities]
-    errors.extend(
-        require_rule(
-            not missing,
-            'Timings table is missing canonical cities: ' + ', '.join(missing),
-        )
-    )
-    return errors
+def _find_clock_timestamps(text: str) -> list[str]:
+    return [*_CLOCK_24H_RE.findall(text), *_CLOCK_12H_RE.findall(text)]
 
 
 def check_astronomy_and_city_table(
@@ -333,11 +231,22 @@ def check_astronomy_and_city_table(
         re.search(rf'\b{re.escape(tir_day.samvatsara)}\b', full_text, re.IGNORECASE)
         is not None
     )
+    found_timestamps = _find_clock_timestamps(full_text)
     return [
         *require_rule(
             has_samvatsara,
             f'Post does not mention computed Samvatsara {tir_day.samvatsara!r} '
             f'for {post_date.isoformat()}.',
         ),
-        *_check_timings_table(body, post_date, engine),
+        *require_rule(
+            not _has_timings_table_heading(body),
+            'Do not include a Verified Panchangam Timings table section; '
+            'link readers to Today\'s Panchangam (/) instead.',
+        ),
+        *require_rule(
+            not found_timestamps,
+            'Remove inline clock timestamps from the blog prose (found '
+            f'{found_timestamps[:3]}); describe transitions naturally (e.g., '
+            '"by late morning", "in the early afternoon") and link to /.',
+        ),
     ]
