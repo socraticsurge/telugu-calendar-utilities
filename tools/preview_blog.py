@@ -9,7 +9,6 @@ import http.server
 import subprocess
 import sys
 import time
-import urllib.error
 import urllib.request
 import webbrowser
 from pathlib import Path
@@ -41,6 +40,10 @@ def _validate_port(port: int) -> int:
     return matched
 
 
+def _loopback_blog_base(checked_port: int) -> str:
+    return f'http://127.0.0.1:{checked_port}{_BLOG_INDEX_PATH}'
+
+
 def resolve_preview_url(
     slug: str | None = None,
     *,
@@ -49,7 +52,7 @@ def resolve_preview_url(
 ) -> str:
     """Return an untainted loopback URL for `/blog/` or a catalogued post slug."""
     checked_port = _validate_port(port)
-    base = f'http://{_LOOPBACK}:{checked_port}{_BLOG_INDEX_PATH}'
+    base = _loopback_blog_base(checked_port)
     if not slug:
         return base
     cleaned = slug.strip().removesuffix('.md')
@@ -63,12 +66,12 @@ def resolve_preview_url(
 def is_preview_healthy(port: int = DEFAULT_PORT) -> bool:
     """Check whether the local preview server responds HTTP 200 on loopback."""
     checked_port = _validate_port(port)
-    url = f'http://{_LOOPBACK}:{checked_port}{_BLOG_INDEX_PATH}'
+    url = _loopback_blog_base(checked_port)
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
         with opener.open(url, timeout=1.0) as resp:
             return int(resp.status) == 200
-    except (OSError, urllib.error.URLError):
+    except OSError:
         return False
 
 

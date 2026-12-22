@@ -22,10 +22,8 @@ _HEADING_TOPIC_RE = re.compile(
     re.IGNORECASE,
 )
 _TIMINGS_HEADING_RE = re.compile(r'\bVerified Panchangam Timings\b', re.IGNORECASE)
-_CLOCK_TIMESTAMP_RE = re.compile(
-    r'\b(?:[01]\d|2[0-3]):[0-5]\d\b|\b(?:1[0-2]|[1-9]):[0-5]\d\s*(?:a\.?m\.?|p\.?m\.?)\b',
-    re.IGNORECASE,
-)
+_CLOCK_24H_RE = re.compile(r'\b(?:[01]\d|2[0-3]):[0-5]\d\b')
+_CLOCK_12H_RE = re.compile(r'\b\d{1,2}:[0-5]\d\s?[ap]m\b', re.IGNORECASE)
 _MIN_INLINE_IMAGES = 2
 _MAX_INLINE_IMAGES = 4
 
@@ -217,6 +215,10 @@ def _has_timings_table_heading(body: str) -> bool:
     )
 
 
+def _find_clock_timestamps(text: str) -> list[str]:
+    return [*_CLOCK_24H_RE.findall(text), *_CLOCK_12H_RE.findall(text)]
+
+
 def check_astronomy_and_city_table(
     full_text: str,
     body: str,
@@ -229,7 +231,7 @@ def check_astronomy_and_city_table(
         re.search(rf'\b{re.escape(tir_day.samvatsara)}\b', full_text, re.IGNORECASE)
         is not None
     )
-    found_timestamps = _CLOCK_TIMESTAMP_RE.findall(full_text)
+    found_timestamps = _find_clock_timestamps(full_text)
     return [
         *require_rule(
             has_samvatsara,
