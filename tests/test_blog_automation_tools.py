@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import functools
+import http.server
 import json
+import threading
+import urllib.request
 from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
 
+from tools import preview_blog
 from tools.blog_brief import (
     BLOG_CITY_NAMES,
     build_daily_blog_brief,
@@ -16,6 +21,12 @@ from tools.blog_brief import (
     resolve_target_date,
 )
 from tools.blog_brief import main as brief_main
+from tools.preview_blog import (
+    NoCacheStaticHandler,
+    ensure_preview_server,
+    is_preview_healthy,
+    resolve_preview_url,
+)
 from tools.verify_blog_post import main as verify_main
 from tools.verify_blog_post import (
     sync_sitemap,
@@ -132,8 +143,6 @@ def _write_dummy_images(images_dir: Path, names: list[str]) -> None:
 
 
 def _valid_post_markdown(slug: str = 'mukkoti-dwadashi-2026') -> str:
-    brief = build_daily_blog_brief(date(2026, 12, 21))
-    table = brief['diaspora_cities']['markdown_table']
     return f"""---
 title: "Mukkoti Dwadashi: Swami Pushkarini Chakra Snanam and Dwadashi Parana"
 subtitle: Why Monday, December 21, 2026 completes the Vaikuntha Ekadashi vrata in Parabhava Samvatsara
@@ -143,7 +152,7 @@ author: Astro Chaganti
 readingTime: 10 min read
 category: Sacred Observances
 tags: Mukkoti Dwadashi, Lord Venkateswara, Tirumala, Swami Pushkarini, Margashira
-summary: "Puranic lore of Swami Pushkarini Teertha Mukkoti, Lord Sri Venkateswara's dawn Chakra Snanam at Tirumala, King Sankhana's redemption, and Drik-verified Dwadashi timings."
+summary: "Puranic lore of Swami Pushkarini Teertha Mukkoti, Lord Sri Venkateswara's dawn Chakra Snanam at Tirumala, and King Ambarisha's Dwadashi Parana."
 heroImage: /blog/images/dwadashi-hero.webp
 heroAlt: Dawn Chakra Snanam at Swami Pushkarini beside Ananda Nilayam Vimana in Tirumala
 heroCaption: "Sudarshana Chakra Snanam at Swami Pushkarini on Mukkoti Dwadashi dawn."
@@ -165,17 +174,13 @@ In the *Bhagavata Purana* (Ninth Skandha), King Ambarisha kept the Ekadashi fast
 
 ## Lord Sri Venkateswara and Swami Pushkarini Teertha Mukkoti at Tirumala
 
-According to the *Varaha Purana* and *Skanda Purana* sections of the *Sri Venkatachala Mahatmyam*, **Lord Sri Venkateswara** sanctifies **Swami Pushkarini** at **Tirumala** at Arunodaya today.
+According to the *Varaha Purana* and *Skanda Purana* sections of the *Sri Venkatachala Mahatmyam*, **Lord Sri Venkateswara** sanctifies **Swami Pushkarini** at **Tirumala** at Arunodaya today. Check local timings on [Today's Panchangam](/).
 
 ![Golden Sudarshana Chakrathalwar immersed in Swami Pushkarini waters at Tirumala](/blog/images/tirumala-chakra-snanam.webp "Chakra Snanam at Swami Pushkarini reflecting the golden Ananda Nilayam Vimana.")
 
 ::: observance
 Complete Dwadashi Parana after sunrise once Hari Vasara has elapsed, offering cooked sattvika food with Tulasi and usirikaya (amla).
 :::
-
-## Verified Panchangam Timings: December 21, 2026 (India & Diaspora)
-
-{table}
 """
 
 
@@ -209,8 +214,8 @@ def test_verifier_catches_missing_images_script_violations_and_wrong_sunrise(tmp
 
     bad_md = (
         _valid_post_markdown()
-        .replace('06:41', '07:59', 1)
         .replace('Parabhava', 'Prabhava తెలుగు')
+        + '\n## Verified Panchangam Timings: December 21, 2026\nSunrise is 06:41 IST.\n'
     )
     post_path = posts_dir / 'mukkoti-dwadashi-2026.md'
     post_path.write_text(bad_md, encoding='utf-8')
@@ -221,7 +226,8 @@ def test_verifier_catches_missing_images_script_violations_and_wrong_sunrise(tmp
     assert 'missing image file' in joined.lower()
     assert 'non-latin' in joined.lower() or 'telugu' in joined.lower()
     assert 'samvatsara' in joined.lower()
-    assert 'sunrise' in joined.lower()
+    assert 'verified panchangam timings' in joined.lower()
+    assert 'clock timestamps' in joined.lower()
     assert 'sitemap' in joined.lower()
     assert verify_main([str(post_path)]) == 1
 
@@ -303,4 +309,101 @@ No citation line and unclosed block
     assert 'unsupported image extension' in errs.lower()
     assert 'malformed inline image' in errs.lower()
     assert 'venkateswara' in errs.lower()
+
+
+def test_verifier_accepts_table_free_post_and_forbids_timings_table_from_dec_22(tmp_path: Path):
+    posts_dir = tmp_path / 'posts'
+    images_dir = tmp_path / 'images'
+    sitemap_path = tmp_path / 'sitemap.xml'
+    posts_dir.mkdir()
+    _write_dummy_images(
+        images_dir,
+        ['dwadashi-hero.webp', 'ambarisha-dwadashi.webp', 'tirumala-chakra-snanam.webp'],
+    )
+
+    slug = 'trayodashi-padmaradhana-2026'
+    table_free_md = (
+        _valid_post_markdown(slug=slug)
+        .replace('date: 2026-12-21', 'date: 2026-12-22', 1)
+    )
+
+    post_path = posts_dir / f'{slug}.md'
+    post_path.write_text(table_free_md, encoding='utf-8')
+    sync_sitemap(posts_dir=posts_dir, sitemap_path=sitemap_path)
+
+    assert verify_blog_post(post_path, images_dir=images_dir, sitemap_path=sitemap_path) == []
+
+    with_table_md = table_free_md + '\n## Verified Panchangam Timings: December 22, 2026\n'
+    post_path.write_text(with_table_md, encoding='utf-8')
+    errors = verify_blog_post(post_path, images_dir=images_dir, sitemap_path=sitemap_path)
+    assert any('Verified Panchangam Timings' in err for err in errors)
+
+    with_timestamp_md = table_free_md + '\nRohini begins at 10:45 IST today.\n'
+    post_path.write_text(with_timestamp_md, encoding='utf-8')
+    ts_errors = verify_blog_post(post_path, images_dir=images_dir, sitemap_path=sitemap_path)
+    assert any('clock timestamps' in err for err in ts_errors)
+
+
+def test_preview_url_resolution_and_static_handler_health(tmp_path: Path):
+    posts_dir = tmp_path / 'posts'
+    dist_dir = tmp_path / 'dist'
+    (dist_dir / 'blog').mkdir(parents=True)
+    posts_dir.mkdir()
+    (posts_dir / 'sample-post-2026.md').write_text('---\nslug: sample-post-2026\n---\n', encoding='utf-8')
+    (dist_dir / 'blog' / 'index.html').write_text('<h1>Sacred Almanac</h1>', encoding='utf-8')
+
+    assert resolve_preview_url(None, port=4173, posts_dir=posts_dir) == 'http://127.0.0.1:4173/blog/'
+    assert (
+        resolve_preview_url('sample-post-2026.md', port=4173, posts_dir=posts_dir)
+        == 'http://127.0.0.1:4173/blog/sample-post-2026/'
+    )
+    with pytest.raises(ValueError, match='1024..65535'):
+        resolve_preview_url(None, port=80, posts_dir=posts_dir)
+    with pytest.raises(ValueError, match='Unknown blog post slug'):
+        resolve_preview_url('nonexistent-slug', port=4173, posts_dir=posts_dir)
+
+    handler = functools.partial(NoCacheStaticHandler, directory=str(dist_dir))
+    with http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler) as httpd:
+        port = int(httpd.server_address[1])
+        thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+        thread.start()
+        try:
+            assert is_preview_healthy(port) is True
+            with urllib.request.urlopen(f'http://127.0.0.1:{port}/blog/') as resp:
+                assert resp.headers.get('Cache-Control') == 'no-store'
+        finally:
+            httpd.shutdown()
+    assert is_preview_healthy(port) is False
+
+
+def test_preview_server_lifecycle_and_cli(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys):
+    missing_dist = tmp_path / 'empty-dist'
+    monkeypatch.setattr(preview_blog, 'is_preview_healthy', lambda _port=4173: False)
+    with pytest.raises(FileNotFoundError, match='npm run build'):
+        ensure_preview_server(port=4199, dist_dir=missing_dist)
+
+    built_dist = tmp_path / 'built-dist'
+    (built_dist / 'blog').mkdir(parents=True)
+    (built_dist / 'blog' / 'index.html').write_text('ok', encoding='utf-8')
+    spawned: list[list[str]] = []
+    opened: list[str] = []
+
+    monkeypatch.setattr(
+        preview_blog.subprocess,
+        'Popen',
+        lambda cmd, **_kw: spawned.append(list(cmd)),
+    )
+    monkeypatch.setattr(preview_blog, '_wait_until_healthy', lambda _port, attempts=30: True)
+    assert ensure_preview_server(port=4199, dist_dir=built_dist) is True
+    assert '--daemon' in spawned[0]
+
+    monkeypatch.setattr(preview_blog, 'ensure_preview_server', lambda *, port=4173: True)
+    monkeypatch.setattr(preview_blog.webbrowser, 'open', lambda url: opened.append(url) or True)
+    rc = preview_blog.main(['--slug', 'vaikuntha-ekadashi-2026', '--port', '4199', '--open'])
+    assert rc == 0
+    assert opened == ['http://127.0.0.1:4199/blog/vaikuntha-ekadashi-2026/']
+    assert 'vaikuntha-ekadashi-2026' in capsys.readouterr().out
+
+    monkeypatch.setattr(preview_blog, 'ensure_preview_server', lambda *, port=4173: False)
+    assert preview_blog.main(['--port', '4199']) == 1
 
