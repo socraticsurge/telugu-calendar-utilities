@@ -70,6 +70,34 @@ interface InternalTarabalamProfilesController extends TarabalamProfilesControlle
   clearParticipants(): void;
 }
 
+interface ManualSelectConfig {
+  labelText: string;
+  value: string;
+  values: ReadonlyArray<readonly [string, string]>;
+  onChange: (value: string) => void;
+  participantId: string;
+  field: string;
+}
+
+interface ProfileControllerState {
+  readonly root: HTMLElement;
+  readonly store: GuestProfileStore;
+  readonly actions: TarabalamProfileActions;
+  readonly runtime: TarabalamProfileRuntime;
+  readonly selectionStorage: ProfileStorage;
+  readonly activitySelect: HTMLSelectElement | null;
+  snapshot: GuestProfileSnapshot;
+  selection: ReturnType<typeof loadMuhurtamProfileSelection>;
+  manualParticipants: ManualParticipant[];
+  transientIssue: string | null;
+  roleSelectionState: ReturnType<typeof loadMuhurtamRoleSelections>;
+  readonly roleSelections: Map<string, string>;
+  borrowingPurpose: BorrowingPurpose;
+  render: () => void;
+  addManual: () => void;
+  removeManual: (index: number) => void;
+}
+
 let TB_PROFILE_CONTROLLER: InternalTarabalamProfilesController | null = null;
 let TB_MANUAL_SEQUENCE = 0;
 let TB_LEGACY_ROWS = 1;
@@ -89,6 +117,37 @@ function tbButton(text: string, className = 'tb-add'): HTMLButtonElement {
   const node = tbNode('button', className, text);
   node.type = 'button';
   return node;
+}
+
+function tbFocusAfterManualRemoval(root: HTMLElement, removedIndex: number): void {
+  const removeButtons = root.querySelectorAll<HTMLButtonElement>(
+    'button[data-action="remove-manual"]',
+  );
+  if (removeButtons.length) {
+    removeButtons[Math.min(removedIndex, removeButtons.length - 1)]?.focus();
+    return;
+  }
+  root.querySelector<HTMLButtonElement>('button[data-action="add-manual"]')?.focus();
+}
+
+function tbRestoreProfileSelectionFocus(root: HTMLElement, profileId: string): void {
+  const target = Array.from(
+    root.querySelectorAll<HTMLInputElement>('input[data-profile-selection]'),
+  ).find(candidate => candidate.dataset.profileSelection === profileId);
+  target?.focus();
+}
+
+function tbRestoreManualFieldFocus(
+  root: HTMLElement,
+  participantId: string,
+  field: string,
+): void {
+  const target = Array.from(
+    root.querySelectorAll<HTMLElement>('[data-manual-participant][data-manual-field]'),
+  ).find(candidate =>
+    candidate.dataset.manualParticipant === participantId
+    && candidate.dataset.manualField === field);
+  target?.focus();
 }
 
 function tbAppendOption(select: HTMLSelectElement, value: string, label: string): void {
@@ -112,20 +171,23 @@ function tbSelectionStorage(): ProfileStorage {
   }
 }
 
+const TB_STORE_ISSUE_MESSAGES: Readonly<Record<string, string>> = {
+  'malformed-storage': 'Saved profile data was unreadable and has been reset safely.',
+  'uncommitted-birth-storage':
+    'A saved birth calculation could not be verified. Manual profile details remain available.',
+  'unsupported-storage-version':
+    'These profiles use a newer or unrecognized format. They are available for this session, but changes cannot be saved here.',
+  'storage-unavailable':
+    'Browser storage is unavailable. Profile choices work for this page only.',
+};
+
 function tbProfileStoreIssue(snapshot: GuestProfileSnapshot): string | null {
-  if (snapshot.issue === 'malformed-storage') {
-    return 'Saved profile data was unreadable and has been reset safely.';
+  if (snapshot.issue && TB_STORE_ISSUE_MESSAGES[snapshot.issue]) {
+    return TB_STORE_ISSUE_MESSAGES[snapshot.issue];
   }
-  if (snapshot.issue === 'uncommitted-birth-storage') {
-    return 'A saved birth calculation could not be verified. Manual profile details remain available.';
-  }
-  if (snapshot.issue === 'unsupported-storage-version') {
-    return 'These profiles use a newer or unrecognized format. They are available for this session, but changes cannot be saved here.';
-  }
-  if (snapshot.persistence === 'memory' || snapshot.issue === 'storage-unavailable') {
-    return 'Browser storage is unavailable. Profile choices work for this page only.';
-  }
-  return null;
+  return snapshot.persistence === 'memory'
+    ? TB_STORE_ISSUE_MESSAGES['storage-unavailable']
+    : null;
 }
 
 function tbManualProfile(
@@ -186,9 +248,6 @@ function tbLegacyParticipant(previous, index: number): JourneyGuestProfile | nul
 export function tbProfiles(): JourneyGuestProfile[] {
   if (TB_PROFILE_CONTROLLER) return TB_PROFILE_CONTROLLER.getParticipants();
 
-  // A controller is installed during normal application startup. Keep the
-  // former inline form usable for older embed/bootstrap entry points without
-  // making it the owner of stable profile records again.
   const saved = readLegacyGuestProfileRows(localStorage);
   const participants: JourneyGuestProfile[] = [];
   for (let index = 0; index < TB_LEGACY_ROWS; index += 1) {
@@ -204,6 +263,598 @@ export function tbRoleParticipant(activity: string): JourneyGuestProfile | null 
 
 export function tbBorrowingPurpose(): BorrowingPurpose {
   return TB_PROFILE_CONTROLLER?.getBorrowingPurpose() || 'other_or_unknown';
+}
+
+function tbOccupiedSlots(state: ProfileControllerState): number {
+  return state.selection.selectedIds.length + state.manualParticipants.length;
+}
+
+function tbReadyManualCount(state: ProfileControllerState): number {
+  return state.manualParticipants.filter((manual, index) =>
+    Boolean(tbManualProfile(manual, index))).length;
+}
+
+function tbParticipantCount(state: ProfileControllerState): number {
+  return state.selection.profiles.length + tbReadyManualCount(state);
+}
+
+function tbCurrentParticipants(state: ProfileControllerState): JourneyGuestProfile[] {
+  const saved = state.selection.profiles.map(profile => ({ ...profile }));
+  const manual = state.manualParticipants
+    .map((participant, index) => tbManualProfile(participant, index))
+    .filter((profile): profile is JourneyGuestProfile => profile !== null);
+  return [...saved, ...manual].slice(0, MAX_GUEST_PROFILES);
+}
+
+function tbPersistRoleSelection(
+  state: ProfileControllerState,
+  activity: string,
+  profileId: string,
+): void {
+  const savedId = state.snapshot.profiles.some(profile => profile.id === profileId)
+    ? profileId
+    : null;
+  if ((state.roleSelectionState.selections[activity] || null) === savedId) return;
+  state.roleSelectionState = saveMuhurtamRoleSelection(
+    state.selectionStorage,
+    state.roleSelectionState.selections,
+    activity,
+    savedId,
+    state.snapshot.profiles,
+  );
+}
+
+function tbSelectionSummary(state: ProfileControllerState): string {
+  const saved = state.selection.profiles.length;
+  const manual = tbReadyManualCount(state);
+  const total = saved + manual;
+  if (!total) {
+    const role = roleForActivity(state.activitySelect?.value || 'any');
+    return role?.required
+      ? `No ${role.label.toLowerCase()} is selected. The source-specific personal check will remain unresolved.`
+      : 'No participant screening is selected. Slots will use general Muhurtam rules.';
+  }
+  const parts: string[] = [];
+  if (saved) parts.push(`${saved} saved`);
+  if (manual) parts.push(`${manual} just for this search`);
+  return `${total} ${total === 1 ? 'participant' : 'participants'} selected · ${parts.join(', ')}.`;
+}
+
+function tbSavedProfileDetailsText(
+  profile: Readonly<GuestProfile>,
+  readiness: ReturnType<typeof guestProfileReadiness>,
+): string {
+  if (!readiness.muhurta) return 'Needs Nakshatra before Muhurtam';
+  const details = [
+    profile.pada
+      ? `${profile.nakshatra}, Padam ${profile.pada}`
+      : String(profile.nakshatra),
+    readiness.janmaRasi
+      ? `${readiness.janmaRasi} Janma Rashi`
+      : 'Add Padam to derive Janma Rashi',
+  ];
+  if (profile.lagna) details.push(`${profile.lagna} Lagna`);
+  return details.join(' · ');
+}
+
+function tbCreateSavedProfileOption(
+  state: ProfileControllerState,
+  profile: Readonly<GuestProfile>,
+): HTMLLIElement {
+  const readiness = guestProfileReadiness(profile);
+  const item = tbNode('li', 'muhurta-profile-option');
+  item.dataset.profileId = profile.id;
+
+  const label = tbNode('label', 'muhurta-profile-option__label');
+  const checkbox = tbNode('input');
+  checkbox.type = 'checkbox';
+  checkbox.value = profile.id;
+  checkbox.checked = state.selection.selectedIds.includes(profile.id);
+  checkbox.disabled = !readiness.muhurta
+    || (!checkbox.checked && tbOccupiedSlots(state) >= MAX_GUEST_PROFILES);
+  checkbox.dataset.profileSelection = profile.id;
+
+  const identity = tbNode('span', 'muhurta-profile-option__identity');
+  identity.append(
+    tbNode('strong', 'muhurta-profile-option__name', tbDisplayName(profile)),
+    tbNode('span', 'muhurta-profile-option__details', tbSavedProfileDetailsText(profile, readiness)),
+  );
+  label.append(checkbox, identity);
+
+  const edit = tbButton(
+    readiness.muhurta ? 'Edit' : 'Complete profile',
+    'tb-reset muhurta-profile-option__edit',
+  );
+  edit.setAttribute(
+    'aria-label',
+    readiness.muhurta
+      ? `Edit ${tbDisplayName(profile)}`
+      : `Complete ${tbDisplayName(profile)} profile`,
+  );
+  edit.dataset.action = 'edit-profile';
+  edit.addEventListener('click', event => {
+    state.actions.editProfile(profile.id, event.currentTarget as HTMLElement);
+  });
+  item.append(label, edit);
+
+  checkbox.addEventListener('change', () => {
+    state.runtime.invalidateMuhurtaSearch();
+    const shouldRestoreFocus = document.activeElement === checkbox;
+    if (checkbox.checked && tbOccupiedSlots(state) >= MAX_GUEST_PROFILES) {
+      state.transientIssue = `Choose up to ${MAX_GUEST_PROFILES} participants for one Muhurtam search.`;
+    } else {
+      state.transientIssue = null;
+      state.selection = toggleMuhurtamProfileSelection(
+        state.selectionStorage,
+        state.selection.selectedIds,
+        profile.id,
+        checkbox.checked,
+        state.snapshot.profiles,
+      );
+    }
+    state.render();
+    if (shouldRestoreFocus) tbRestoreProfileSelectionFocus(state.root, profile.id);
+  });
+
+  return item;
+}
+
+function tbCreateLabelledSelect(
+  state: ProfileControllerState,
+  config: ManualSelectConfig,
+): HTMLLabelElement {
+  const { labelText, value, values, onChange, participantId, field } = config;
+  const label = tbNode('label', 'muhurta-manual-field');
+  const text = tbNode('span', 'muhurta-manual-field__label', labelText);
+  const select = tbNode('select');
+  for (const [optionValue, optionLabel] of values) {
+    tbAppendOption(select, optionValue, optionLabel);
+  }
+  select.value = value;
+  select.dataset.manualParticipant = participantId;
+  select.dataset.manualField = field;
+  select.addEventListener('change', () => {
+    state.runtime.invalidateMuhurtaSearch();
+    const shouldRestoreFocus = document.activeElement === select;
+    onChange(select.value);
+    state.render();
+    if (shouldRestoreFocus) tbRestoreManualFieldFocus(state.root, participantId, field);
+  });
+  label.append(text, select);
+  return label;
+}
+
+function tbManualNameField(
+  state: ProfileControllerState,
+  participant: ManualParticipant,
+): HTMLLabelElement {
+  const nameLabel = tbNode('label', 'muhurta-manual-field');
+  const nameText = tbNode('span', 'muhurta-manual-field__label', 'Name');
+  const nameInput = tbNode('input');
+  nameInput.type = 'text';
+  nameInput.value = participant.name;
+  nameInput.placeholder = 'Optional';
+  nameInput.autocomplete = 'off';
+  nameInput.dataset.manualParticipant = participant.id;
+  nameInput.dataset.manualField = 'name';
+  nameInput.addEventListener('input', () => {
+    state.runtime.invalidateMuhurtaSearch();
+    participant.name = nameInput.value;
+    const summary = state.root.querySelector<HTMLElement>('[data-muhurta-selection-summary]');
+    if (summary) summary.textContent = tbSelectionSummary(state);
+  });
+  nameLabel.append(nameText, nameInput);
+  return nameLabel;
+}
+
+function tbManualReadinessSummary(participant: ManualParticipant, index: number): string {
+  const adapted = tbManualProfile(participant, index);
+  if (!adapted) return 'Add a birth star to include this person in the search.';
+  const facts = [
+    'Ready for Muhurtam',
+    adapted.rasi ? `${adapted.rasi} Janma Rashi` : 'Add Padam to derive Janma Rashi',
+  ];
+  if (adapted.lagna) facts.push(`${adapted.lagna} Lagna`);
+  return facts.join(' · ');
+}
+
+function tbCreateManualParticipantFieldset(
+  state: ProfileControllerState,
+  participant: ManualParticipant,
+  index: number,
+): HTMLFieldSetElement {
+  const fields = tbNode('fieldset', 'tb-profile-row muhurta-manual-profile');
+  fields.dataset.manualId = participant.id;
+  const legend = tbNode('legend', 'muhurta-manual-profile__legend', `Person ${index + 1} · just for this search`);
+  const nakshatra = tbCreateLabelledSelect(state, {
+    labelText: 'Birth star',
+    value: participant.nak,
+    values: [['', 'Choose Nakshatra'], ...TB_NAKSHATRAS.map(value => [value, value] as const)],
+    onChange: value => {
+      participant.nak = value;
+      if (!value) participant.pada = null;
+      state.transientIssue = null;
+    },
+    participantId: participant.id,
+    field: 'nakshatra',
+  });
+  const padam = tbCreateLabelledSelect(state, {
+    labelText: 'Padam',
+    value: participant.pada ? String(participant.pada) : '',
+    values: [['', 'Not known'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']],
+    onChange: value => {
+      participant.pada = value ? Number(value) as TarabalamPada : null;
+    },
+    participantId: participant.id,
+    field: 'pada',
+  });
+  const lagna = tbCreateLabelledSelect(state, {
+    labelText: 'Lagna',
+    value: participant.lagna || '',
+    values: [['', 'Not known'], ...TB_RASIS.map(value => [value, value] as const)],
+    onChange: value => {
+      participant.lagna = value || null;
+    },
+    participantId: participant.id,
+    field: 'lagna',
+  });
+  const readiness = tbNode(
+    'p',
+    'muhurta-manual-profile__readiness',
+    tbManualReadinessSummary(participant, index),
+  );
+  readiness.setAttribute('aria-live', 'polite');
+
+  const remove = tbButton(`Remove person ${index + 1}`, 'tb-remove');
+  remove.dataset.action = 'remove-manual';
+  remove.addEventListener('click', () => state.removeManual(index));
+  fields.append(
+    legend,
+    tbManualNameField(state, participant),
+    nakshatra,
+    padam,
+    lagna,
+    readiness,
+    remove,
+  );
+  return fields;
+}
+
+function tbRoleStorageIssueMessage(issue: string | null | undefined): string | null {
+  if (issue === 'storage-unavailable') {
+    return 'Role choices work for this page, but this browser cannot save them.';
+  }
+  if (issue === 'malformed-storage') {
+    return 'Saved role choices were unreadable and have been reset safely.';
+  }
+  return null;
+}
+
+function tbAppendNotices(state: ProfileControllerState): void {
+  const notices = [
+    tbProfileStoreIssue(state.snapshot),
+    state.selection.message,
+    tbRoleStorageIssueMessage(state.roleSelectionState.storageIssue),
+    state.transientIssue,
+  ].filter((message): message is string => Boolean(message));
+  for (const message of notices) {
+    const notice = tbNode('p', 'preview-error muhurta-profile-notice', message);
+    notice.setAttribute('role', 'status');
+    state.root.append(notice);
+  }
+}
+
+function tbAppendSavedProfiles(state: ProfileControllerState): void {
+  if (!state.snapshot.profiles.length) {
+    const role = roleForActivity(state.activitySelect?.value || 'any');
+    state.root.append(tbNode(
+      'p',
+      'muhurta-profile-empty',
+      role?.required
+        ? `No saved profiles yet. Add someone for this search or create a saved profile; the required ${role.label.toLowerCase()} check otherwise remains unresolved.`
+        : 'No saved profiles yet. You can still search without personal screening or add someone for this search.',
+    ));
+    return;
+  }
+  const fieldset = tbNode('fieldset', 'muhurta-saved-profiles');
+  const legend = tbNode('legend', 'muhurta-saved-profiles__legend', 'Saved profiles');
+  const list = tbNode('ul', 'muhurta-saved-profiles__list');
+  for (const profile of state.snapshot.profiles) {
+    list.append(tbCreateSavedProfileOption(state, profile));
+  }
+  fieldset.append(legend, list);
+  state.root.append(fieldset);
+}
+
+function tbAppendManualProfiles(state: ProfileControllerState): void {
+  if (!state.manualParticipants.length) return;
+  const manual = tbNode('div', 'muhurta-manual-profiles');
+  manual.append(tbNode('h3', 'muhurta-manual-profiles__title', 'Just for this search'));
+  state.manualParticipants.forEach((participant, index) => {
+    manual.append(tbCreateManualParticipantFieldset(state, participant, index));
+  });
+  state.root.append(manual);
+}
+
+function tbAppendProfileActions(state: ProfileControllerState): void {
+  const actionsRow = tbNode('div', 'muhurta-profile-actions');
+  const addManual = tbButton('Add someone for this search');
+  addManual.dataset.action = 'add-manual';
+  addManual.disabled = tbOccupiedSlots(state) >= MAX_GUEST_PROFILES;
+  addManual.addEventListener('click', state.addManual);
+  const create = tbButton('Create saved profile', 'tb-add muhurta-profile-create');
+  create.dataset.action = 'create-profile';
+  create.disabled = state.snapshot.profiles.length >= MAX_GUEST_PROFILES;
+  create.addEventListener('click', event => {
+    state.actions.createProfile(event.currentTarget as HTMLElement);
+  });
+  const manage = tbButton('Manage profiles', 'tb-reset muhurta-profile-manage');
+  manage.dataset.action = 'manage-profiles';
+  manage.addEventListener('click', event => {
+    state.actions.manageProfiles(event.currentTarget as HTMLElement);
+  });
+  actionsRow.append(addManual, create, manage);
+  state.root.append(actionsRow);
+}
+
+function tbAppendRoleSelection(state: ProfileControllerState): void {
+  const activity = state.activitySelect?.value || 'any';
+  const role = roleForActivity(activity);
+  if (!role) return;
+  const participants = tbCurrentParticipants(state);
+  const roleBlock = tbNode('div', 'muhurta-role-selection');
+  const prompt = tbNode('p', 'muhurta-role-selection__prompt', role.prompt);
+  const label = tbNode('label', 'muhurta-role-selection__field');
+  const labelText = tbNode('span', 'muhurta-role-selection__label', role.label);
+  const roleSelect = tbNode('select');
+  roleSelect.dataset.muhurtaRole = role.role;
+  if (!participants.length) {
+    tbAppendOption(roleSelect, '', 'Select or add a participant first');
+    roleSelect.disabled = true;
+  } else {
+    for (const participant of participants) {
+      tbAppendOption(roleSelect, participant.id, participant.name);
+    }
+    const requested = state.roleSelections.get(activity);
+    const selected = participants.some(participant => participant.id === requested)
+      ? requested as string
+      : participants[0].id;
+    state.roleSelections.set(activity, selected);
+    if (state.roleSelectionState.selections[activity] !== selected) {
+      tbPersistRoleSelection(state, activity, selected);
+    }
+    roleSelect.value = selected;
+    roleSelect.addEventListener('change', () => {
+      state.runtime.invalidateMuhurtaSearch();
+      state.roleSelections.set(activity, roleSelect.value);
+      tbPersistRoleSelection(state, activity, roleSelect.value);
+    });
+  }
+  label.append(labelText, roleSelect);
+  roleBlock.append(prompt, label);
+  state.root.append(roleBlock);
+}
+
+function tbAppendBorrowingPurpose(state: ProfileControllerState): void {
+  const activity = state.activitySelect?.value || 'any';
+  if (activity !== 'borrowing_money') return;
+  const context = borrowingPurposeContext(state.borrowingPurpose);
+  const block = tbNode('div', 'muhurta-role-selection muhurta-borrowing-purpose');
+  const prompt = tbNode(
+    'p',
+    'muhurta-role-selection__prompt',
+    'Choose only the broad purpose needed to show the applicable source guidance. Do not enter financial details.',
+  );
+  const label = tbNode('label', 'muhurta-role-selection__field');
+  const labelText = tbNode('span', 'muhurta-role-selection__label', 'Borrowing purpose');
+  const select = tbNode('select');
+  select.dataset.borrowingPurpose = '';
+  for (const purpose of [
+    'quick_domestic_or_personal', 'business', 'other_or_unknown',
+  ] as const) {
+    tbAppendOption(select, purpose, borrowingPurposeLabel(purpose));
+  }
+  select.value = context.purpose;
+  select.addEventListener('change', () => {
+    state.borrowingPurpose = borrowingPurposeContext(select.value).purpose;
+    state.runtime.invalidateMuhurtaSearch();
+  });
+  label.append(labelText, select);
+  block.append(prompt, label);
+  state.root.append(block);
+}
+
+function tbRenderControllerRoot(state: ProfileControllerState): void {
+  state.snapshot = state.store.getSnapshot();
+  state.root.replaceChildren();
+  const intro = tbNode(
+    'p',
+    'muhurta-profile-intro',
+    'Choose saved profiles, or add someone just for this search. Saved profiles stay only in this browser.',
+  );
+  const summary = tbNode('p', 'muhurta-profile-summary', tbSelectionSummary(state));
+  summary.dataset.muhurtaSelectionSummary = '';
+  summary.setAttribute('aria-live', 'polite');
+  state.root.append(intro, summary);
+  tbAppendNotices(state);
+  tbAppendSavedProfiles(state);
+  tbAppendManualProfiles(state);
+  tbAppendProfileActions(state);
+  tbAppendRoleSelection(state);
+  tbAppendBorrowingPurpose(state);
+  state.root.dataset.selectedCount = String(tbParticipantCount(state));
+}
+
+function tbAddManualToState(state: ProfileControllerState): void {
+  state.runtime.invalidateMuhurtaSearch();
+  if (tbOccupiedSlots(state) >= MAX_GUEST_PROFILES) {
+    state.transientIssue = `Choose up to ${MAX_GUEST_PROFILES} participants for one Muhurtam search.`;
+    state.render();
+    return;
+  }
+  TB_MANUAL_SEQUENCE += 1;
+  const participantId = `manual_${TB_MANUAL_SEQUENCE}`;
+  state.manualParticipants.push({
+    id: participantId,
+    name: '',
+    nak: '',
+    pada: null,
+    lagna: null,
+  });
+  state.transientIssue = null;
+  state.render();
+  tbRestoreManualFieldFocus(state.root, participantId, 'name');
+}
+
+function tbClearResultContainers(): void {
+  for (const id of ['tb-summary', 'tb-result', 'mu-context', 'mu-result']) {
+    document.getElementById(id)?.replaceChildren();
+  }
+}
+
+function tbClearStateParticipants(state: ProfileControllerState): void {
+  state.runtime.invalidateMuhurtaSearch(false);
+  state.selection = saveMuhurtamProfileSelection(
+    state.selectionStorage,
+    [],
+    state.snapshot.profiles,
+  );
+  state.manualParticipants = [];
+  state.transientIssue = null;
+  state.runtime.clearResults();
+  tbClearResultContainers();
+  state.render();
+}
+
+function tbSelectProfileInState(state: ProfileControllerState, id: string): boolean {
+  state.runtime.invalidateMuhurtaSearch();
+  state.snapshot = state.store.getSnapshot();
+  const profile = state.snapshot.profiles.find(candidate => candidate.id === id);
+  if (!profile) {
+    state.transientIssue = 'That saved profile is no longer available.';
+    state.render();
+    return false;
+  }
+  if (!guestProfileReadiness(profile).muhurta) {
+    state.transientIssue = 'Complete this profile with a birth star before using it for Muhurtam.';
+    state.render();
+    return false;
+  }
+  if (state.selection.selectedIds.includes(id)) {
+    state.transientIssue = null;
+    state.render();
+    return true;
+  }
+  if (tbOccupiedSlots(state) >= MAX_GUEST_PROFILES) {
+    state.transientIssue = `Choose up to ${MAX_GUEST_PROFILES} participants for one Muhurtam search.`;
+    state.render();
+    return false;
+  }
+  state.selection = toggleMuhurtamProfileSelection(
+    state.selectionStorage,
+    state.selection.selectedIds,
+    id,
+    true,
+    state.snapshot.profiles,
+  );
+  const selected = state.selection.selectedIds.includes(id);
+  state.transientIssue = selected
+    ? null
+    : state.selection.message || 'That profile could not be added to this Muhurtam search.';
+  state.render();
+  if (selected) tbRestoreProfileSelectionFocus(state.root, id);
+  return selected;
+}
+
+function tbHandleStoreSnapshot(
+  state: ProfileControllerState,
+  nextSnapshot: GuestProfileSnapshot,
+): void {
+  state.runtime.invalidateMuhurtaSearch();
+  state.snapshot = nextSnapshot;
+  state.selection = loadMuhurtamProfileSelection(state.selectionStorage, state.snapshot.profiles);
+  const manualRoles = [...state.roleSelections.entries()].filter(([, id]) =>
+    state.manualParticipants.some(participant => participant.id === id));
+  state.roleSelectionState = loadMuhurtamRoleSelections(
+    state.selectionStorage,
+    state.snapshot.profiles,
+  );
+  state.roleSelections.clear();
+  for (const [activity, id] of Object.entries(state.roleSelectionState.selections)) {
+    state.roleSelections.set(activity, id);
+  }
+  for (const [activity, id] of manualRoles) state.roleSelections.set(activity, id);
+  const availableManualSlots = Math.max(
+    0,
+    MAX_GUEST_PROFILES - state.selection.selectedIds.length,
+  );
+  if (state.manualParticipants.length > availableManualSlots) {
+    state.manualParticipants = state.manualParticipants.slice(0, availableManualSlots);
+    state.transientIssue = `Choose up to ${MAX_GUEST_PROFILES} participants for one Muhurtam search.`;
+  }
+  state.render();
+}
+
+function tbWireLegacyHeaderControls(
+  legacyAddButton: HTMLButtonElement | null,
+  clearButton: HTMLButtonElement | null,
+  onLegacyAdd: (event: Event) => void,
+  onClear: (event: Event) => void,
+): void {
+  if (legacyAddButton) {
+    legacyAddButton.removeAttribute('onclick');
+    legacyAddButton.hidden = true;
+    legacyAddButton.addEventListener('click', onLegacyAdd);
+  }
+  if (clearButton) {
+    clearButton.removeAttribute('onclick');
+    clearButton.textContent = 'clear selection';
+    clearButton.title = 'Clear participants from this search';
+    clearButton.addEventListener('click', onClear);
+  }
+}
+
+function tbRemoveManualAtIndex(state: ProfileControllerState, index: number): void {
+  if (index < 0 || index >= state.manualParticipants.length) return;
+  state.runtime.invalidateMuhurtaSearch();
+  state.manualParticipants.splice(index, 1);
+  state.transientIssue = null;
+  state.render();
+  tbFocusAfterManualRemoval(state.root, index);
+}
+
+function tbGetRoleParticipantFromState(
+  state: ProfileControllerState,
+  activity: string,
+): JourneyGuestProfile | null {
+  if (!roleForActivity(activity)) return null;
+  const participants = tbCurrentParticipants(state);
+  const selectedId = state.roleSelections.get(activity);
+  return participants.find(participant => participant.id === selectedId)
+    || participants[0]
+    || null;
+}
+
+function tbBuildProfilesController(
+  state: ProfileControllerState,
+  cleanup: () => void,
+): InternalTarabalamProfilesController {
+  const controller: InternalTarabalamProfilesController = {
+    render: () => state.render(),
+    destroy(): void {
+      cleanup();
+      if (TB_PROFILE_CONTROLLER === controller) TB_PROFILE_CONTROLLER = null;
+    },
+    getParticipants: () => tbCurrentParticipants(state),
+    getSelectedIds: () => [...state.selection.selectedIds],
+    getRoleParticipant: (activity: string) => tbGetRoleParticipantFromState(state, activity),
+    getBorrowingPurpose: () => state.borrowingPurpose,
+    selectProfile: (id: string) => tbSelectProfileInState(state, id),
+    addManualParticipant: () => state.addManual(),
+    removeManualParticipant: (index: number) => tbRemoveManualAtIndex(state, index),
+    clearParticipants: () => tbClearStateParticipants(state),
+  };
+  return controller;
 }
 
 /**
@@ -226,579 +877,78 @@ export function initTarabalamProfiles(
   const clearButton = section?.querySelector<HTMLButtonElement>('.tb-reset') || null;
   const activitySelect = document.querySelector<HTMLSelectElement>('#mu-activity');
   const selectionStorage = tbSelectionStorage();
-  let snapshot = store.getSnapshot();
-  let selection = loadMuhurtamProfileSelection(selectionStorage, snapshot.profiles);
-  let manualParticipants: ManualParticipant[] = [];
-  let transientIssue: string | null = null;
-  let roleSelectionState = loadMuhurtamRoleSelections(
+  const initialSnapshot = store.getSnapshot();
+  const initialRoles = loadMuhurtamRoleSelections(selectionStorage, initialSnapshot.profiles);
+
+  const state: ProfileControllerState = {
+    root,
+    store,
+    actions,
+    runtime,
     selectionStorage,
-    snapshot.profiles,
-  );
-  const roleSelections = new Map<string, string>(
-    Object.entries(roleSelectionState.selections),
-  );
-  let borrowingPurpose: BorrowingPurpose = 'other_or_unknown';
-
-  const persistRoleSelection = (activity: string, profileId: string): void => {
-    const savedId = snapshot.profiles.some(profile => profile.id === profileId)
-      ? profileId
-      : null;
-    if ((roleSelectionState.selections[activity] || null) === savedId) return;
-    roleSelectionState = saveMuhurtamRoleSelection(
-      selectionStorage,
-      roleSelectionState.selections,
-      activity,
-      savedId,
-      snapshot.profiles,
-    );
+    activitySelect,
+    snapshot: initialSnapshot,
+    selection: loadMuhurtamProfileSelection(selectionStorage, initialSnapshot.profiles),
+    manualParticipants: [],
+    transientIssue: null,
+    roleSelectionState: initialRoles,
+    roleSelections: new Map<string, string>(Object.entries(initialRoles.selections)),
+    borrowingPurpose: 'other_or_unknown',
+    render: () => tbRenderControllerRoot(state),
+    addManual: () => tbAddManualToState(state),
+    removeManual: (index: number) => tbRemoveManualAtIndex(state, index),
   };
 
-  const participantCount = (): number =>
-    selection.profiles.length + manualParticipants.filter((manual, index) =>
-      Boolean(tbManualProfile(manual, index))).length;
+  const onLegacyAdd = (event: Event): void => { event.preventDefault(); state.addManual(); };
+  const onClear = (event: Event): void => { event.preventDefault(); tbClearStateParticipants(state); };
+  const onActivityChange = (): void => { runtime.invalidateMuhurtaSearch(); state.render(); };
 
-  const occupiedSlots = (): number => selection.selectedIds.length + manualParticipants.length;
-
-  const currentParticipants = (): JourneyGuestProfile[] => {
-    const saved = selection.profiles.map(profile => ({ ...profile }));
-    const manual = manualParticipants
-      .map((participant, index) => tbManualProfile(participant, index))
-      .filter((profile): profile is JourneyGuestProfile => profile !== null);
-    return [...saved, ...manual].slice(0, MAX_GUEST_PROFILES);
-  };
-
-  const restoreProfileSelectionFocus = (profileId: string): void => {
-    const target = Array.from(
-      root.querySelectorAll<HTMLInputElement>('input[data-profile-selection]'),
-    ).find(candidate => candidate.dataset.profileSelection === profileId);
-    target?.focus();
-  };
-
-  const restoreManualFieldFocus = (participantId: string, field: string): void => {
-    const target = Array.from(
-      root.querySelectorAll<HTMLElement>('[data-manual-participant][data-manual-field]'),
-    ).find(candidate =>
-      candidate.dataset.manualParticipant === participantId &&
-      candidate.dataset.manualField === field);
-    target?.focus();
-  };
-
-  const selectionSummary = (): string => {
-    const saved = selection.profiles.length;
-    const manual = manualParticipants.filter((candidate, index) =>
-      Boolean(tbManualProfile(candidate, index))).length;
-    const total = saved + manual;
-    if (!total) {
-      const role = roleForActivity(activitySelect?.value || 'any');
-      if (role?.required) {
-        return `No ${role.label.toLowerCase()} is selected. The source-specific personal check will remain unresolved.`;
-      }
-      return 'No participant screening is selected. Slots will use general Muhurtam rules.';
-    }
-    const parts: string[] = [];
-    if (saved) parts.push(`${saved} saved`);
-    if (manual) parts.push(`${manual} just for this search`);
-    return `${total} ${total === 1 ? 'participant' : 'participants'} selected · ${parts.join(', ')}.`;
-  };
-
-  const renderSavedProfile = (profile: Readonly<GuestProfile>): HTMLLIElement => {
-    const readiness = guestProfileReadiness(profile);
-    const item = tbNode('li', 'muhurta-profile-option');
-    item.dataset.profileId = profile.id;
-
-    const label = tbNode('label', 'muhurta-profile-option__label');
-    const checkbox = tbNode('input') as HTMLInputElement;
-    checkbox.type = 'checkbox';
-    checkbox.value = profile.id;
-    checkbox.checked = selection.selectedIds.includes(profile.id);
-    checkbox.disabled = !readiness.muhurta ||
-      (!checkbox.checked && occupiedSlots() >= MAX_GUEST_PROFILES);
-    checkbox.dataset.profileSelection = profile.id;
-
-    const identity = tbNode('span', 'muhurta-profile-option__identity');
-    const name = tbNode('strong', 'muhurta-profile-option__name', tbDisplayName(profile));
-    const details: string[] = [];
-    if (!readiness.muhurta) {
-      details.push('Needs Nakshatra before Muhurtam');
-    } else {
-      details.push(
-        profile.pada
-          ? `${profile.nakshatra}, Padam ${profile.pada}`
-          : String(profile.nakshatra),
-        readiness.janmaRasi
-          ? `${readiness.janmaRasi} Janma Rashi`
-          : 'Add Padam to derive Janma Rashi',
-      );
-      if (profile.lagna) details.push(`${profile.lagna} Lagna`);
-    }
-    const detail = tbNode('span', 'muhurta-profile-option__details', details.join(' · '));
-    identity.append(name, detail);
-    label.append(checkbox, identity);
-
-    const edit = tbButton(
-      readiness.muhurta ? 'Edit' : 'Complete profile',
-      'tb-reset muhurta-profile-option__edit',
-    );
-    edit.setAttribute(
-      'aria-label',
-      readiness.muhurta
-        ? `Edit ${tbDisplayName(profile)}`
-        : `Complete ${tbDisplayName(profile)} profile`,
-    );
-    edit.dataset.action = 'edit-profile';
-    edit.addEventListener('click', event => {
-      actions.editProfile(profile.id, event.currentTarget as HTMLElement);
-    });
-    item.append(label, edit);
-
-    checkbox.addEventListener('change', () => {
-      runtime.invalidateMuhurtaSearch();
-      const shouldRestoreFocus = document.activeElement === checkbox;
-      if (checkbox.checked && occupiedSlots() >= MAX_GUEST_PROFILES) {
-        transientIssue = `Choose up to ${MAX_GUEST_PROFILES} participants for one Muhurtam search.`;
-      } else {
-        transientIssue = null;
-        selection = toggleMuhurtamProfileSelection(
-          selectionStorage,
-          selection.selectedIds,
-          profile.id,
-          checkbox.checked,
-          snapshot.profiles,
-        );
-      }
-      controller.render();
-      if (shouldRestoreFocus) restoreProfileSelectionFocus(profile.id);
-    });
-
-    return item;
-  };
-
-  const labelledSelect = (
-    labelText: string,
-    value: string,
-    values: ReadonlyArray<readonly [string, string]>,
-    onChange: (value: string) => void,
-    participantId: string,
-    field: string,
-  ): HTMLLabelElement => {
-    const label = tbNode('label', 'muhurta-manual-field');
-    const text = tbNode('span', 'muhurta-manual-field__label', labelText);
-    const select = tbNode('select') as HTMLSelectElement;
-    for (const [optionValue, optionLabel] of values) {
-      tbAppendOption(select, optionValue, optionLabel);
-    }
-    select.value = value;
-    select.dataset.manualParticipant = participantId;
-    select.dataset.manualField = field;
-    select.addEventListener('change', () => {
-      runtime.invalidateMuhurtaSearch();
-      const shouldRestoreFocus = document.activeElement === select;
-      onChange(select.value);
-      controller.render();
-      if (shouldRestoreFocus) restoreManualFieldFocus(participantId, field);
-    });
-    label.append(text, select);
-    return label;
-  };
-
-  const renderManualParticipant = (
-    participant: ManualParticipant,
-    index: number,
-  ): HTMLFieldSetElement => {
-    const fields = tbNode('fieldset', 'tb-profile-row muhurta-manual-profile');
-    fields.dataset.manualId = participant.id;
-    const legend = tbNode('legend', 'muhurta-manual-profile__legend', `Person ${index + 1} · just for this search`);
-
-    const nameLabel = tbNode('label', 'muhurta-manual-field');
-    const nameText = tbNode('span', 'muhurta-manual-field__label', 'Name');
-    const nameInput = tbNode('input') as HTMLInputElement;
-    nameInput.type = 'text';
-    nameInput.value = participant.name;
-    nameInput.placeholder = 'Optional';
-    nameInput.autocomplete = 'off';
-    nameInput.dataset.manualParticipant = participant.id;
-    nameInput.dataset.manualField = 'name';
-    nameInput.addEventListener('input', () => {
-      runtime.invalidateMuhurtaSearch();
-      participant.name = nameInput.value;
-      const summary = root.querySelector<HTMLElement>('[data-muhurta-selection-summary]');
-      if (summary) summary.textContent = selectionSummary();
-    });
-    nameLabel.append(nameText, nameInput);
-
-    const nakshatra = labelledSelect(
-      'Birth star',
-      participant.nak,
-      [['', 'Choose Nakshatra'], ...TB_NAKSHATRAS.map(value => [value, value] as const)],
-      value => {
-        participant.nak = value;
-        if (!value) participant.pada = null;
-        transientIssue = null;
-      },
-      participant.id,
-      'nakshatra',
-    );
-    const padam = labelledSelect(
-      'Padam',
-      participant.pada ? String(participant.pada) : '',
-      [['', 'Not known'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']],
-      value => {
-        participant.pada = value ? Number(value) as TarabalamPada : null;
-      },
-      participant.id,
-      'pada',
-    );
-    const lagna = labelledSelect(
-      'Lagna',
-      participant.lagna || '',
-      [['', 'Not known'], ...TB_RASIS.map(value => [value, value] as const)],
-      value => {
-        participant.lagna = value || null;
-      },
-      participant.id,
-      'lagna',
-    );
-
-    const adapted = tbManualProfile(participant, index);
-    let readinessText = 'Add a birth star to include this person in the search.';
-    if (adapted) {
-      const facts = ['Ready for Muhurtam'];
-      facts.push(adapted.rasi
-        ? `${adapted.rasi} Janma Rashi`
-        : 'Add Padam to derive Janma Rashi');
-      if (adapted.lagna) facts.push(`${adapted.lagna} Lagna`);
-      readinessText = facts.join(' · ');
-    }
-    const readiness = tbNode('p', 'muhurta-manual-profile__readiness', readinessText);
-    readiness.setAttribute('aria-live', 'polite');
-
-    const remove = tbButton(`Remove person ${index + 1}`, 'tb-remove');
-    remove.dataset.action = 'remove-manual';
-    remove.addEventListener('click', () => controller.removeManualParticipant(index));
-    fields.append(legend, nameLabel, nakshatra, padam, lagna, readiness, remove);
-    return fields;
-  };
-
-  const addManualParticipant = (): void => {
-    runtime.invalidateMuhurtaSearch();
-    if (occupiedSlots() >= MAX_GUEST_PROFILES) {
-      transientIssue = `Choose up to ${MAX_GUEST_PROFILES} participants for one Muhurtam search.`;
-      controller.render();
-      return;
-    }
-    TB_MANUAL_SEQUENCE += 1;
-    manualParticipants.push({
-      id: `manual_${TB_MANUAL_SEQUENCE}`,
-      name: '',
-      nak: '',
-      pada: null,
-      lagna: null,
-    });
-    transientIssue = null;
-    controller.render();
-  };
-
-  const clearParticipants = (): void => {
-    runtime.invalidateMuhurtaSearch(false);
-    selection = saveMuhurtamProfileSelection(selectionStorage, [], snapshot.profiles);
-    manualParticipants = [];
-    transientIssue = null;
-    runtime.clearResults();
-    for (const id of ['tb-summary', 'tb-result', 'mu-context', 'mu-result']) {
-      const target = document.getElementById(id);
-      if (target) target.replaceChildren();
-    }
-    controller.render();
-  };
-
-  const onLegacyAdd = (event: Event): void => {
-    event.preventDefault();
-    addManualParticipant();
-  };
-  const onClear = (event: Event): void => {
-    event.preventDefault();
-    clearParticipants();
-  };
-
-  // The old inline controls remain in the HTML for compatibility while the
-  // panel markup is being migrated. Their behaviour is now session-scoped.
-  if (legacyAddButton) {
-    legacyAddButton.removeAttribute('onclick');
-    legacyAddButton.hidden = true;
-    legacyAddButton.addEventListener('click', onLegacyAdd);
-  }
-  if (clearButton) {
-    clearButton.removeAttribute('onclick');
-    clearButton.textContent = 'clear selection';
-    clearButton.title = 'Clear participants from this search';
-    clearButton.addEventListener('click', onClear);
-  }
-
-  const renderNotices = (): void => {
-    const storeIssue = tbProfileStoreIssue(snapshot);
-    let roleStorageIssue: string | null = null;
-    if (roleSelectionState.storageIssue === 'storage-unavailable') {
-      roleStorageIssue = 'Role choices work for this page, but this browser cannot save them.';
-    } else if (roleSelectionState.storageIssue === 'malformed-storage') {
-      roleStorageIssue = 'Saved role choices were unreadable and have been reset safely.';
-    }
-    for (const message of [
-      storeIssue, selection.message, roleStorageIssue, transientIssue,
-    ].filter(Boolean)) {
-      const notice = tbNode('p', 'preview-error muhurta-profile-notice', message as string);
-      notice.setAttribute('role', 'status');
-      root.append(notice);
-    }
-  };
-
-  const renderSavedProfiles = (): void => {
-    if (!snapshot.profiles.length) {
-      const role = roleForActivity(activitySelect?.value || 'any');
-      root.append(tbNode(
-        'p',
-        'muhurta-profile-empty',
-        role?.required
-          ? `No saved profiles yet. Add someone for this search or create a saved profile; the required ${role.label.toLowerCase()} check otherwise remains unresolved.`
-          : 'No saved profiles yet. You can still search without personal screening or add someone for this search.',
-      ));
-      return;
-    }
-    const fieldset = tbNode('fieldset', 'muhurta-saved-profiles');
-    const legend = tbNode('legend', 'muhurta-saved-profiles__legend', 'Saved profiles');
-    const list = tbNode('ul', 'muhurta-saved-profiles__list');
-    for (const profile of snapshot.profiles) list.append(renderSavedProfile(profile));
-    fieldset.append(legend, list);
-    root.append(fieldset);
-  };
-
-  const renderManualProfiles = (): void => {
-    if (!manualParticipants.length) return;
-    const manual = tbNode('div', 'muhurta-manual-profiles');
-    const heading = tbNode('h3', 'muhurta-manual-profiles__title', 'Just for this search');
-    manual.append(heading);
-    manualParticipants.forEach((participant, index) => {
-      manual.append(renderManualParticipant(participant, index));
-    });
-    root.append(manual);
-  };
-
-  const renderProfileActions = (): void => {
-    const actionsRow = tbNode('div', 'muhurta-profile-actions');
-    const addManual = tbButton('Add someone for this search');
-    addManual.dataset.action = 'add-manual';
-    addManual.disabled = occupiedSlots() >= MAX_GUEST_PROFILES;
-    addManual.addEventListener('click', addManualParticipant);
-    const create = tbButton('Create saved profile', 'tb-add muhurta-profile-create');
-    create.dataset.action = 'create-profile';
-    create.disabled = snapshot.profiles.length >= MAX_GUEST_PROFILES;
-    create.addEventListener('click', event => {
-      actions.createProfile(event.currentTarget as HTMLElement);
-    });
-    const manage = tbButton('Manage profiles', 'tb-reset muhurta-profile-manage');
-    manage.dataset.action = 'manage-profiles';
-    manage.addEventListener('click', event => {
-      actions.manageProfiles(event.currentTarget as HTMLElement);
-    });
-    actionsRow.append(addManual, create, manage);
-    root.append(actionsRow);
-  };
-
-  const renderRoleSelection = (): void => {
-    const activity = activitySelect?.value || 'any';
-    const role = roleForActivity(activity);
-    if (!role) return;
-    const participants = currentParticipants();
-    const roleBlock = tbNode('div', 'muhurta-role-selection');
-    const prompt = tbNode('p', 'muhurta-role-selection__prompt', role.prompt);
-    const label = tbNode('label', 'muhurta-role-selection__field');
-    const labelText = tbNode('span', 'muhurta-role-selection__label', role.label);
-    const roleSelect = tbNode('select') as HTMLSelectElement;
-    roleSelect.dataset.muhurtaRole = role.role;
-    if (!participants.length) {
-      tbAppendOption(roleSelect, '', 'Select or add a participant first');
-      roleSelect.disabled = true;
-    } else {
-      for (const participant of participants) {
-        tbAppendOption(roleSelect, participant.id, participant.name);
-      }
-      const requested = roleSelections.get(activity);
-      const selected = participants.some(participant => participant.id === requested)
-        ? requested as string
-        : participants[0].id;
-      roleSelections.set(activity, selected);
-      if (roleSelectionState.selections[activity] !== selected) {
-        persistRoleSelection(activity, selected);
-      }
-      roleSelect.value = selected;
-      roleSelect.addEventListener('change', () => {
-        runtime.invalidateMuhurtaSearch();
-        roleSelections.set(activity, roleSelect.value);
-        persistRoleSelection(activity, roleSelect.value);
-      });
-    }
-    label.append(labelText, roleSelect);
-    roleBlock.append(prompt, label);
-    root.append(roleBlock);
-  };
-
-  const renderBorrowingPurposeSelection = (): void => {
-    const activity = activitySelect?.value || 'any';
-    if (activity !== 'borrowing_money') return;
-    const context = borrowingPurposeContext(borrowingPurpose);
-    const block = tbNode('div', 'muhurta-role-selection muhurta-borrowing-purpose');
-    const prompt = tbNode(
-      'p',
-      'muhurta-role-selection__prompt',
-      'Choose only the broad purpose needed to show the applicable source guidance. Do not enter financial details.',
-    );
-    const label = tbNode('label', 'muhurta-role-selection__field');
-    const labelText = tbNode('span', 'muhurta-role-selection__label', 'Borrowing purpose');
-    const select = tbNode('select') as HTMLSelectElement;
-    select.dataset.borrowingPurpose = '';
-    for (const purpose of [
-      'quick_domestic_or_personal', 'business', 'other_or_unknown',
-    ] as const) {
-      tbAppendOption(select, purpose, borrowingPurposeLabel(purpose));
-    }
-    select.value = context.purpose;
-    select.addEventListener('change', () => {
-      borrowingPurpose = borrowingPurposeContext(select.value).purpose;
-      runtime.invalidateMuhurtaSearch();
-    });
-    label.append(labelText, select);
-    block.append(prompt, label);
-    root.append(block);
-  };
-
-  const controller: InternalTarabalamProfilesController = {
-    render(): void {
-      snapshot = store.getSnapshot();
-      root.replaceChildren();
-
-      const intro = tbNode(
-        'p',
-        'muhurta-profile-intro',
-        'Choose saved profiles, or add someone just for this search. Saved profiles stay only in this browser.',
-      );
-      const summary = tbNode('p', 'muhurta-profile-summary', selectionSummary());
-      summary.dataset.muhurtaSelectionSummary = '';
-      summary.setAttribute('aria-live', 'polite');
-      root.append(intro, summary);
-      renderNotices();
-      renderSavedProfiles();
-      renderManualProfiles();
-      renderProfileActions();
-      renderRoleSelection();
-      renderBorrowingPurposeSelection();
-      root.dataset.selectedCount = String(participantCount());
-    },
-    destroy(): void {
-      unsubscribe();
-      legacyAddButton?.removeEventListener('click', onLegacyAdd);
-      clearButton?.removeEventListener('click', onClear);
-      activitySelect?.removeEventListener('change', onActivityChange);
-      if (TB_PROFILE_CONTROLLER === controller) TB_PROFILE_CONTROLLER = null;
-    },
-    getParticipants(): JourneyGuestProfile[] {
-      return currentParticipants();
-    },
-    getSelectedIds(): string[] {
-      return [...selection.selectedIds];
-    },
-    getRoleParticipant(activity: string): JourneyGuestProfile | null {
-      if (!roleForActivity(activity)) return null;
-      const participants = currentParticipants();
-      const selectedId = roleSelections.get(activity);
-      return participants.find(participant => participant.id === selectedId)
-        || participants[0]
-        || null;
-    },
-    getBorrowingPurpose(): BorrowingPurpose {
-      return borrowingPurpose;
-    },
-    selectProfile(id: string): boolean {
-      runtime.invalidateMuhurtaSearch();
-      snapshot = store.getSnapshot();
-      const profile = snapshot.profiles.find(candidate => candidate.id === id);
-      if (!profile) {
-        transientIssue = 'That saved profile is no longer available.';
-        controller.render();
-        return false;
-      }
-      if (!guestProfileReadiness(profile).muhurta) {
-        transientIssue = 'Complete this profile with a birth star before using it for Muhurtam.';
-        controller.render();
-        return false;
-      }
-      if (selection.selectedIds.includes(id)) {
-        transientIssue = null;
-        controller.render();
-        return true;
-      }
-      if (occupiedSlots() >= MAX_GUEST_PROFILES) {
-        transientIssue = `Choose up to ${MAX_GUEST_PROFILES} participants for one Muhurtam search.`;
-        controller.render();
-        return false;
-      }
-
-      selection = toggleMuhurtamProfileSelection(
-        selectionStorage,
-        selection.selectedIds,
-        id,
-        true,
-        snapshot.profiles,
-      );
-      const selected = selection.selectedIds.includes(id);
-      transientIssue = selected
-        ? null
-        : selection.message || 'That profile could not be added to this Muhurtam search.';
-      controller.render();
-      if (selected) restoreProfileSelectionFocus(id);
-      return selected;
-    },
-    addManualParticipant,
-    removeManualParticipant(index: number): void {
-      if (index < 0 || index >= manualParticipants.length) return;
-      runtime.invalidateMuhurtaSearch();
-      manualParticipants.splice(index, 1);
-      transientIssue = null;
-      controller.render();
-    },
-    clearParticipants,
-  };
-
-  const onActivityChange = (): void => {
-    runtime.invalidateMuhurtaSearch();
-    controller.render();
-  };
+  tbWireLegacyHeaderControls(legacyAddButton, clearButton, onLegacyAdd, onClear);
   activitySelect?.addEventListener('change', onActivityChange);
+  const unsubscribe = store.subscribe(next => tbHandleStoreSnapshot(state, next));
 
-  const unsubscribe = store.subscribe(nextSnapshot => {
-    runtime.invalidateMuhurtaSearch();
-    snapshot = nextSnapshot;
-    selection = loadMuhurtamProfileSelection(selectionStorage, snapshot.profiles);
-    const manualRoles = [...roleSelections.entries()].filter(([, id]) =>
-      manualParticipants.some(participant => participant.id === id));
-    roleSelectionState = loadMuhurtamRoleSelections(
-      selectionStorage,
-      snapshot.profiles,
-    );
-    roleSelections.clear();
-    for (const entry of Object.entries(roleSelectionState.selections)) {
-      roleSelections.set(...entry);
-    }
-    for (const [activity, id] of manualRoles) roleSelections.set(activity, id);
-    const availableManualSlots = Math.max(0, MAX_GUEST_PROFILES - selection.selectedIds.length);
-    if (manualParticipants.length > availableManualSlots) {
-      manualParticipants = manualParticipants.slice(0, availableManualSlots);
-      transientIssue = `Choose up to ${MAX_GUEST_PROFILES} participants for one Muhurtam search.`;
-    }
-    controller.render();
+  const controller = tbBuildProfilesController(state, () => {
+    unsubscribe();
+    legacyAddButton?.removeEventListener('click', onLegacyAdd);
+    clearButton?.removeEventListener('click', onClear);
+    activitySelect?.removeEventListener('change', onActivityChange);
   });
 
   TB_PROFILE_CONTROLLER = controller;
   controller.render();
   return controller;
+}
+
+function tbSelectOptionsHtml(
+  placeholder: string,
+  values: readonly (string | number)[],
+  selectedValue: string | number | null | undefined,
+): string {
+  const selectedText = selectedValue == null ? '' : String(selectedValue);
+  const options = [`<option value="">${placeholder}</option>`];
+  for (const value of values) {
+    const selected = String(value) === selectedText ? 'selected' : '';
+    options.push(`<option value="${value}" ${selected}>${value}</option>`);
+  }
+  return options.join('');
+}
+
+function tbLegacyRowHtml(savedRow, index: number): string {
+  const v = savedRow || { name: '', nak: '', pada: '', lagna: '' };
+  const nakshatraOptions = tbSelectOptionsHtml('birth star', TB_NAKSHATRAS, v.nak);
+  const padaOptions = tbSelectOptionsHtml('padam?', [1, 2, 3, 4], v.pada);
+  const lagnaOptions = tbSelectOptionsHtml('lagna? (optional)', TB_RASIS, v.lagna);
+  const placeholder = index === 0 ? 'Your name (optional)' : 'Name (optional)';
+  const removeBtn = index === 0
+    ? ''
+    : `<button type="button" class="tb-remove" title="Remove" onclick="tbRemoveRow(${index})">Remove</button>`;
+  return `<div class="tb-profile-row">
+      <input type="text" id="tb-name-${index}" placeholder="${placeholder}" value="${htmlEsc(v.name || '')}" onchange="tbSaveProfiles()">
+      <select id="tb-nak-${index}" onchange="tbSaveProfiles(); tbRenderProfileInputs();">${nakshatraOptions}</select>
+      <select id="tb-pada-${index}" title="Padam (quarter) of the birth star" onchange="tbSaveProfiles(); tbRenderProfileInputs();">${padaOptions}</select>
+      <select id="tb-lagna-${index}" title="Janma Lagna (optional)" onchange="tbSaveProfiles();">${lagnaOptions}</select>
+      ${removeBtn}
+    </div>`;
 }
 
 // Compatibility exports for the existing main.ts globals while the static
@@ -812,63 +962,46 @@ export function tbRenderProfileInputs(): void {
   }
 
   const saved = readLegacyGuestProfileRows(localStorage);
-  TB_LEGACY_ROWS = Math.max(
-    TB_LEGACY_ROWS,
-    Math.min(MAX_GUEST_PROFILES, saved.filter(value => value && (value.nak || value.name)).length || 1),
-  );
+  const populatedCount = saved.filter(value => value && (value.nak || value.name)).length || 1;
+  TB_LEGACY_ROWS = Math.max(TB_LEGACY_ROWS, Math.min(MAX_GUEST_PROFILES, populatedCount));
   const root = document.getElementById('tb-profiles');
   if (!root) return;
-  let html = '';
-  for (let index = 0; index < TB_LEGACY_ROWS; index += 1) {
-    const v = saved[index] || { name: '', nak: '', pada: '', lagna: '' };
-    const nakshatraOptions = ['<option value="">birth star</option>']
-      .concat(TB_NAKSHATRAS.map(value =>
-        `<option value="${value}" ${value === v.nak ? 'selected' : ''}>${value}</option>`))
-      .join('');
-    const padaOptions = ['<option value="">padam?</option>']
-      .concat([1, 2, 3, 4].map(value =>
-        `<option value="${value}" ${String(value) === String(v.pada) ? 'selected' : ''}>${value}</option>`))
-      .join('');
-    const lagnaOptions = ['<option value="">lagna? (optional)</option>']
-      .concat(TB_RASIS.map(value =>
-        `<option value="${value}" ${value === v.lagna ? 'selected' : ''}>${value}</option>`))
-      .join('');
-    html += `<div class="tb-profile-row">
-      <input type="text" id="tb-name-${index}" placeholder="${index === 0 ? 'Your name (optional)' : 'Name (optional)'}" value="${htmlEsc(v.name || '')}" onchange="tbSaveProfiles()">
-      <select id="tb-nak-${index}" onchange="tbSaveProfiles(); tbRenderProfileInputs();">${nakshatraOptions}</select>
-      <select id="tb-pada-${index}" title="Padam (quarter) of the birth star" onchange="tbSaveProfiles(); tbRenderProfileInputs();">${padaOptions}</select>
-      <select id="tb-lagna-${index}" title="Janma Lagna (optional)" onchange="tbSaveProfiles();">${lagnaOptions}</select>
-      ${index === 0 ? '' : `<button type="button" class="tb-remove" title="Remove" onclick="tbRemoveRow(${index})">Remove</button>`}
-    </div>`;
-  }
-  root.innerHTML = html;
+  root.innerHTML = Array.from(
+    { length: TB_LEGACY_ROWS },
+    (_unused, index) => tbLegacyRowHtml(saved[index], index),
+  ).join('');
   const addButton = document.getElementById('tb-add-btn');
   if (addButton) addButton.style.display = TB_LEGACY_ROWS < MAX_GUEST_PROFILES ? '' : 'none';
 }
 
+function tbLegacyFieldText(field: string, index: number): string {
+  return (document.getElementById(`tb-${field}-${index}`) as HTMLInputElement | HTMLSelectElement | null)?.value || '';
+}
+
+function tbMergedLegacyDomRow(previous, index: number) {
+  const row = mergeLegacyGuestProfileRow(previous, {
+    name: tbLegacyFieldText('name', index),
+    nak: tbLegacyFieldText('nak', index),
+    pada: tbLegacyFieldText('pada', index),
+    lagna: tbLegacyFieldText('lagna', index),
+  });
+  return {
+    name: row.name || '',
+    nak: row.nak || '',
+    pada: row.pada || '',
+    lagna: row.lagna || '',
+  };
+}
+
 export function tbSaveProfiles(): boolean {
   if (TB_PROFILE_CONTROLLER) return true;
-
   if (tbHasBirthProfileStorage()) return false;
 
   const existing = readLegacyGuestProfileRows(localStorage);
-  const fields = [];
-  for (let index = 0; index < TB_LEGACY_ROWS; index += 1) {
-    const previous = existing[index] || {};
-    const lagnaInput = document.getElementById(`tb-lagna-${index}`) as HTMLSelectElement | null;
-    const row = mergeLegacyGuestProfileRow(previous, {
-      name: (document.getElementById(`tb-name-${index}`) as HTMLInputElement | null)?.value || '',
-      nak: (document.getElementById(`tb-nak-${index}`) as HTMLSelectElement | null)?.value || '',
-      pada: (document.getElementById(`tb-pada-${index}`) as HTMLSelectElement | null)?.value || '',
-      lagna: lagnaInput?.value || '',
-    });
-    fields.push({
-      name: row.name || '',
-      nak: row.nak || '',
-      pada: row.pada || '',
-      lagna: row.lagna || '',
-    });
-  }
+  const fields = Array.from(
+    { length: TB_LEGACY_ROWS },
+    (_unused, index) => tbMergedLegacyDomRow(existing[index] || {}, index),
+  );
   writeLegacyGuestProfileRows(localStorage, fields);
   return true;
 }
@@ -893,9 +1026,7 @@ export function tbResetProfiles(runtime: TarabalamProfileRuntime): void {
   TB_LEGACY_ROWS = 1;
   runtime.clearResults();
   tbRenderProfileInputs();
-  for (const id of ['tb-summary', 'tb-result', 'mu-context', 'mu-result']) {
-    document.getElementById(id)?.replaceChildren();
-  }
+  tbClearResultContainers();
 }
 
 export function tbAddRow(): void {

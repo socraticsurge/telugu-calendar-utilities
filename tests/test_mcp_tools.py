@@ -356,3 +356,23 @@ def test_get_lagna_transitions_invalid_date_returns_error():
     from telugu_panchangam.mcp.tools import tool_get_lagna_transitions
     result = json.loads(tool_get_lagna_transitions('not-a-date', 'Hyderabad'))
     assert 'error' in result
+
+
+def test_server_mcp_tool_wrappers_dispatch_cleanly():
+    from telugu_panchangam.mcp import server
+
+    assert len(json.loads(server.list_supported_cities())) == 23
+    assert json.loads(server.get_panchangam('2026-06-10', 'Hyderabad'))['city'] == 'Hyderabad'
+    assert 'auspicious' in json.loads(server.get_muhurta('2026-06-10', 'Hyderabad'))
+    assert 'special_days' in json.loads(server.get_special_days(2026, 6, 'Hyderabad'))
+    assert 'horas' in json.loads(server.get_daily_horas('2026-06-10', 'Hyderabad'))
+    assert 'lagnas' in json.loads(server.get_lagna_transitions('2026-06-10', 'Hyderabad'))
+    assert len(json.loads(server.get_panchangam_range('2026-06-10', '2026-06-11', 'Hyderabad'))['days']) == 2
+    assert 'verdict' in json.loads(server.get_panchanga_shuddhi('2026-06-10', 'Hyderabad'))
+    assert 'days' in json.loads(server.find_tarabalam_days(['Ashvini'], '2026-06-10', days=1))
+    assert 'gochara' in json.loads(server.get_gochara('2026-06-10', 'Mesha', 'Hyderabad'))
+    assert 'janma_rasi' in json.loads(server.get_rasi_phalalu('2026-06-10', 'Mesha', 'Hyderabad'))
+    assert 'wars' in json.loads(server.get_graha_yuddha('2026-06-10', '2026-06-12'))
+    assert 'ingresses' in json.loads(server.get_rashi_ingresses('2026-06-10', '2026-06-12'))
+    assert 'eclipses' in json.loads(server.get_eclipse_calendar('2025-09-01', '2025-09-10'))
+    assert 'periods' in json.loads(server.get_combustion_calendar('2026-06-10', '2026-06-12'))

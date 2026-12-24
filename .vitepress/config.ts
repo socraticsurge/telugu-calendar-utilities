@@ -60,42 +60,80 @@ function shouldLinkToGitHub(resolvedPath: string): boolean {
   return EXCLUDED_SOURCE_DIRS.has(firstPart)
 }
 
-function rewriteRepositoryLinks(md: any): void {
-  const defaultLinkOpen =
-    md.renderer.rules.link_open
-    ?? ((tokens: any[], index: number, options: any, _env: any, self: any) =>
-      self.renderToken(tokens, index, options))
+interface MarkdownTokenLike {
+  attrs: [string, string][] | null
+  info: string
+  content: string
+  attrIndex(name: string): number
+}
 
-  md.renderer.rules.link_open = (
-    tokens: any[], index: number, options: any, env: any, self: any,
-  ) => {
-    const token = tokens[index]
-    const hrefIndex = token.attrIndex('href')
-    const href = hrefIndex >= 0 ? token.attrs[hrefIndex][1] : ''
-    const sourcePath = sourcePathFor(env.path)
-    if (sourcePath && href.startsWith('..')) {
-      const [pathPart, fragment = ''] = href.split('#', 2)
-      const resolvedPath = resolve(dirname(sourcePath), pathPart)
-      if (shouldLinkToGitHub(resolvedPath)) {
-        const repositoryPath = relative(REPO_ROOT, resolvedPath).split(sep).join('/')
-        token.attrs[hrefIndex][1] =
-          `${GITHUB_BLOB}${repositoryPath}${fragment ? `#${fragment}` : ''}`
-      }
+interface MarkdownSelfLike {
+  renderToken(tokens: MarkdownTokenLike[], index: number, options: unknown): string
+}
+
+interface MarkdownEnvLike {
+  path?: string
+}
+
+type MarkdownRuleHandler = (
+  tokens: MarkdownTokenLike[],
+  index: number,
+  options: unknown,
+  env: MarkdownEnvLike,
+  self: MarkdownSelfLike,
+) => string
+
+interface MarkdownRendererLike {
+  renderer: {
+    rules: {
+      link_open?: MarkdownRuleHandler
+      fence?: MarkdownRuleHandler
     }
-    return defaultLinkOpen(tokens, index, options, env, self)
+  }
+  utils: {
+    escapeHtml(str: string): string
   }
 }
 
-function renderMermaidFences(md: any): void {
+function rewrittenRepositoryHref(sourcePath: string | undefined, href: string): string | null {
+  if (!sourcePath || !href.startsWith('..')) return null
+  const [pathPart, fragment = ''] = href.split('#', 2)
+  const resolvedPath = resolve(dirname(sourcePath), pathPart)
+  if (!shouldLinkToGitHub(resolvedPath)) return null
+  const repositoryPath = relative(REPO_ROOT, resolvedPath).split(sep).join('/')
+  return `${GITHUB_BLOB}${repositoryPath}${fragment ? `#${fragment}` : ''}`
+}
+
+function rewriteRepositoryLinks(md: MarkdownRendererLike): void {
+  const defaultLinkOpen: MarkdownRuleHandler =
+    md.renderer.rules.link_open
+    ?? ((...args) => args[4].renderToken(args[0], args[1], args[2]))
+
+  md.renderer.rules.link_open = (...args) => {
+    const [tokens, index, , env] = args
+    const token = tokens[index]
+    const hrefIndex = token.attrIndex('href')
+    const attrs = token.attrs
+    const href = hrefIndex >= 0 && attrs ? attrs[hrefIndex][1] : ''
+    const rewritten = rewrittenRepositoryHref(sourcePathFor(env.path), href)
+    if (rewritten && hrefIndex >= 0 && attrs) {
+      attrs[hrefIndex][1] = rewritten
+    }
+    return defaultLinkOpen(...args)
+  }
+}
+
+function renderMermaidFences(md: MarkdownRendererLike): void {
   const defaultFence = md.renderer.rules.fence
-  md.renderer.rules.fence = (
-    tokens: any[], index: number, options: any, env: any, self: any,
-  ) => {
+  md.renderer.rules.fence = (...args) => {
+    const [tokens, index, options, , self] = args
     const token = tokens[index]
     if (token.info.trim() === 'mermaid') {
       return `<pre class="mermaid">${md.utils.escapeHtml(token.content)}</pre>`
     }
-    return defaultFence(tokens, index, options, env, self)
+    return defaultFence
+      ? defaultFence(...args)
+      : self.renderToken(tokens, index, options)
   }
 }
 

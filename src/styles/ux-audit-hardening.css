@@ -23,16 +23,52 @@ body[data-mode='mobile'] h1.m-page-title {
   padding: 1rem 0 0.7rem;
 }
 
+.preview-head .date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+}
+
+.preview-head .tp-date-text {
+  min-width: 0;
+}
+
 .preview-head .tp-date-picker {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: none;
   min-width: var(--ux-touch-target);
   min-height: var(--ux-touch-target);
-  margin-left: 0.4em;
+  margin-left: auto;
   vertical-align: middle;
   border-radius: 5px;
+}
+
+.preview-head .tp-date-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.preview-head .tp-date-input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .preview-head .tp-date-picker:focus-within {
@@ -55,6 +91,21 @@ body[data-mode='mobile'] h1.m-page-title {
   pointer-events: none;
 }
 
+.tp-date-reset {
+  margin-left: 0.4rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--ux-line);
+  border-radius: 5px;
+  background: var(--ux-surface);
+  color: var(--ux-brand);
+  font: 600 var(--ux-text-xs)/1.3 var(--brand-sans);
+  cursor: pointer;
+}
+
+.tp-date-reset:hover {
+  border-color: var(--ux-brand);
+}
+
 /* The audit found these status/category labels below AA contrast at their
  * rendered small sizes. These darker values keep the same semantic hues. */
 .mu-tim-toggle,
@@ -72,4 +123,39 @@ body[data-mode='mobile'] h1.m-page-title {
 
 .go-guidance-label {
   color: var(--ux-audit-guidance);
+}
+
+/* Prevent the "TODAY" badge in Festivals from overflowing the fixed 5.5rem
+ * date track and colliding with the adjacent observance chips. */
+.upcoming-row {
+  grid-template-columns: minmax(5.5rem, max-content) minmax(0, 1fr);
+}
+
+.upcoming-date {
+  min-width: 5.5rem;
+}
+
+@media (max-width: 620px) {
+  .upcoming-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+body[data-mode='mobile'] .upcoming-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Legacy .tb-remove used #DDD2BC (~1.4:1 on white) for an icon-only trigger;
+ * manual participant cards render full button text and require AA contrast. */
+.tb-remove,
+.muhurta-manual-profile .tb-remove {
+  color: var(--ux-audit-error);
+  font-size: var(--ux-text-xs);
+  font-weight: 600;
+}
+
+.tb-remove:hover,
+.muhurta-manual-profile .tb-remove:hover {
+  color: #6b1d15;
+  text-decoration: underline;
 }

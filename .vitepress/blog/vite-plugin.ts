@@ -11,9 +11,9 @@ import type { ServerResponse } from 'node:http';
 import { extname, join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 
-import { parseBlogPost } from './frontmatter';
-import type { BlogPost } from './markdown';
-import { renderArticlePage, renderBlogIndex, renderRssFeed } from './render';
+import { parseBlogPost } from './frontmatter.ts';
+import type { BlogPost } from './markdown.ts';
+import { renderArticlePage, renderBlogIndex, renderRssFeed } from './render.ts';
 
 export interface BlogArtifactOptions {
   readonly postsDir: string;

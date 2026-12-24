@@ -50,46 +50,65 @@ export function muTithiFamily(name: string): string | null {
   return number > 0 ? MU_TITHI_FAMILIES[number] || null : null;
 }
 
-export function muScoreTithiClass(
+function muScoreRiktaTithi(
   tithiName: string,
-  preferTithiClass: string | null,
-  activityLabel: string,
-  nakshatra: string | null = null,
-  specialYogas: string[] = [],
-  avoidTithiClasses: string[] = [],
+  nakshatra: string | null,
+  specialYogas: string[],
 ) {
-  const family = muTithiFamily(tithiName);
-  if (!family) return { bonus: 0, dayReason: null, activityReason: null, family };
-
-  if (family === 'Rikta') {
-    if (nakshatra === 'Pushya') {
-      return {
-        bonus: 0,
-        dayReason: `${tithiName} (Rikta tithi) neutralised by Pushya nakshatra (0)`,
-        activityReason: null,
-        family,
-      };
-    }
-    const siddhi = specialYogas.filter(
-      yoga => yoga === 'Sarvartha Siddhi Yoga' || yoga === 'Amrita Siddhi Yoga');
-    if (siddhi.length) {
-      return {
-        bonus: -1,
-        dayReason: `${tithiName} (Rikta tithi) partially offset by ${siddhi.join(' + ')} (-1)`,
-        activityReason: null,
-        family,
-      };
-    }
+  if (nakshatra === 'Pushya') {
     return {
-      bonus: -2,
-      dayReason: `${tithiName} (Rikta tithi) (-2)`,
+      bonus: 0,
+      dayReason: `${tithiName} (Rikta tithi) neutralised by Pushya nakshatra (0)`,
       activityReason: null,
-      family,
+      family: 'Rikta',
     };
   }
+  const siddhi = specialYogas.filter(
+    yoga => yoga === 'Sarvartha Siddhi Yoga' || yoga === 'Amrita Siddhi Yoga');
+  if (siddhi.length) {
+    return {
+      bonus: -1,
+      dayReason: `${tithiName} (Rikta tithi) partially offset by ${siddhi.join(' + ')} (-1)`,
+      activityReason: null,
+      family: 'Rikta',
+    };
+  }
+  return {
+    bonus: -2,
+    dayReason: `${tithiName} (Rikta tithi) (-2)`,
+    activityReason: null,
+    family: 'Rikta',
+  };
+}
+
+export function muScoreTithiClass(
+  ...args: [
+    tithiName: string,
+    preferTithiClass: string | null,
+    activityLabel: string,
+    nakshatra?: string | null,
+    specialYogas?: string[],
+    avoidTithiClasses?: string[],
+  ]
+) {
+  const [
+    tithiName,
+    preferTithiClass,
+    activityLabel,
+    nakshatra = null,
+    specialYogas = [],
+    avoidTithiClasses = [],
+  ] = args;
+  const family = muTithiFamily(tithiName);
+  if (!family) return { bonus: 0, dayReason: null, activityReason: null, family };
+  if (family === 'Rikta') return muScoreRiktaTithi(tithiName, nakshatra, specialYogas);
   if (tithiName.includes('Amavasya')) {
-    return { bonus: -2, dayReason: `${tithiName} (-2)`, activityReason: null,
-      family: 'Amavasya' };
+    return {
+      bonus: -2,
+      dayReason: `${tithiName} (-2)`,
+      activityReason: null,
+      family: 'Amavasya',
+    };
   }
   if (preferTithiClass && family === preferTithiClass) {
     return {
@@ -142,13 +161,31 @@ export function muIsFavourableLagna(pos: number): boolean {
 
 export function muIsAshtamaLagna(pos: number): boolean { return pos === 8; }
 
-export function muLagnaAtMin(lagnaDayData: any, slotMin: number): string | null {
+export interface LagnaTimelineDay {
+  sunrise: string;
+  lagna0: number;
+  transitions: ReadonlyArray<readonly number[]>;
+  cycleEnd: number;
+}
+
+export interface CombustionDayFlags {
+  guruCombust?: boolean;
+  shukraCombust?: boolean;
+}
+
+export function muLagnaAtMin(
+  lagnaDayData: LagnaTimelineDay | null | undefined,
+  slotMin: number,
+): string | null {
   if (!lagnaDayData) return null;
   const [srH, srM] = lagnaDayData.sunrise.split(':').map(Number);
   const sunriseMin = srH * 60 + srM;
   const offset = slotMin - sunriseMin;
   if (offset < 0) return null;
-  const starts = [[0, lagnaDayData.lagna0], ...lagnaDayData.transitions];
+  const starts: ReadonlyArray<readonly number[]> = [
+    [0, lagnaDayData.lagna0],
+    ...lagnaDayData.transitions,
+  ];
   for (let i = 0; i < starts.length; i++) {
     const [startOff, rashiIdx] = starts[i];
     const endOff = (i + 1 < starts.length) ? starts[i + 1][0] : lagnaDayData.cycleEnd;
@@ -184,22 +221,28 @@ export function muEndsBySolarNoon(
   return slotEndMin <= sunriseMin + (sunsetMin - sunriseMin) / 2;
 }
 
+const COMBUSTION_FLAG_FIELDS: Readonly<Record<string, keyof CombustionDayFlags>> = {
+  Guru: 'guruCombust',
+  Shukra: 'shukraCombust',
+};
+
 export function muCombustionDropReason(
-  lagnaDayData: any,
+  lagnaDayData: CombustionDayFlags | null | undefined,
   requiredPlanets: string[],
   activityLabel: string,
 ): string | null {
   if (!requiredPlanets.length) return null;
-  const fields: Record<string, string> = {
-    Guru: 'guruCombust',
-    Shukra: 'shukraCombust',
-  };
-  const unknown = requiredPlanets.filter(planet =>
-    !fields[planet] || typeof lagnaDayData?.[fields[planet]] !== 'boolean');
+  const unknown = requiredPlanets.filter(planet => {
+    const field = COMBUSTION_FLAG_FIELDS[planet];
+    return !field || typeof lagnaDayData?.[field] !== 'boolean';
+  });
   if (unknown.length) {
     return `${activityLabel} combustion screening unavailable (${unknown.join(', ')})`;
   }
-  const combust = requiredPlanets.filter(planet => lagnaDayData[fields[planet]]);
+  const combust = requiredPlanets.filter(planet => {
+    const field = COMBUSTION_FLAG_FIELDS[planet];
+    return Boolean(field && lagnaDayData?.[field]);
+  });
   return combust.length
     ? `${combust.join(' and ')} Maudhya · ${activityLabel} deferred`
     : null;

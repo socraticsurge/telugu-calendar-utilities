@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import { resolve } from 'node:path';
-import { blogVitePlugin } from './.vitepress/blog/vite-plugin';
+import { blogVitePlugin } from './.vitepress/blog/vite-plugin.ts';
 
 export default defineConfig({
   base: '/',

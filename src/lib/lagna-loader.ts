@@ -20,13 +20,38 @@ interface LagnaData { start: string; days: LagnaDayData[]; }
 
 // --- Lagna data layer: cached per-session, per-city fetch ---
 const LAGNA_CACHE = new Map<string, Promise<LagnaData | null>>();
+
+function validLagnaData(payload: unknown): LagnaData | null {
+  if (!payload || typeof payload !== 'object') return null;
+  const candidate = payload as { days?: unknown };
+  return Array.isArray(candidate.days) ? (payload as LagnaData) : null;
+}
+
+async function fetchLagnaUrl(url: string): Promise<LagnaData | null> {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) return null;
+    return validLagnaData(await response.json());
+  } catch {
+    return null;
+  }
+}
+
 async function loadLagna(city: string): Promise<LagnaData | null> {
   if (LAGNA_CACHE.has(city)) return LAGNA_CACHE.get(city)!;
   const filename = `${slug(city)}-lagna.json`;
-  let promise = fetch(`feeds/${filename}`).then(r => r.ok ? r.json() : null).catch(() => null);
-  promise = promise.then(d => d || fetch(`${FEED_BASE_URL}${filename}`).then(r => r.ok ? r.json() : null).catch(() => null));
+  const promise = fetchLagnaUrl(`feeds/${filename}`)
+    .then(local => local || fetchLagnaUrl(`${FEED_BASE_URL}${filename}`))
+    .then(data => {
+      if (!data) LAGNA_CACHE.delete(city);
+      return data;
+    });
   LAGNA_CACHE.set(city, promise);
   return promise;
+}
+
+export function resetLagnaCacheForTests(): void {
+  LAGNA_CACHE.clear();
 }
 
 function lagnaDayFor(data: LagnaData | null, isoDate: string): LagnaDayData | null {
