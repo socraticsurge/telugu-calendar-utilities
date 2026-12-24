@@ -1,0 +1,147 @@
+name: Publish Scheduled Blog Posts
+
+on:
+  schedule:
+    # 00:00 UTC = 05:30 AM IST daily
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: gh-pages-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish-due-posts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+
+      - name: Check for scheduled posts due today (IST)
+        id: check
+        shell: bash
+        run: |
+          TODAY_IST="$(TZ=Asia/Kolkata date +%Y-%m-%d)"
+          echo "today_ist=${TODAY_IST}" >> "$GITHUB_OUTPUT"
+          DUE="$(python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+          from datetime import datetime
+
+          today = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d")
+          sched = Path("src/blog/scheduled")
+          due = []
+          if sched.is_dir():
+              for md in sorted(sched.glob("*.md")):
+                  text = md.read_text(encoding="utf-8")
+                  m = re.search(r"^date:\s*['\"]?(\d{4}-\d{2}-\d{2})['\"]?\s*$", text, re.M)
+                  if m and m.group(1) <= today:
+                      due.append(md.name)
+          print(" ".join(due))
+          PY
+          )"
+          echo "Due posts for ${TODAY_IST}: ${DUE:-<none>}"
+          if [ -n "$DUE" ]; then
+            echo "has_due=true" >> "$GITHUB_OUTPUT"
+            echo "due_files=${DUE}" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_due=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python
+        if: steps.check.outputs.has_due == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Set up uv
+        if: steps.check.outputs.has_due == 'true'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.8'
+          enable-cache: true
+
+      - name: Install locked Python dependencies
+        if: steps.check.outputs.has_due == 'true'
+        run: python tools/install_locked_dependencies.py
+
+      - name: Promote due posts, verify, and sync sitemap
+        if: steps.check.outputs.has_due == 'true'
+        run: |
+          python3 - <<'PY'
+          import re, shutil
+          from datetime import datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          today = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d")
+          sched_dir = Path("src/blog/scheduled")
+          sched_img_dir = sched_dir / "images"
+          posts_dir = Path("src/blog/posts")
+          img_dir = Path("src/blog/images")
+          posts_dir.mkdir(parents=True, exist_ok=True)
+          img_dir.mkdir(parents=True, exist_ok=True)
+
+          promoted = []
+          for md in sorted(sched_dir.glob("*.md")):
+              text = md.read_text(encoding="utf-8")
+              m = re.search(r"^date:\s*['\"]?(\d{4}-\d{2}-\d{2})['\"]?\s*$", text, re.M)
+              if not (m and m.group(1) <= today):
+                  continue
+              # Move referenced images from src/blog/scheduled/images/ -> src/blog/images/
+              for img_name in set(re.findall(r"/blog/images/([A-Za-z0-9][A-Za-z0-9._-]*)", text)):
+                  src_img = sched_img_dir / img_name
+                  if src_img.is_file():
+                      shutil.move(str(src_img), str(img_dir / img_name))
+              shutil.move(str(md), str(posts_dir / md.name))
+              promoted.append(f"{m.group(1)}:{md.name}")
+
+          print("Promoted:", ", ".join(promoted))
+          PY
+          uv run --no-sync --no-build python tools/verify_blog_post.py --all --sync-sitemap
+
+      - name: Commit promoted posts to master
+        if: steps.check.outputs.has_due == 'true'
+        env:
+          TODAY_IST: ${{ steps.check.outputs.today_ist }}
+        run: |
+          git config user.name "Socraticsurge"
+          git config user.email "cvk.atreya@gmail.com"
+          git add -A src/blog/
+          git add -f public/sitemap.xml
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "blog: publish scheduled Sacred Almanac post(s) for ${TODAY_IST}"
+          git push origin master
+
+      - name: Set up Node
+        if: steps.check.outputs.has_due == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        if: steps.check.outputs.has_due == 'true'
+        run: npm ci --ignore-scripts
+
+      - name: Build site
+        if: steps.check.outputs.has_due == 'true'
+        run: npm run build
+
+      - name: Deploy to GitHub Pages
+        if: steps.check.outputs.has_due == 'true'
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          cname: panchangam.astrochaganti.com
+          keep_files: true
