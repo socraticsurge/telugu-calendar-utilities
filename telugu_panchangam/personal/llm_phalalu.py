@@ -197,19 +197,26 @@ class VerificationError(Exception):
     pass
 
 
+def _is_visible_text_part(part: object) -> bool:
+    if not isinstance(part, dict) or part.get('thought'):
+        return False
+    return isinstance(part.get('text'), str)
+
+
+def _first_candidate_parts(candidates: list) -> list:
+    content = candidates[0].get('content')
+    if not isinstance(content, dict):
+        return []
+    return content.get('parts') or []
+
+
 def _extract_candidate_text(payload: dict) -> str:
     """Join non-thought text parts from the first Gemini candidate."""
-    candidates = payload.get('candidates') or []
+    candidates = payload.get('candidates')
     if not candidates:
         raise ValueError(f'No candidates returned by Gemini API: {payload!r}')
-    parts = (candidates[0].get('content') or {}).get('parts') or []
-    return ''.join(
-        part['text']
-        for part in parts
-        if isinstance(part, dict)
-        and not part.get('thought')
-        and isinstance(part.get('text'), str)
-    )
+    parts = _first_candidate_parts(candidates)
+    return ''.join(part['text'] for part in parts if _is_visible_text_part(part))
 
 
 def _post(model: str, body: dict) -> str:
@@ -284,26 +291,42 @@ def _sentence_count(paragraph: str) -> int:
     return len([s for s in re.split(r'[.!?]+', paragraph) if s.strip()])
 
 
+def _verify_paragraph_lengths(rasi: str, item: dict) -> None:
+    for field in ('overview', 'dynamics'):
+        value = item.get(field, '').strip()
+        count = _sentence_count(value)
+        if count < _MIN_PARAGRAPH_SENTENCES:
+            raise VerificationError(
+                f'{rasi}: {field} needs at least {_MIN_PARAGRAPH_SENTENCES} sentences, got {count}'
+            )
+
+
+def _verify_guidance_blocks_present(rasi: str, item: dict) -> None:
+    for field in ('lean_into', 'mindful_of'):
+        if not item.get(field, '').strip():
+            raise VerificationError(f'{rasi}: empty {field}')
+
+
+def _verify_anchor_citation_count(rasi: str, citations: list[dict]) -> None:
+    cited_grahas = {_canonical_graha(c['graha']) for c in citations}
+    if not (_MIN_CITED_GRAHAS <= len(cited_grahas) <= _MAX_CITED_GRAHAS):
+        raise VerificationError(
+            f'{rasi}: expected {_MIN_CITED_GRAHAS}–{_MAX_CITED_GRAHAS} key anchor '
+            f'citations (not a planet roll-call), got {len(cited_grahas)}'
+        )
+
+
+def _verify_synthesized_item_layout(item: dict) -> None:
+    rasi = item['rasi']
+    _verify_paragraph_lengths(rasi, item)
+    _verify_guidance_blocks_present(rasi, item)
+    _verify_anchor_citation_count(rasi, item['transits_cited'])
+
+
 def _verify_synthesized_layout(items: list[dict]) -> None:
     """Enforce scannable 2-paragraph structure, 2 guidance blocks, and anti-roll-call cap."""
     for item in items:
-        rasi = item['rasi']
-        for field in ('overview', 'dynamics'):
-            value = item.get(field, '').strip()
-            count = _sentence_count(value)
-            if count < _MIN_PARAGRAPH_SENTENCES:
-                raise VerificationError(
-                    f'{rasi}: {field} needs at least {_MIN_PARAGRAPH_SENTENCES} sentences, got {count}'
-                )
-        for field in ('lean_into', 'mindful_of'):
-            if not item.get(field, '').strip():
-                raise VerificationError(f'{rasi}: empty {field}')
-        cited_grahas = {_canonical_graha(c['graha']) for c in item['transits_cited']}
-        if not (_MIN_CITED_GRAHAS <= len(cited_grahas) <= _MAX_CITED_GRAHAS):
-            raise VerificationError(
-                f'{rasi}: expected {_MIN_CITED_GRAHAS}–{_MAX_CITED_GRAHAS} key anchor '
-                f'citations (not a planet roll-call), got {len(cited_grahas)}'
-            )
+        _verify_synthesized_item_layout(item)
 
 
 def _generate_verified(
@@ -465,21 +488,33 @@ def _verify_collection_shape(items: list[dict]) -> None:
         raise VerificationError(f'Missing rashis in LLM response: {missing}')
 
 
+def _require_verified(condition: bool, message: str) -> None:
+    if not condition:
+        raise VerificationError(message)
+
+
+def _has_synthesized_guidance(item: dict) -> bool:
+    lean_into = bool(item.get('lean_into', '').strip())
+    mindful_of = bool(item.get('mindful_of', '').strip())
+    return lean_into and mindful_of
+
+
+def _has_item_guidance(item: dict) -> bool:
+    if item.get('advice', '').strip():
+        return True
+    return _has_synthesized_guidance(item)
+
+
 def _verify_item_fields(item: dict, all_rashis: dict) -> tuple[str, dict, str]:
     rasi = item['rasi']
-    if rasi not in all_rashis:
-        raise VerificationError(f'Unknown rasi in response: {rasi!r}')
+    _require_verified(rasi in all_rashis, f'Unknown rasi in response: {rasi!r}')
     prose = _item_prose_text(item)
-    if not prose:
-        raise VerificationError(f'{rasi}: empty interpretation text')
-    has_guidance = bool(
-        item.get('advice', '').strip()
-        or (item.get('lean_into', '').strip() and item.get('mindful_of', '').strip())
+    _require_verified(bool(prose), f'{rasi}: empty interpretation text')
+    _require_verified(_has_item_guidance(item), f'{rasi}: empty advice')
+    _require_verified(
+        bool(item.get('transits_cited')),
+        f'{rasi}: no engine-verifiable transit citations',
     )
-    if not has_guidance:
-        raise VerificationError(f'{rasi}: empty advice')
-    if not item.get('transits_cited'):
-        raise VerificationError(f'{rasi}: no engine-verifiable transit citations')
     return rasi, all_rashis[rasi]['verdicts'], prose
 
 
@@ -501,28 +536,33 @@ def _graha_is_named(graha: str, text: str) -> bool:
     )
 
 
+def _verify_citation_match(
+    rasi: str, graha: str, cited: dict, expected: dict
+) -> None:
+    _require_verified(
+        expected['position'] == cited['position'],
+        f'{rasi}/{graha}: position mismatch — '
+        f'computed {expected["position"]}, cited {cited["position"]}',
+    )
+    cited_verdict = cited['verdict'].split()[0].rstrip(',')
+    _require_verified(
+        expected['verdict'] == cited_verdict,
+        f'{rasi}/{graha}: verdict mismatch — '
+        f'computed {expected["verdict"]!r}, cited {cited["verdict"]!r}',
+    )
+
+
 def _verify_citation(rasi: str, cited: dict, computed: dict, text: str) -> None:
     graha = _canonical_graha(cited['graha'])
-    if graha not in computed:
-        raise VerificationError(
-            f'{rasi}: unknown graha {cited["graha"]!r} in transits_cited'
-        )
-    expected = computed[graha]
-    if expected['position'] != cited['position']:
-        raise VerificationError(
-            f'{rasi}/{graha}: position mismatch — '
-            f'computed {expected["position"]}, cited {cited["position"]}'
-        )
-    cited_verdict = cited['verdict'].split()[0].rstrip(',')
-    if expected['verdict'] != cited_verdict:
-        raise VerificationError(
-            f'{rasi}/{graha}: verdict mismatch — '
-            f'computed {expected["verdict"]!r}, cited {cited["verdict"]!r}'
-        )
-    if not _graha_is_named(graha, text):
-        raise VerificationError(
-            f'{rasi}: cited graha {cited["graha"]!r} is not named in text'
-        )
+    _require_verified(
+        graha in computed,
+        f'{rasi}: unknown graha {cited["graha"]!r} in transits_cited',
+    )
+    _verify_citation_match(rasi, graha, cited, computed[graha])
+    _require_verified(
+        _graha_is_named(graha, text),
+        f'{rasi}: cited graha {cited["graha"]!r} is not named in text',
+    )
 
 
 def _verify(items: list[dict], all_rashis: dict) -> None:
@@ -534,18 +574,20 @@ def _verify(items: list[dict], all_rashis: dict) -> None:
             _verify_citation(rasi, cited, computed, prose)
 
 
-def _serialize_rasi_item(item: dict) -> dict:
+def _serialized_paragraphs(item: dict) -> tuple[list[str], str]:
     overview = item.get('overview', '').strip()
     dynamics = item.get('dynamics', '').strip()
     paragraphs = [p for p in (overview, dynamics) if p]
     text = '\n\n'.join(paragraphs) if paragraphs else item.get('text', '').strip()
+    return paragraphs, text
+
+
+def _serialize_rasi_item(item: dict) -> dict:
+    paragraphs, text = _serialized_paragraphs(item)
     lean_into = item.get('lean_into', '').strip()
     mindful_of = item.get('mindful_of', '').strip()
-    advice = (
-        f'{lean_into} {mindful_of}'.strip()
-        if (lean_into or mindful_of)
-        else item.get('advice', '').strip()
-    )
+    has_blocks = bool(lean_into or mindful_of)
+    advice = f'{lean_into} {mindful_of}'.strip() if has_blocks else item.get('advice', '').strip()
     serialized = {
         'text': text,
         'advice': advice,
@@ -553,18 +595,47 @@ def _serialize_rasi_item(item: dict) -> dict:
     }
     if paragraphs:
         serialized['paragraphs'] = paragraphs
-    if lean_into or mindful_of:
-        serialized['guidance'] = {
-            'lean_into': lean_into,
-            'mindful_of': mindful_of,
-        }
+    if has_blocks:
+        serialized['guidance'] = {'lean_into': lean_into, 'mindful_of': mindful_of}
     return serialized
+
+
+def _generate_with_fallback(
+    user_prompt: str, all_rashis: dict
+) -> tuple[str, list[dict]]:
+    import requests  # lazy: only the network path needs the [llm] extra
+
+    try:
+        print(f'Generating with {PRIMARY_MODEL}')
+        items = _generate_verified(
+            PRIMARY_MODEL,
+            user_prompt,
+            all_rashis,
+            require_synthesized_layout=True,
+        )
+        return PRIMARY_MODEL, items
+    except requests.HTTPError as e:
+        status = getattr(e.response, 'status_code', None)
+        if status not in _FALLBACK_STATUSES:
+            raise
+        print(
+            f'Primary model unavailable (HTTP {status}) — falling back to {FALLBACK_MODEL}'
+        )
+    except (requests.RequestException, ValueError, VerificationError) as e:
+        print(
+            f'Primary model failed ({type(e).__name__}: {e}) — falling back to {FALLBACK_MODEL}'
+        )
+    items = _generate_verified(
+        FALLBACK_MODEL,
+        user_prompt,
+        all_rashis,
+        require_synthesized_layout=True,
+    )
+    return FALLBACK_MODEL, items
 
 
 def generate_rasi_phalalu(date_str: str, positions: list[dict]) -> dict:
     """Generate and verify LLM-written Rasi Phalalu for all 12 rashis."""
-    import requests  # lazy: only the network path needs the [llm] extra
-
     sky = {p['graha']: p['rasi'] for p in positions}
     all_rashis = _compute_all_rashis(sky)
 
@@ -580,40 +651,7 @@ def generate_rasi_phalalu(date_str: str, positions: list[dict]) -> dict:
         'practical daily guidance (lean_into, mindful_of) for all 12 rashis.'
     )
 
-    model_used = PRIMARY_MODEL
-    try:
-        print(f'Generating with {PRIMARY_MODEL}')
-        items = _generate_verified(
-            PRIMARY_MODEL,
-            user_prompt,
-            all_rashis,
-            require_synthesized_layout=True,
-        )
-    except requests.HTTPError as e:
-        status = getattr(e.response, 'status_code', None)
-        if status not in _FALLBACK_STATUSES:
-            raise
-        print(
-            f'Primary model unavailable (HTTP {status}) — falling back to {FALLBACK_MODEL}'
-        )
-        model_used = FALLBACK_MODEL
-        items = _generate_verified(
-            FALLBACK_MODEL,
-            user_prompt,
-            all_rashis,
-            require_synthesized_layout=True,
-        )
-    except (requests.RequestException, ValueError, VerificationError) as e:
-        print(
-            f'Primary model failed ({type(e).__name__}: {e}) — falling back to {FALLBACK_MODEL}'
-        )
-        model_used = FALLBACK_MODEL
-        items = _generate_verified(
-            FALLBACK_MODEL,
-            user_prompt,
-            all_rashis,
-            require_synthesized_layout=True,
-        )
+    model_used, items = _generate_with_fallback(user_prompt, all_rashis)
 
     return {
         'date': date_str,

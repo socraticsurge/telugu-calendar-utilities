@@ -390,4 +390,36 @@ describe('Muhurtam saved-profile participants', () => {
     );
   });
 
+  test('moves focus predictably when adding and removing session-only manual participants', () => {
+    localStorage.setItem(MUHURTAM_PROFILE_IDS_STORAGE_KEY, '[]');
+    initialize();
+
+    clickAction('add-manual');
+    const firstName = document.querySelector<HTMLInputElement>(
+      'input[data-manual-field="name"]',
+    );
+    expect(document.activeElement).toBe(firstName);
+
+    clickAction('add-manual');
+    const nameInputs = document.querySelectorAll<HTMLInputElement>(
+      'input[data-manual-field="name"]',
+    );
+    expect(nameInputs).toHaveLength(2);
+    expect(document.activeElement).toBe(nameInputs[1]);
+
+    const removeButtons = document.querySelectorAll<HTMLButtonElement>(
+      'button[data-action="remove-manual"]',
+    );
+    removeButtons[0].click();
+    const remainingRemove = document.querySelector<HTMLButtonElement>(
+      'button[data-action="remove-manual"]',
+    );
+    expect(document.activeElement).toBe(remainingRemove);
+
+    remainingRemove?.click();
+    expect(document.activeElement).toBe(
+      document.querySelector('button[data-action="add-manual"]'),
+    );
+  });
+
 });

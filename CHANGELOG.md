@@ -12,6 +12,14 @@ separate published releases.
 
 ## [Unreleased]
 
+### Changed
+
+- Uplift MCP handler/server cohesion (`telugu_panchangam/mcp/{tools,server,muhurta_request,calendar_response}.py`), `llm_phalalu.py`, `muhurta.py`, and frontend panel/scorer modules while preserving all MCP wire schemas, calculations, and feed contracts (`mcp-server-panchangam` `1.19.1`).
+
+### Fixed
+
+- Harden the Today panel date picker for repeated selections and out-of-range recovery, validate Muhurtam search date spans (`<= 60` days), scan multi-year festival feeds across December year boundaries, and restore accessible contrast and focus handling.
+
 ## [1.19.0] — 2026-12-19
 
 ### Added

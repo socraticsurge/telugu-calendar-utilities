@@ -16,9 +16,51 @@ const TB_NAKSHATRAS = NAKSHATRA_NAMES;
 let TB_DAYS = null;    // last computed result rows
 let TB_EVENTS = null;  // feed events used for the last calculation
 
+function tbPersonTaraEntry(pr, nak: string, lunarSign: string | undefined) {
+  const t = tbTaraOf(pr.nak, nak);
+  const entry: {
+    who: string;
+    tara: number;
+    label: string;
+    good: boolean;
+    chandra?: ReturnType<typeof tbChandraOf>;
+  } = { who: pr.name, tara: t, label: tbTaraLabel(t), good: tbTaraIsGood(t) };
+  if (pr.rasi && lunarSign) entry.chandra = tbChandraOf(pr.rasi, lunarSign);
+  return entry;
+}
+
+function tbBuildDayRow(events, from: Date, offset: number, profiles) {
+  const d = new Date(from);
+  d.setDate(d.getDate() + offset);
+  const ev = events.get(stampOf(d));
+  if (!ev) return null;
+  const data = parseDescription(ev.description);
+  const nak = data.nakshatra?.name ?? null;
+  if (!nak) return null;
+  return {
+    date: new Date(d),
+    nak,
+    nakUntil: data.nakshatra.end,
+    nakEflag: data.nakshatra.eflag,
+    moonRasi: data.lunarSign || '',
+    tithi: data.tithi ? data.tithi.name : '',
+    taras: profiles.map(pr => tbPersonTaraEntry(pr, nak, data.lunarSign)),
+  };
+}
+
+function tbCollectDayRows(events, from: Date, span: number, profiles) {
+  const rows = [];
+  for (let i = 0; i < span; i++) {
+    const row = tbBuildDayRow(events, from, i, profiles);
+    if (row) rows.push(row);
+  }
+  return rows;
+}
+
 export async function calcTarabalam() {
   const profiles = tbProfiles();
   const resBox = document.getElementById('tb-result');
+  if (!resBox) return;
   if (!profiles.length) {
     resBox.innerHTML = '<p class="preview-error">Pick at least one birth star.</p>';
     return;
@@ -32,34 +74,10 @@ export async function calcTarabalam() {
   }
   resBox.innerHTML = '<p class="preview-error">Calculating…</p>';
   try {
-    const city = getSelection().city;
-    const system = getSelection().system;
+    const { city, system } = getSelection();
     const events = getLoadedEvents() || await loadFeed(city, system);
     TB_EVENTS = events;
-    TB_DAYS = [];
-    for (let i = 0; i < span; i++) {
-      const d = new Date(from); d.setDate(d.getDate() + i);
-      const ev = events.get(stampOf(d));
-      if (!ev) continue;
-      const data = parseDescription(ev.description);
-      const nak = data.nakshatra ? data.nakshatra.name : null;
-      if (!nak) continue;
-      const taras = profiles.map(pr => {
-        const t = tbTaraOf(pr.nak, nak);
-        const entry: {
-          who: string;
-          tara: number;
-          label: string;
-          good: boolean;
-          chandra?: ReturnType<typeof tbChandraOf>;
-        } =
-          { who: pr.name, tara: t, label: tbTaraLabel(t), good: tbTaraIsGood(t) };
-        if (pr.rasi && data.lunarSign) entry.chandra = tbChandraOf(pr.rasi, data.lunarSign);
-        return entry;
-      });
-      TB_DAYS.push({ date: new Date(d), nak, nakUntil: data.nakshatra.end, nakEflag: data.nakshatra.eflag,
-                     moonRasi: data.lunarSign || '', tithi: data.tithi ? data.tithi.name : '', taras });
-    }
+    TB_DAYS = tbCollectDayRows(events, from, span, profiles);
     renderTarabalam(profiles);
   } catch {
     // Feed details are intentionally withheld; the user gets a stable retry message.
@@ -120,16 +138,16 @@ function tbCycleHasGoodDay(profiles) {
     profiles.every(pr => tbTaraIsGood(tbTaraOf(pr.nak, n))));
 }
 
+function tbChandraPassesMode(rasi: string | null | undefined, moonRasi: string | undefined): boolean {
+  if (TB_MODE === 'stars' || !rasi || !moonRasi) return true;
+  const verdict = tbChandraOf(rasi, moonRasi)?.verdict;
+  if (verdict === undefined) return true;
+  return TB_MODE === 'strict' ? verdict === 'good' : verdict !== 'bad';
+}
+
 function tbDayGoodForAll(profiles, nak, moonRasi) {
-  return profiles.every(pr => {
-    if (!tbTaraIsGood(tbTaraOf(pr.nak, nak))) return false;
-    if (TB_MODE !== 'stars' && pr.rasi && moonRasi) {
-      const c = tbChandraOf(pr.rasi, moonRasi);
-      if (c?.verdict === 'bad') return false;
-      if (c?.verdict !== undefined && TB_MODE === 'strict' && c.verdict !== 'good') return false;
-    }
-    return true;
-  });
+  return profiles.every(pr =>
+    tbTaraIsGood(tbTaraOf(pr.nak, nak)) && tbChandraPassesMode(pr.rasi, moonRasi));
 }
 
 function tbNextGoodBeyondRange(profiles) {
@@ -249,6 +267,7 @@ function tbTarabalamMobileCard(row, profiles): string {
 
 function tbRenderNoFavourableRows(profiles, group: boolean, who: string): void {
   const result = document.getElementById('tb-result');
+  if (!result) return;
   if (!tbCycleHasGoodDay(profiles)) {
     result.innerHTML =
       `<p class="preview-error">This combination of birth stars never aligns; tarabalam repeats over the
@@ -284,8 +303,30 @@ function tbRenderSummary(goodDays, profiles, group: boolean, who: string): void 
     ? `<button class="wa-share-mini" style="position:static;width:28px;height:28px;flex:none;" title="Share these good days on WhatsApp" aria-label="Share on WhatsApp" onclick="shareTarabalamOnWhatsApp()"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.46 15.1L2 22l5.05-1.55A9.9 9.9 0 1 0 12.04 2zm0 18.1a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3 .92.93-2.92-.2-.3a8.2 8.2 0 1 1 6.75 3.63zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.13-.17.24-.64.8-.78.96-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.35-2.93c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.42-.55-.43h-.47c-.16 0-.43.06-.65.3-.22.25-.85.84-.85 2.04 0 1.2.88 2.36 1 2.52.12.16 1.72 2.63 4.17 3.69.58.25 1.04.4 1.4.51.58.19 1.11.16 1.53.1.47-.07 1.46-.6 1.67-1.18.2-.58.2-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg></button>`
     : '';
   const toggle = `<label class="tb-toggle"><input type="checkbox" id="tb-show-all" ${TB_SHOW_ALL ? 'checked' : ''} onchange="tbToggleShowAll()"> show all days</label>${share}`;
-  document.getElementById('tb-summary').innerHTML =
-    `<div class="tb-summary">${group ? '<span class="tb-star">✦</span>' : '🟢'} ${summary}${toggle}</div>`;
+  const summaryNode = document.getElementById('tb-summary');
+  if (summaryNode) {
+    summaryNode.innerHTML =
+      `<div class="tb-summary">${group ? '<span class="tb-star">✦</span>' : '🟢'} ${summary}${toggle}</div>`;
+  }
+}
+
+function tbSetElementHtml(id: string, html: string): void {
+  const node = document.getElementById(id);
+  if (node) node.innerHTML = html;
+}
+
+function tbSyncModeSelect(): void {
+  const modeSelect = document.getElementById('tb-mode') as HTMLSelectElement | null;
+  if (modeSelect) modeSelect.value = TB_MODE;
+}
+
+function tbBuildResultsHtml(rows, participants, group: boolean): string {
+  const head = `<tr><th>Date</th><th>Moon in</th><th>Tithi</th>${participants.map(tbTarabalamProfileHeader).join('')}${group ? '<th title="Auspicious for everyone selected">All ✦</th>' : ''}</tr>`;
+  const body = rows.map(row => tbTarabalamDesktopRow(row, participants)).join('');
+  const cards = rows.map(row => tbTarabalamMobileCard(row, participants)).join('');
+  const legend = tbTarabalamLegend(rows, group);
+  return `<div class="tb-table-wrap"><table class="tb-table">${head}${body}</table></div>`
+    + `<div class="tb-cards">${cards}</div>${legend}`;
 }
 
 export function renderTarabalam(profiles?) {
@@ -294,7 +335,7 @@ export function renderTarabalam(profiles?) {
   const group = participants.length > 1;
   const who = group ? 'everyone' : participants[0]?.name || 'you';
   TB_DAYS.forEach(row => { row.allGood = row.taras.every(tbPersonGood); });
-  selEl('tb-mode').value = TB_MODE;
+  tbSyncModeSelect();
   const goodDays = TB_DAYS.filter(row => row.allGood);
   tbRenderSummary(goodDays, participants, group, who);
   const rows = TB_DAYS.filter(row => TB_SHOW_ALL || row.allGood);
@@ -302,13 +343,7 @@ export function renderTarabalam(profiles?) {
     tbRenderNoFavourableRows(participants, group, who);
     return;
   }
-  const head = `<tr><th>Date</th><th>Moon in</th><th>Tithi</th>${participants.map(tbTarabalamProfileHeader).join('')}${group ? '<th title="Auspicious for everyone selected">All ✦</th>' : ''}</tr>`;
-  const body = rows.map(row => tbTarabalamDesktopRow(row, participants)).join('');
-  const cards = rows.map(row => tbTarabalamMobileCard(row, participants)).join('');
-  const legend = tbTarabalamLegend(rows, group);
-  document.getElementById('tb-result').innerHTML =
-    `<div class="tb-table-wrap"><table class="tb-table">${head}${body}</table></div>` +
-    `<div class="tb-cards">${cards}</div>${legend}`;
+  tbSetElementHtml('tb-result', tbBuildResultsHtml(rows, participants, group));
 }
 
 export function shareTarabalamOnWhatsApp() {
@@ -316,8 +351,8 @@ export function shareTarabalamOnWhatsApp() {
   const profiles = tbProfiles();
   const group = profiles.length > 1;
   TB_DAYS.forEach(r => { r.allGood = r.taras.every(tbPersonGood); });
-  selEl('tb-mode').value = TB_MODE;
-  TB_DAYS.forEach(r => { r.allGood = r.taras.every(tbPersonGood); });
+  const modeSelect = document.getElementById('tb-mode') as HTMLSelectElement | null;
+  if (modeSelect) modeSelect.value = TB_MODE;
   const goodDays = TB_DAYS.filter(r => r.allGood);
   if (!goodDays.length) return;
   const citySel = selEl('tp-city');

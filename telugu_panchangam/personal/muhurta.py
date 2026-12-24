@@ -84,6 +84,17 @@ def relative_tier(score: int, ceiling: int, floor: int) -> str:
     return 'Avoid'
 
 
+def _has_slot_dosha(slot: dict) -> bool:
+    return slot['personal_dosha'] is not None or slot['day_dosha'] is not None
+
+
+def _capped_slot_tier(slot: dict, ceiling: int, floor: int) -> str:
+    tier = relative_tier(slot['score'], ceiling, floor)
+    if tier == 'Excellent' and _has_slot_dosha(slot):
+        return 'Good'
+    return tier
+
+
 def assign_tiers(slots: list[dict]) -> None:
     """Tier each slot relative to the min/max score within this batch.
 
@@ -96,12 +107,7 @@ def assign_tiers(slots: list[dict]) -> None:
     scores = [s['score'] for s in slots]
     ceiling, floor = max(scores), min(scores)
     for s in slots:
-        tier = relative_tier(s['score'], ceiling, floor)
-        if tier == 'Excellent' and (
-            s['personal_dosha'] is not None or s['day_dosha'] is not None
-        ):
-            tier = 'Good'
-        s['tier'] = tier
+        s['tier'] = _capped_slot_tier(s, ceiling, floor)
 
 
 # ---------------------------------------------------------------------------
@@ -286,28 +292,12 @@ def karnavedha_daylight_assessment(day, rules, activity):
     return evaluate_karnavedha_daylight(day)
 
 
-def _daylight_gate(
-    day,
-    rules,
-    activity,
-    travel_direction,
-    janma_rasis,
-    chandra_mode,
-    daylight_assessment,
-):
+def _daylight_gate(day, rules, options: SearchOptions, daylight_assessment):
     if daylight_assessment is None:
-        daylight_assessment = karnavedha_daylight_assessment(day, rules, activity)
-    reason = _day_skip_reason(
-        day,
-        rules,
-        SearchOptions(
-            activity=activity,
-            travel_direction=travel_direction,
-            janma_rasis=janma_rasis,
-            chandra_mode=chandra_mode,
-        ),
-        daylight_assessment,
-    )
+        daylight_assessment = karnavedha_daylight_assessment(
+            day, rules, options.activity
+        )
+    reason = _day_skip_reason(day, rules, options, daylight_assessment)
     return daylight_assessment, reason
 
 
@@ -318,18 +308,19 @@ def _day_bad_windows(day, rules, avoid_karana_names):
     return bad
 
 
+@dataclass(frozen=True)
+class _SlotWindows:
+    abhijit: Window | None
+    amrita: list
+    horas: list
+    lagnas: list
+
+
 def _slot_context(
     day,
     rules,
-    janma_nakshatras,
-    janma_rasis,
-    janma_lagnas,
-    chandra_mode,
-    *,
-    abhijit,
-    amrita,
-    horas,
-    lagnas,
+    options: SearchOptions,
+    windows: _SlotWindows,
 ) -> _DayContext:
     prefer_varas = frozenset(rules.get('prefer_vara', ()))
     vara_bonus = 1 if day.vaaram in prefer_varas else 0
@@ -341,22 +332,22 @@ def _slot_context(
     return _DayContext(
         day=day,
         skip_yogas=frozenset(rules.get('skip_on_yoga', ())),
-        janma_nakshatras=janma_nakshatras,
-        janma_rasis=janma_rasis,
-        janma_lagnas=janma_lagnas,
-        chandra_mode=chandra_mode,
+        janma_nakshatras=options.janma_nakshatras,
+        janma_rasis=options.janma_rasis,
+        janma_lagnas=options.janma_lagnas,
+        chandra_mode=options.chandra_mode,
         prefer_tithi_class=rules.get('prefer_tithi_class'),
         avoid_tithi_class=list(rules.get('avoid_tithi_class', [])),
         label=label,
         vara_bonus=vara_bonus,
         vara_reason=vara_reason,
-        abhijit=abhijit,
-        amrita=amrita,
+        abhijit=windows.abhijit,
+        amrita=windows.amrita,
         prefer_chog=rules.get('prefer_choghadiya'),
         avoid_karana_names=frozenset(rules.get('avoid_karana', ())),
-        horas=horas,
+        horas=windows.horas,
         prefer_varas=prefer_varas,
-        lagnas=lagnas,
+        lagnas=windows.lagnas,
         prefer_lagna_class=rules.get('prefer_lagna_class'),
         required_lagna_class=rules.get('required_lagna_class'),
         prefer_bhadra_puchha=rules.get('prefer_bhadra_puchha', 0),
@@ -406,10 +397,10 @@ class _SlotEvaluation:
         return self.snapshot
 
 
-def _slot_evaluation(day, rules, bad, ctx, engine):
-    engine, use_engine = _slot_engine(day, rules, engine)
-    snapshot = _day_snapshot_facts(day) if not use_engine else None
-    return _SlotEvaluation(day, rules, bad, ctx, engine, use_engine, snapshot)
+def _slot_evaluation(rules, bad, ctx: _DayContext, engine):
+    engine, use_engine = _slot_engine(ctx.day, rules, engine)
+    snapshot = _day_snapshot_facts(ctx.day) if not use_engine else None
+    return _SlotEvaluation(ctx.day, rules, bad, ctx, engine, use_engine, snapshot)
 
 
 def _homa_election_result(rules, facts, start, engine):
@@ -508,14 +499,16 @@ def day_slots(
     _validate_slot_request(activity, chandra_mode, janma_nakshatras, janma_rasis)
 
     rules = get_activity_rules(activity)
+    options = SearchOptions(
+        activity=activity,
+        janma_nakshatras=janma_nakshatras,
+        janma_rasis=janma_rasis,
+        janma_lagnas=janma_lagnas,
+        chandra_mode=chandra_mode,
+        travel_direction=travel_direction,
+    )
     _daylight_assessment, reason = _daylight_gate(
-        day,
-        rules,
-        activity,
-        travel_direction,
-        janma_rasis,
-        chandra_mode,
-        _daylight_assessment,
+        day, rules, options, _daylight_assessment
     )
     if reason is not None:
         return []
@@ -523,17 +516,16 @@ def day_slots(
     ctx = _slot_context(
         day,
         rules,
-        janma_nakshatras,
-        janma_rasis,
-        janma_lagnas,
-        chandra_mode,
-        abhijit=day.abhijit_muhurta,
-        amrita=list(day.amrita_kalam),
-        horas=get_horas(day),
-        lagnas=get_lagna_transitions(day),
+        options,
+        _SlotWindows(
+            abhijit=day.abhijit_muhurta,
+            amrita=list(day.amrita_kalam),
+            horas=get_horas(day),
+            lagnas=get_lagna_transitions(day),
+        ),
     )
     bad = _day_bad_windows(day, rules, ctx.avoid_karana_names)
-    run = _slot_evaluation(day, rules, bad, ctx, engine)
+    run = _slot_evaluation(rules, bad, ctx, engine)
 
     # Iterate the 15 named daytime muhurtas (sunrise->sunset /15). Each is
     # an indivisible slot: excluded if it overlaps any inauspicious window
@@ -615,22 +607,30 @@ def night_slots(
     if _night_unavailable(day, rules, activity, travel_direction):
         return []
 
+    options = SearchOptions(
+        activity=activity,
+        janma_nakshatras=janma_nakshatras,
+        janma_rasis=janma_rasis,
+        janma_lagnas=janma_lagnas,
+        chandra_mode=chandra_mode,
+        travel_direction=travel_direction,
+        include_night=True,
+    )
     ctx = _slot_context(
         day,
         rules,
-        janma_nakshatras,
-        janma_rasis,
-        janma_lagnas,
-        chandra_mode,
-        abhijit=None,  # no Abhijit at night
-        amrita=list(day.amrita_kalam),
-        horas=get_horas(day),
-        lagnas=get_lagna_transitions(day),
+        options,
+        _SlotWindows(
+            abhijit=None,  # no Abhijit at night
+            amrita=list(day.amrita_kalam),
+            horas=get_horas(day),
+            lagnas=get_lagna_transitions(day),
+        ),
     )
     bad = _night_bad_windows(day, rules, ctx.avoid_karana_names)
     night_blocks = _night_choghadiya_blocks(day, next_day)
     nishita = _nishita_window(day, next_day)
-    run = _slot_evaluation(day, rules, bad, ctx, engine)
+    run = _slot_evaluation(rules, bad, ctx, engine)
 
     # The 15 named night muhurtas (sunset->next sunrise /15). Same model as
     # day_slots: hard-window exclude, dominant night-choghadiya, muhurta

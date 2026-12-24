@@ -31,23 +31,7 @@ def test_frontend_quality_tools_and_runner_are_exactly_pinned():
 def test_eslint_suppressions_are_an_exact_reviewed_baseline():
     suppressions = json.loads((ROOT / "eslint-suppressions.json").read_text())
 
-    assert suppressions == {
-        ".vitepress/config.ts": {
-            "@typescript-eslint/no-explicit-any": {"count": 14},
-        },
-        "src/__tests__/gochara-interpretation-evidence.test.ts": {
-            "@typescript-eslint/ban-ts-comment": {"count": 1},
-        },
-        "src/__tests__/today-festival-next.test.ts": {
-            "@typescript-eslint/ban-ts-comment": {"count": 1},
-        },
-        "src/__tests__/today-request-order.test.ts": {
-            "@typescript-eslint/ban-ts-comment": {"count": 1},
-        },
-        "src/muhurta-scorer.ts": {
-            "@typescript-eslint/no-explicit-any": {"count": 2},
-        },
-    }
+    assert suppressions == {}
 
 
 def test_coverage_boundary_is_full_source_and_uses_absolute_caps():

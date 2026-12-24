@@ -12,7 +12,7 @@ def test_navigation_uses_decorative_vectors_and_keyboard_focus(docs_server, brow
     try:
         page.goto(docs_server, wait_until="domcontentloaded")
         icons = page.locator(".sidebar-icon")
-        assert icons.count() == 7
+        assert icons.count() == 8
         for icon in icons.all():
             assert icon.locator("..").get_attribute("aria-hidden") == "true"
             assert (

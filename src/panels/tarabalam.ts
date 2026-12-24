@@ -254,6 +254,10 @@ export function initTarabalamPanel(todayISO) {
   inpEl('tb-to').value =
     `${t2.getFullYear()}-${String(t2.getMonth() + 1).padStart(2, '0')}-${String(t2.getDate()).padStart(2, '0')}`;
   for (const id of ['tb-from', 'tb-to']) {
-    inpEl(id).addEventListener('change', () => invalidateMuhurtaSearch());
+    inpEl(id).addEventListener('change', () => {
+      inpEl('tb-from').removeAttribute('aria-invalid');
+      inpEl('tb-to').removeAttribute('aria-invalid');
+      invalidateMuhurtaSearch();
+    });
   }
 }

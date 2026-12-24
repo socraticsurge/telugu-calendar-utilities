@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { usePanelFixture, type PanelFixture } from './muhurta-profile/fixtures';
 
 let panel: PanelFixture['panel'];
@@ -353,6 +353,119 @@ describe('Muhurtam result presentation and share privacy', () => {
       'Siddhi Yoga (+1)',
       'Thursday favoured (+1)',
     ]);
+  });
+
+  function sampleScreenedKarnavedhaResult() {
+    return {
+      activity: 'karnavedha',
+      context: { cityLabel: 'Hyderabad', fromIso: '2026-08-29', toIso: '2026-08-30' },
+      roleProfile: { name: 'Child' },
+      droppedDays: [{
+        date: '2026-08-30',
+        reason: 'Daylight transition',
+        daylightOutcomes: [{ label: 'Single daylight Tithi', status: 'fail', evidence: ['Split Tithi'] }],
+      }],
+      droppedPersonalRules: [{ label: 'Janma star excluded', count: 1 }],
+      chartEnrichment: {
+        state: 'screened',
+        message: 'Screened all candidates.',
+        screenedCount: 2,
+        candidateLimitReached: false,
+        boundaryReviewCount: 0,
+        reviewGatedCount: 1,
+        qualificationCappedCount: 1,
+        overlappingDispositionCount: 1,
+        chartRemovedCount: 1,
+        chartRemovedRules: [{ label: '8th house occupied', count: 1, evidence: ['Kuja in 8th'] }],
+        engine: { name: 'Drik', version: '1.0', ayanamsha: 'Lahiri', ephemeris: 'SE', nodeConvention: 'Mean' },
+      },
+      top: [{
+        d: new Date(2026, 7, 29),
+        s0: 480,
+        e0: 528,
+        score: 8,
+        tier: 'Good',
+        dayCtx: {
+          tithi: 'Shukla Panchami',
+          nakshatra: 'Rohini',
+          yoga: 'Shubha',
+          sunrise: '6:00am',
+          abhijit: '11:50am–12:38pm',
+          rahu: '9:00am–10:30am',
+          auspicious: [{ name: 'Amrita Kalam', ranges: ['10:40am–12:10pm'] }],
+          avoid: [{ name: 'Varjyam', ranges: ['2:00pm–3:30pm'] }],
+        },
+        chartScreening: {
+          needsReview: true,
+          qualificationFailed: true,
+          boundaryConventionUncertain: false,
+          stable: true,
+          outcomes: [{
+            label: '8th house vacant',
+            effect: 'qualify',
+            status: 'unknown',
+            evidence: ['Boundary guard'],
+            sourceClaim: 'muhurta.karnavedha',
+            sourceLocator: 'B. V. Raman p. 29',
+            decisionPolicyClaim: 'policy.v1',
+            conventionId: 'whole-sign-v1',
+            conventionLabel: 'Whole Sign',
+            formula: 'H(8) vacant',
+            methodClaims: ['method.v1'],
+          }],
+        },
+        reasonGroups: {
+          slot_quality: ['Amrit choghadiya (+3)'],
+          day_quality: ['Sarvartha Siddhi Yoga (+2)'],
+          group_fit: ['Tarabalam favourable (+1)'],
+          activity_match: ['Rohini admitted'],
+          day_source_outcomes: [{
+            label: 'Single daylight Nakshatra',
+            status: 'pass',
+            evidence: ['Rohini all day'],
+            sourceLocator: 'B. V. Raman p. 29',
+            sourceClaim: 'muhurta.karnavedha',
+            policyId: 'karnavedha.daylight.v1',
+            decisionPolicyClaim: 'policy.v1',
+          }],
+          personal_outcomes: [{
+            label: 'Personal star check',
+            effect: 'qualify',
+            status: 'unknown',
+            sourceClaim: 'muhurta.karnavedha',
+            sourceLocator: 'B. V. Raman p. 29',
+          }],
+          personal_source: ['Pending verification'],
+          chart_remainder: ['Check practitioner discretion'],
+          notes: ['Siddhi rectifies tara dosha'],
+        },
+      }],
+    };
+  }
+
+  test('renders populated Muhurtam cards, provenance details, and WhatsApp share lines', async () => {
+    document.body.innerHTML = '<div id="mu-result"></div><div id="mu-result-announcement"></div>';
+    const statePath = '../panels/muhurta-result-state';
+    const presPath = '../panels/muhurta-presentation';
+    const resultState = await import(/* @vite-ignore */ statePath) as {
+      setMuhurtaResult(value: unknown): void;
+      clearMuhurtaResult(): void;
+    };
+    const presentation = await import(/* @vite-ignore */ presPath) as {
+      renderMuhurta(): void;
+      shareMuhurtaOnWhatsApp(): void;
+    };
+    resultState.setMuhurtaResult(sampleScreenedKarnavedhaResult());
+
+    presentation.renderMuhurta();
+    const rendered = document.getElementById('mu-result')!;
+    expect(rendered.textContent).toContain('Computed chart checks');
+    expect(rendered.textContent).toContain('Computed daylight checks');
+
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
+    presentation.shareMuhurtaOnWhatsApp();
+    expect(openSpy).toHaveBeenCalledOnce();
+    resultState.clearMuhurtaResult();
   });
 
 });

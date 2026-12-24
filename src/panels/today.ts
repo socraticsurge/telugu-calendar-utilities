@@ -32,13 +32,20 @@ const EKADASHI_NAMES = {
   Phalguna:   { Shukla: 'Amalaki',     Krishna: 'Papamochani' },
 };
 
+function adhikaEkadashiName(paksham) {
+  return paksham === 'Shukla' ? 'Padmini' : 'Parama';
+}
+
+function isVaikuntaEkadashi(paksham, solarSign) {
+  return paksham === 'Shukla' && solarSign === 'Dhanu';
+}
+
 function ekadashiName(maasam, paksham, solarSign) {
   if (!maasam || !paksham) return null;
-  if (maasam.startsWith('Adhika')) return paksham === 'Shukla' ? 'Padmini' : 'Parama';
-  const name = EKADASHI_NAMES[maasam.replace(/^Nija /, '')]?.[paksham];
-  if (!name) return null;
+  if (maasam.startsWith('Adhika')) return adhikaEkadashiName(paksham);
+  const name = EKADASHI_NAMES[maasam.replace(/^Nija /, '')]?.[paksham] ?? null;
   // Vaikunta (Mukkoti) Ekadashi is the Shukla Ekadashi of Dhanurmasa.
-  if (paksham === 'Shukla' && solarSign === 'Dhanu') return `${name} (Vaikunta)`;
+  if (name && isVaikuntaEkadashi(paksham, solarSign)) return `${name} (Vaikunta)`;
   return name;
 }
 
@@ -210,13 +217,63 @@ function lagnaCell(seg) {
 // (Removed: site/classical palette toggle. Classical-only now —
 // see the CSS block above for the rationale.)
 
+let _defaultDateVal = null;
 let _tpDateVal = null;
+const WIRED_TODAY_ROOTS = new WeakSet<HTMLElement>();
+
+function localTodayIso() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+function isValidIsoDate(value): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const parsed = new Date(year, month - 1, day);
+  return [
+    parsed.getFullYear() === year,
+    parsed.getMonth() === month - 1,
+    parsed.getDate() === day,
+  ].every(Boolean);
+}
+
+function fallbackTodayIso() {
+  return isValidIsoDate(_defaultDateVal) ? _defaultDateVal : localTodayIso();
+}
+
+function activeIsoDate() {
+  return isValidIsoDate(_tpDateVal) ? _tpDateVal : fallbackTodayIso();
+}
+
 function selectedDate() {
-  return _tpDateVal ? new Date(_tpDateVal + 'T00:00:00') : new Date();
+  return new Date(activeIsoDate() + 'T00:00:00');
 }
 
 function formatToday() {
   return selectedDate().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+function stampToIso(stamp: string) {
+  return `${stamp.slice(0, 4)}-${stamp.slice(4, 6)}-${stamp.slice(6, 8)}`;
+}
+
+function feedDateBounds(events) {
+  const stamps = Array.from(events?.keys() ?? [], String)
+    .filter(key => /^\d{8}$/.test(key))
+    .sort((left, right) => left.localeCompare(right));
+  const last = stamps.at(-1);
+  if (!last) return null;
+  return { min: stampToIso(stamps[0]), max: stampToIso(last) };
+}
+
+function renderDatePicker(isoDate: string, bounds: { min: string; max: string } | null) {
+  const minAttr = bounds ? ` min="${htmlEsc(bounds.min)}"` : '';
+  const maxAttr = bounds ? ` max="${htmlEsc(bounds.max)}"` : '';
+  return '<span class="tp-date-picker" title="Change date">'
+    + '<label class="sr-only" for="tp-date-input">Change date</label>'
+    + `<input type="date" id="tp-date-input" class="tp-date-input" value="${htmlEsc(isoDate)}"${minAttr}${maxAttr}>`
+    + '<span class="tp-date-picker__trigger" aria-hidden="true">📅</span>'
+    + '</span>';
 }
 
 const KARANA_RANGE_PATTERN = new RegExp(String.raw`${TIME_PART}\s*[–-]\s*${TIME_PART}$`);
@@ -235,7 +292,7 @@ function parseKaranaRange(value) {
 
 function eclipseChip(e) {
   const emoji = e.kind === 'Solar' ? '🌒' : '🌕';
-  let txt = `${emoji} ${e.kind} Eclipse (${e.subtype}) — ${e.visible ? 'visible here' : 'not visible here'}`;
+  let txt = `${emoji} ${htmlEsc(e.kind)} Eclipse (${htmlEsc(e.subtype)}) — ${e.visible ? 'visible here' : 'not visible here'}`;
   if (e.visible && e.window) txt += ` · ${fmtRange(e.window.start, e.window.end)}`;
   if (e.visible && e.sutak) txt += ` · Sutak ${fmtRange(e.sutak.start, e.sutak.end)}`;
   return `<span class="special-chip">${txt}</span>`;
@@ -250,9 +307,9 @@ function specialBadge(summary) {
 function renderFlagStrip(data, summary) {
   const specialChips = data.special
     .filter(s => !(data.eclipse && s.includes('Eclipse')))
-    .map(s => `<span class="special-chip">${chipEmoji(s, summary)} ${specialLabel(s, data)}</span>`);
+    .map(s => `<span class="special-chip">${chipEmoji(s, summary)} ${htmlEsc(specialLabel(s, data))}</span>`);
   const eclipseChips = data.eclipse ? [eclipseChip(data.eclipse)] : [];
-  const yogaChips = data.yogas.map(y => `<span class="yoga-chip">✨ ${y}</span>`);
+  const yogaChips = data.yogas.map(y => `<span class="yoga-chip">✨ ${htmlEsc(y)}</span>`);
   const flags = [...specialChips, ...eclipseChips, ...yogaChips].join('');
   return flags ? `<div class="flag-strip">${flags}</div>` : '';
 }
@@ -266,15 +323,15 @@ function namedTithi(data) {
 
 function angaTile(label, kind, entry) {
   if (!entry) return '';
-  return `<div class="anga-cell" data-kind="${kind}"><div class="anga-label">${label}</div><div class="anga-name">${entry.name}</div><div class="anga-time">${fmtRange(entry.start, entry.end, undefined, entry.sflag, entry.eflag)}</div></div>`;
+  return `<div class="anga-cell" data-kind="${htmlEsc(kind)}"><div class="anga-label">${htmlEsc(label)}</div><div class="anga-name">${htmlEsc(entry.name)}</div><div class="anga-time">${fmtRange(entry.start, entry.end, undefined, entry.sflag, entry.eflag)}</div></div>`;
 }
 
 function karanaTile(karana) {
   if (!karana) return '';
   const rows = karana.split('/').map(value => value.trim()).map(value => {
     const range = parseKaranaRange(value);
-    if (!range) return `<div class="anga-time">${value}</div>`;
-    return `<div class="anga-time"><b>${range.name}</b> ${fmtRange(range.start, range.end, '–', range.sflag, range.eflag)}</div>`;
+    if (!range) return `<div class="anga-time">${htmlEsc(value)}</div>`;
+    return `<div class="anga-time"><b>${htmlEsc(range.name)}</b> ${fmtRange(range.start, range.end, '–', range.sflag, range.eflag)}</div>`;
   }).join('');
   return `<div class="anga-cell" data-kind="karana"><div class="anga-label">Karana</div>${rows}</div>`;
 }
@@ -290,14 +347,18 @@ function renderAngaGrid(data) {
 }
 
 function renderMetaLines(data) {
-  if (!data.samvatsara) return `<div class="meta">${data.meta}</div>`;
-  const season = data.ayanam ? ` · ${data.ayanam} · ${data.rituvu} Rituvu` : '';
-  return `<div class="meta">${data.samvatsara} Nama Samvatsara${season}</div>
-       <div class="meta">${data.maasam} Maasam · ${data.paksham} Paksham · ${data.vaaram}</div>`;
+  if (!data.samvatsara) return `<div class="meta">${htmlEsc(data.meta)}</div>`;
+  const season = data.ayanam ? ` · ${htmlEsc(data.ayanam)} · ${htmlEsc(data.rituvu)} Rituvu` : '';
+  return `<div class="meta">${htmlEsc(data.samvatsara)} Nama Samvatsara${season}</div>
+       <div class="meta">${htmlEsc(data.maasam)} Maasam · ${htmlEsc(data.paksham)} Paksham · ${htmlEsc(data.vaaram)}</div>`;
+}
+
+function hasSkyTimings(data) {
+  return [data.sunrise, data.sunset, data.moonrise, data.moonset].some(Boolean);
 }
 
 function renderSkyCycle(data) {
-  if (!(data.sunrise || data.sunset || data.moonrise || data.moonset)) return '';
+  if (!hasSkyTimings(data)) return '';
   const skyValue = value => value ? fmtT(value) : '—';
   return `<div class="day-cycle" aria-label="Sun and Moon timings">
          <div class="day-cycle-group day-cycle-sun">
@@ -332,7 +393,7 @@ function groupWindows(list) {
 
 function windowCell(entry, className) {
   const times = entry.times.map(time => `<div class="chog-time">${time}</div>`).join('');
-  return `<div class="chog-cell ${className}"><div class="chog-name">${entry.name}</div>${times}</div>`;
+  return `<div class="chog-cell ${className}"><div class="chog-name">${htmlEsc(entry.name)}</div>${times}</div>`;
 }
 
 function windowStrip(list, title, className, stripClass = '') {
@@ -356,7 +417,11 @@ function nextSunrise(events) {
 function choghadiyaCell(entry) {
   const good = new Set(['Amrit', 'Shubh', 'Labh', 'Char']).has(entry.name);
   const className = good ? 'good' : 'bad';
-  return `<div class="chog-cell ${className}"><div class="chog-name">${entry.name}</div><div class="chog-time">${fmtRange(entry.start, entry.end, '–<wbr>')}</div></div>`;
+  return `<div class="chog-cell ${className}"><div class="chog-name">${htmlEsc(entry.name)}</div><div class="chog-time">${fmtRange(entry.start, entry.end, '–<wbr>')}</div></div>`;
+}
+
+function shouldComputeNightChoghadiya(night, data, tomorrowSr, events) {
+  return [!night.length, data.sunset, tomorrowSr, events].every(Boolean);
 }
 
 function renderChoghadiya(data, events, tomorrowSr, atSunrise) {
@@ -366,7 +431,7 @@ function renderChoghadiya(data, events, tomorrowSr, atSunrise) {
     dayHtml = `<div class="tile-strip"><div class="strip-title">🕐 Choghadiya — day in 8 blocks</div><div class="chog-grid">${data.choghadiya.map(choghadiyaCell).join('')}</div></div>`;
   }
   let night = data.nightChoghadiya;
-  if (!night.length && data.sunset && tomorrowSr && events) {
+  if (shouldComputeNightChoghadiya(night, data, tomorrowSr, events)) {
     night = nightChoghadiya(selectedDate().getDay(), data.sunset, tomorrowSr);
   }
   const nightHtml = night.length
@@ -376,7 +441,7 @@ function renderChoghadiya(data, events, tomorrowSr, atSunrise) {
 }
 
 function renderHoras(data, tomorrowSr, atSunrise) {
-  if (!(data.sunrise && data.sunset && tomorrowSr)) return '';
+  if (![data.sunrise, data.sunset, tomorrowSr].every(Boolean)) return '';
   const horas = computeHoras(selectedDate().getDay(), data.sunrise, data.sunset, tomorrowSr);
   if (horas.day.length) atSunrise.push(`${horas.day[0].lord} Hora`);
   const nightFlagged = markFirstMidnightCrossing(horas.night, data.sunset);
@@ -386,8 +451,7 @@ function renderHoras(data, tomorrowSr, atSunrise) {
 }
 
 function selectedIsoDate() {
-  const date = selectedDate();
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  return activeIsoDate();
 }
 
 function lagnaPlaceholder(isoDate, renderSequence) {
@@ -435,23 +499,35 @@ function renderLagnaResult(data, isoDate) {
   ribbon.replaceChildren(note);
 }
 
-function loadLagnaRibbon(city, isoDate, renderSequence, renderKey) {
+interface PreviewRenderContext {
+  events: Map<string, { summary: string; description: string }>;
+  renderSequence: number;
+  renderKey: string;
+}
+
+function isActiveLagnaStrip(isoDate: string, context: PreviewRenderContext) {
+  const strip = document.getElementById('lagna-strip');
+  return [
+    Boolean(document.getElementById('lagna-ribbon')),
+    strip?.dataset.iso === isoDate,
+    strip?.dataset.renderSequence === String(context.renderSequence),
+    currentPreviewKey() === context.renderKey,
+  ].every(Boolean);
+}
+
+function loadLagnaRibbon(city, isoDate: string, context: PreviewRenderContext) {
   if (!city) return;
   void loadLagna(city).then(data => {
-    const strip = document.getElementById('lagna-strip');
-    if (
-      !document.getElementById('lagna-ribbon')
-      || strip?.dataset.iso !== isoDate
-      || strip.dataset.renderSequence !== String(renderSequence)
-      || currentPreviewKey() !== renderKey
-    ) return;
+    if (!isActiveLagnaStrip(isoDate, context)) return;
     renderLagnaResult(data, isoDate);
   });
 }
 
-function renderPreview(container, event, events, renderSequence, renderKey) {
+function renderPreview(container, event, context: PreviewRenderContext) {
+  const { events, renderSequence } = context;
   const data = calendarEventDay(event);
   const isoDate = selectedIsoDate();
+  const bounds = feedDateBounds(events);
   const special = specialBadge(event.summary);
   const metaLines = renderMetaLines(data);
   const skyCycle = renderSkyCycle(data);
@@ -467,7 +543,7 @@ function renderPreview(container, event, events, renderSequence, renderKey) {
                 title="Share this day's panchangam on WhatsApp" aria-label="Share on WhatsApp">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.46 15.1L2 22l5.05-1.55A9.9 9.9 0 1 0 12.04 2zm0 18.1a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3 .92.93-2.92-.2-.3a8.2 8.2 0 1 1 6.75 3.63zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.13-.17.24-.64.8-.78.96-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.35-2.93c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.42-.55-.43h-.47c-.16 0-.43.06-.65.3-.22.25-.85.84-.85 2.04 0 1.2.88 2.36 1 2.52.12.16 1.72 2.63 4.17 3.69.58.25 1.04.4 1.4.51.58.19 1.11.16 1.53.1.47-.07 1.46-.6 1.67-1.18.2-.58.2-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg>
         </button>
-        <div class="date">${formatToday()}${special}<span class="tp-date-picker"><input type="date" class="tp-date-input" value="${_tpDateVal||''}" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border:none;padding:0;" aria-label="Change date"><span class="tp-date-picker__trigger" aria-hidden="true">📅</span></span></div>
+        <div class="date"><span class="tp-date-text">${htmlEsc(formatToday())}${special}</span>${renderDatePicker(isoDate, bounds)}</div>
         ${metaLines}
       </div>
       ${skyCycle}
@@ -478,10 +554,27 @@ function renderPreview(container, event, events, renderSequence, renderKey) {
     </div>
   `;
 
-  loadLagnaRibbon(getSelection().city, isoDate, renderSequence, renderKey);
+  loadLagnaRibbon(getSelection().city, isoDate, context);
 }
 
-// --- Festivals & observances — full calendar year, accordion by month ---
+function renderUnavailableDate(container, events) {
+  const isoDate = selectedIsoDate();
+  const bounds = feedDateBounds(events);
+  const rangeNote = bounds ? ` (available ${htmlEsc(bounds.min)} to ${htmlEsc(bounds.max)})` : '';
+  const resetButton = isoDate !== fallbackTodayIso()
+    ? ' <button type="button" class="tp-date-reset">Back to today</button>'
+    : '';
+  container.innerHTML = `
+    <div class="preview-card">
+      <div class="preview-head">
+        <div class="date"><span class="tp-date-text">${htmlEsc(formatToday())}</span>${renderDatePicker(isoDate, bounds)}</div>
+      </div>
+      <p class="preview-error" role="status">Preview unavailable for this date${rangeNote} — choose another date above or open <a href="#subscribe" data-switch-tool="subscribe">Subscribe</a>.${resetButton}</p>
+    </div>
+  `;
+}
+
+// --- Festivals & observances — current year through feed horizon, accordion by month ---
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -491,28 +584,47 @@ const MONTH_NAMES = [
 function observanceChips(event, data) {
   const special = data.special
     .filter(item => !(data.eclipse && item.includes('Eclipse')))
-    .map(item => `<span class="special-chip">${chipEmoji(item, event.summary)} ${specialLabel(item, data)}</span>`);
+    .map(item => `<span class="special-chip">${chipEmoji(item, event.summary)} ${htmlEsc(specialLabel(item, data))}</span>`);
   const eclipse = data.eclipse ? [eclipseChip(data.eclipse)] : [];
   return [...special, ...eclipse].join('');
 }
 
-function observanceEntry(events, date, today, year) {
-  const event = events.get(stampOf(date));
-  if (!event || !(event.summary.includes('⚡') || event.summary.includes('🪔'))) return null;
-  const chips = observanceChips(event, calendarEventDay(event));
-  if (!chips) return null;
-  const month = date.getMonth();
-  const isToday = date.getTime() === today.getTime();
-  const rowClasses = [
+function isObservanceEvent(event): boolean {
+  if (!event) return false;
+  return event.summary.includes('⚡') || event.summary.includes('🪔');
+}
+
+function observanceRowClasses(summary: string, isToday: boolean): string {
+  return [
     'upcoming-row',
-    ...(event.summary.includes('🪔') ? ['upcoming-festival'] : []),
+    ...(summary.includes('🪔') ? ['upcoming-festival'] : []),
     ...(isToday ? ['upcoming-today'] : []),
   ].join(' ');
+}
+
+function observanceNextTitle(
+  entryYear: number,
+  todayYear: number,
+  label: string,
+): string {
+  return entryYear === todayYear ? label : `${label}, ${entryYear}`;
+}
+
+function observanceEntry(events, date, today, todayYear) {
+  const event = events.get(stampOf(date));
+  if (!isObservanceEvent(event)) return null;
+  const chips = observanceChips(event, calendarEventDay(event));
+  if (!chips) return null;
+  const entryYear = date.getFullYear();
+  const month = date.getMonth();
+  const isToday = date.getTime() === today.getTime();
+  const rowClasses = observanceRowClasses(event.summary, isToday);
   const weekday = date.toLocaleDateString('en-US', { weekday: 'short' });
   const day = date.getDate();
   const monthAbbr = MONTH_NAMES[month].slice(0, 3);
   const todayBadge = isToday ? '<span class="upcoming-today-badge">today</span>' : '';
-  const isoDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  const isoDate = `${entryYear}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  const nextTitle = observanceNextTitle(entryYear, todayYear, `${weekday}, ${monthAbbr} ${day}`);
   const row = `<div class="${rowClasses}">
             <span class="upcoming-date"><span class="dow">${weekday}</span> ${monthAbbr} ${day}${todayBadge}</span>
             <span class="upcoming-chips">${chips}</span>
@@ -520,25 +632,34 @@ function observanceEntry(events, date, today, year) {
   const next = `<section class="upcoming-next" aria-labelledby="upcoming-next-title">
             <div class="upcoming-next-copy">
               <p class="upcoming-next-kicker">Next observance</p>
-              <h3 id="upcoming-next-title">${weekday}, ${monthAbbr} ${day}</h3>
+              <h3 id="upcoming-next-title">${nextTitle}</h3>
               <div class="upcoming-chips">${chips}</div>
             </div>
             <button class="upcoming-next-action" onclick="switchTool('today'); openFestivalDate('${isoDate}')">View Panchangam</button>
           </section>`;
-  return { month, row, next };
+  return { year: entryYear, month, row, next };
 }
 
-function collectObservances(events, today, year) {
-  const buckets: Map<number, string[]> = new Map();
+function observanceScanEnd(events, todayYear: number) {
+  const yearEnd = new Date(todayYear, 11, 31);
+  const bounds = feedDateBounds(events);
+  if (!bounds) return yearEnd;
+  const feedEnd = new Date(bounds.max + 'T00:00:00');
+  return feedEnd > yearEnd ? feedEnd : yearEnd;
+}
+
+function collectObservances(events, today, todayYear) {
+  const buckets: Map<string, { year: number; month: number; rows: string[] }> = new Map();
   let nextObservance = '';
-  const date = new Date(year, 0, 1);
-  const yearEnd = new Date(year, 11, 31);
-  while (date <= yearEnd) {
-    const entry = observanceEntry(events, date, today, year);
+  const date = new Date(todayYear, 0, 1);
+  const scanEnd = observanceScanEnd(events, todayYear);
+  while (date <= scanEnd) {
+    const entry = observanceEntry(events, date, today, todayYear);
     if (entry) {
-      const rows = buckets.get(entry.month);
-      if (rows) rows.push(entry.row);
-      else buckets.set(entry.month, [entry.row]);
+      const bucketKey = `${entry.year}-${String(entry.month).padStart(2, '0')}`;
+      const bucket = buckets.get(bucketKey);
+      if (bucket) bucket.rows.push(entry.row);
+      else buckets.set(bucketKey, { year: entry.year, month: entry.month, rows: [entry.row] });
       if (!nextObservance && date >= today) nextObservance = entry.next;
     }
     date.setDate(date.getDate() + 1);
@@ -546,10 +667,10 @@ function collectObservances(events, today, year) {
   return { buckets, nextObservance };
 }
 
-function renderObservanceMonths(buckets, currentMonth, year) {
+function renderObservanceMonths(buckets, currentMonth, todayYear) {
   let html = '';
-  for (const [month, rows] of buckets) {
-    const isOpen = month === currentMonth;
+  for (const { year, month, rows } of buckets.values()) {
+    const isOpen = year === todayYear && month === currentMonth;
     html += `<div class="upcoming-month${isOpen ? ' open' : ''}">
       <button class="upcoming-month-header" onclick="toggleFestivalMonth(this)" aria-expanded="${isOpen}">
         <span>${MONTH_NAMES[month]} ${year}</span>
@@ -565,6 +686,7 @@ function renderObservanceMonths(buckets, currentMonth, year) {
 
 function renderUpcoming(events) {
   const container = document.getElementById('upcoming-result');
+  if (!container) return;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const year = today.getFullYear();
@@ -583,11 +705,19 @@ function toggleFestivalMonth(btn) {
   btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
 }
 
-function openFestivalDate(isoDate) {
-  _tpDateVal = isoDate;
-  const input = document.querySelector('input.tp-date-input') as HTMLInputElement | null;
-  if (input) input.value = isoDate;
+function applyDateSelection(isoDate) {
+  _tpDateVal = isValidIsoDate(isoDate) ? isoDate : fallbackTodayIso();
+  if (LAST_EVENTS && LAST_EVENTS_KEY === currentFeedKey()) {
+    PREVIEW_REQUEST_SEQUENCE += 1;
+    document.getElementById('tp-result')?.setAttribute('aria-busy', 'false');
+    renderTodayCard();
+    return;
+  }
   void loadPreview();
+}
+
+function openFestivalDate(isoDate) {
+  applyDateSelection(isoDate);
 }
 
 let LAST_EVENTS = null;
@@ -601,20 +731,28 @@ function currentFeedKey() {
 }
 
 function currentPreviewKey() {
-  return `${currentFeedKey()}|${_tpDateVal || ''}`;
+  return `${currentFeedKey()}|${activeIsoDate()}`;
+}
+
+function renderTodayCard() {
+  if (!LAST_EVENTS || LAST_EVENTS_KEY !== currentFeedKey()) return;
+  const container = document.getElementById('tp-result');
+  if (!container) return;
+  const event = LAST_EVENTS.get(stampOf(selectedDate()));
+  if (event) {
+    renderPreview(container, event, {
+      events: LAST_EVENTS,
+      renderSequence: ++PREVIEW_RENDER_SEQUENCE,
+      renderKey: currentPreviewKey(),
+    });
+  } else {
+    renderUnavailableDate(container, LAST_EVENTS);
+  }
 }
 
 function renderAll() {
   if (!LAST_EVENTS || LAST_EVENTS_KEY !== currentFeedKey()) return;
-  const container = document.getElementById('tp-result');
-  const event = LAST_EVENTS.get(stampOf(selectedDate()));
-  if (event) {
-    const renderSequence = ++PREVIEW_RENDER_SEQUENCE;
-    const renderKey = currentPreviewKey();
-    renderPreview(container, event, LAST_EVENTS, renderSequence, renderKey);
-  } else {
-    container.innerHTML = '<p class="preview-error" role="status">Preview unavailable for this date — try the subscription link below.</p>';
-  }
+  renderTodayCard();
   renderUpcoming(LAST_EVENTS);
 }
 (window as Window & { renderAll?: typeof renderAll }).renderAll = renderAll;
@@ -644,8 +782,8 @@ async function loadPreview() {
     console.error('loadPreview failed:', e);
     LAST_EVENTS = null;
     LAST_EVENTS_KEY = null;
-    document.getElementById('tp-result').innerHTML = '<p class="preview-error" role="status">Preview unavailable — try the subscription link below.</p>';
-    upcoming.innerHTML = '<p class="preview-error" role="status">Unavailable — try the subscription link below.</p>';
+    document.getElementById('tp-result').innerHTML = '<p class="preview-error" role="status">Preview unavailable — check your connection or open Subscribe for calendar feeds.</p>';
+    upcoming.innerHTML = '<p class="preview-error" role="status">Unavailable — check your connection or open Subscribe for calendar feeds.</p>';
   } finally {
     if (requestSequence === PREVIEW_REQUEST_SEQUENCE && requestKey === currentPreviewKey()) {
       result.setAttribute('aria-busy', 'false');
@@ -752,11 +890,58 @@ export function getLoadedEvents() {
   return LAST_EVENTS_KEY === currentFeedKey() ? LAST_EVENTS : null;
 }
 
+function openNativeDatePicker(input: HTMLInputElement | null) {
+  const picker = input as (HTMLInputElement & { showPicker?: () => void }) | null;
+  if (typeof picker?.showPicker !== 'function') return;
+  try { picker.showPicker(); } catch { /* ignore gesture or open state errors */ }
+}
+
+function handleTodayDateChange(event: Event) {
+  const target = event.target as HTMLInputElement | null;
+  if (!target?.matches('input.tp-date-input')) return;
+  const nextIso = isValidIsoDate(target.value) ? target.value : fallbackTodayIso();
+  target.value = nextIso;
+  applyDateSelection(nextIso);
+}
+
+function tryFollowToolSwitch(target: Element, event: Event): boolean {
+  const switchLink = target.closest<HTMLElement>('[data-switch-tool]');
+  const destination = switchLink?.dataset.switchTool;
+  if (!destination) return false;
+  const win = window as Window & { switchTool?: (tool: string) => void };
+  if (typeof win.switchTool === 'function') {
+    event.preventDefault();
+    win.switchTool(destination);
+  }
+  return true;
+}
+
+function handleTodayClick(root: HTMLElement, event: Event) {
+  const target = event.target instanceof Element ? event.target : null;
+  if (!target || tryFollowToolSwitch(target, event)) return;
+  if (target.closest('.tp-date-reset')) {
+    applyDateSelection(fallbackTodayIso());
+    root.querySelector<HTMLInputElement>('input.tp-date-input')?.focus();
+    return;
+  }
+  if (target.matches('input.tp-date-input')) {
+    openNativeDatePicker(target as HTMLInputElement);
+    return;
+  }
+  if (target.closest('.preview-head .date') && !target.closest('a, button')) {
+    const input = root.querySelector<HTMLInputElement>('input.tp-date-input');
+    input?.focus();
+    openNativeDatePicker(input);
+  }
+}
+
 /** Wire panel-internal listeners; called once from Init. */
 export function initTodayPanel(todayISO) {
-  _tpDateVal = todayISO;
-  document.getElementById('tp-result').addEventListener('change', function (e) {
-    const tgt = e.target as HTMLInputElement;
-    if (tgt.matches('input.tp-date-input')) { _tpDateVal = tgt.value; void loadPreview(); }
-  });
+  _defaultDateVal = isValidIsoDate(todayISO) ? todayISO : localTodayIso();
+  _tpDateVal = _defaultDateVal;
+  const root = document.getElementById('tp-result');
+  if (!root || WIRED_TODAY_ROOTS.has(root)) return;
+  WIRED_TODAY_ROOTS.add(root);
+  root.addEventListener('change', handleTodayDateChange);
+  root.addEventListener('click', event => handleTodayClick(root, event));
 }

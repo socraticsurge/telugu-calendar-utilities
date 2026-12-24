@@ -220,40 +220,45 @@ export function muChartProvenanceParts(
   };
 }
 
+function muDayWindowListHtml(wins): string {
+  return wins.map(w => `<span class="mu-tim"><b>${w.name}</b> ${w.ranges.join(', ')}</span>`).join('');
+}
+
+function muDayAngaChipsHtml(dc): string {
+  const chips: string[] = [];
+  if (dc.tithi) chips.push(`<span class="mu-angachip">🌙 ${dc.tithi}</span>`);
+  if (dc.nakshatra) chips.push(`<span class="mu-angachip">⭐ ${dc.nakshatra}</span>`);
+  if (dc.yoga) chips.push(`<span class="mu-angachip">🧘 ${dc.yoga} yoga</span>`);
+  return chips.join('\n                ');
+}
+
+function muDaySummaryTimingsHtml(dc): string {
+  const parts: string[] = [];
+  if (dc.sunrise) parts.push(`<span>🌅 Sunrise ${dc.sunrise}</span>`);
+  if (dc.abhijit) parts.push(`<span class="mu-t-aus">✨ Abhijit ${dc.abhijit}</span>`);
+  if (dc.rahu) parts.push(`<span class="mu-t-warn">⛔ Rahu Kalam ${dc.rahu}</span>`);
+  return parts.join('\n                  ');
+}
+
 export function muDayContextHtml(dc): string {
   if (!dc) return '';
-  const winList = wins => wins.map(w => (
-    `<span class="mu-tim"><b>${w.name}</b> ${w.ranges.join(', ')}</span>`
-  )).join('');
-  const tithiHtml = dc.tithi ? `<span class="mu-angachip">🌙 ${dc.tithi}</span>` : '';
-  const nakshatraHtml = dc.nakshatra ? `<span class="mu-angachip">⭐ ${dc.nakshatra}</span>` : '';
-  const yogaHtml = dc.yoga ? `<span class="mu-angachip">🧘 ${dc.yoga} yoga</span>` : '';
-  const sunriseHtml = dc.sunrise ? `<span>🌅 Sunrise ${dc.sunrise}</span>` : '';
-  const abhijitHtml = dc.abhijit ? `<span class="mu-t-aus">✨ Abhijit ${dc.abhijit}</span>` : '';
-  const rahuHtml = dc.rahu ? `<span class="mu-t-warn">⛔ Rahu Kalam ${dc.rahu}</span>` : '';
-  let auspiciousHtml = '';
-  if (dc.auspicious.length) {
-    auspiciousHtml = `<div class="mu-tim-row">
+  const auspiciousHtml = dc.auspicious.length
+    ? `<div class="mu-tim-row">
                     <span class="mu-tim-lbl mu-t-aus">🟢 Auspicious</span>
-                    <span class="mu-tim-wins mu-t-aus">${winList(dc.auspicious)}</span></div>`;
-  }
-  let avoidHtml = '';
-  if (dc.avoid.length) {
-    avoidHtml = `<div class="mu-tim-row">
+                    <span class="mu-tim-wins mu-t-aus">${muDayWindowListHtml(dc.auspicious)}</span></div>`
+    : '';
+  const avoidHtml = dc.avoid.length
+    ? `<div class="mu-tim-row">
                     <span class="mu-tim-lbl mu-t-warn">🔴 Avoid</span>
-                    <span class="mu-tim-wins mu-t-warn">${winList(dc.avoid)}</span></div>`;
-  }
+                    <span class="mu-tim-wins mu-t-warn">${muDayWindowListHtml(dc.avoid)}</span></div>`
+    : '';
   return `<div class="mu-dayctx">
               <div class="mu-anga">
-                ${tithiHtml}
-                ${nakshatraHtml}
-                ${yogaHtml}
+                ${muDayAngaChipsHtml(dc)}
               </div>
               <details class="mu-timings-d">
                 <summary class="mu-timings">
-                  ${sunriseHtml}
-                  ${abhijitHtml}
-                  ${rahuHtml}
+                  ${muDaySummaryTimingsHtml(dc)}
                   <span class="mu-tim-toggle">all timings</span>
                 </summary>
                 <div class="mu-timings-full">
@@ -320,11 +325,9 @@ export function muChartAssessorCanClaimComplete(
   activity: string,
   enrichment: MuChartCompletionState,
 ): boolean {
-  return enrichment.state === 'screened'
-    && !enrichment.candidateLimitReached
-    && enrichment.boundaryReviewCount === 0
-    && enrichment.reviewGatedCount === 0
-    && chartAssessorCompleteFor(activity);
+  if (enrichment.state !== 'screened' || enrichment.candidateLimitReached) return false;
+  if (enrichment.boundaryReviewCount > 0 || enrichment.reviewGatedCount > 0) return false;
+  return chartAssessorCompleteFor(activity);
 }
 
 export function muChartScreeningDisposition(
@@ -394,10 +397,11 @@ function muKarnavedhaScopeDetail(hasScreeningReview: boolean, candidateLimitReac
   return ' · daylight Tithi, daylight Nakshatra and vacant-8th outcomes all resolved';
 }
 
-export function muResultScopeDetail(activity, chartEnrichment, partialAssessor: boolean): string {
-  const hasScreeningReview = Boolean(
-    chartEnrichment?.boundaryReviewCount || chartEnrichment?.reviewGatedCount,
-  );
+function muSpecificActivityScopeDetail(
+  activity: string,
+  chartEnrichment,
+  hasScreeningReview: boolean,
+): string | null {
   if (activity === 'gold') {
     return hasScreeningReview
       ? ' · all four Gold v1 event-specific clauses attempted; unresolved outcomes remain review-gated; the general election-chart baseline is not assessed'
@@ -410,8 +414,22 @@ export function muResultScopeDetail(activity, chartEnrichment, partialAssessor: 
       : completePair[1];
   }
   if (activity === 'karnavedha') {
-    return muKarnavedhaScopeDetail(hasScreeningReview, Boolean(chartEnrichment?.candidateLimitReached));
+    return muKarnavedhaScopeDetail(
+      hasScreeningReview,
+      Boolean(chartEnrichment?.candidateLimitReached),
+    );
   }
+  return null;
+}
+
+export function muResultScopeDetail(activity, chartEnrichment, partialAssessor: boolean): string {
+  const hasScreeningReview = Boolean(
+    chartEnrichment?.boundaryReviewCount || chartEnrichment?.reviewGatedCount,
+  );
+  const specific = muSpecificActivityScopeDetail(
+    activity, chartEnrichment, hasScreeningReview,
+  );
+  if (specific !== null) return specific;
   if (partialAssessor) {
     return ' · event-specific clauses computed; overall assessment remains partial/provisional because the shared baseline is not complete';
   }
@@ -533,159 +551,101 @@ function muAnnounceResult(top, chartEnrichment, chartStatus): void {
   announcement.textContent = `${top.length} slot${muPluralSuffix(top.length)} found. ${chartStatus?.title || 'Search complete'}.${chartCounts}`;
 }
 
-export function renderMuhurta() {
-  const result = getMuhurtaResult();
-  if (!result) return;
-  const box = document.getElementById('mu-result');
-  const {
-    top,
-    chartEnrichment,
-    activity,
-    roleProfile = null,
-    droppedEclipseDays = 0,
-    droppedModeDays = 0,
-    droppedDays = [],
-    droppedPersonalRules = [],
-  } = result;
-  const fmtD = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-  const fmtIso = iso => {
-    const [y, mo, da] = iso.split('-').map(Number);
-    return new Date(y, mo - 1, da).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-  };
-  const droppedHtml = droppedDays.length
-    ? `<details class="mu-dropped"><summary>${droppedDays.length} day${muPluralSuffix(droppedDays.length)} filtered · see why</summary>
-         <ul>${droppedDays.map(dd => `<li><span class="dd-date">${fmtIso(dd.date)}</span> · ${htmlEsc(dd.reason)}${muDroppedOutcomeHtml(dd.daylightOutcomes)}</li>`).join('')}</ul>
-       </details>`
-    : '';
-  const partialAssessor = automatedRulesFor(activity).length > 0
-    && !chartAssessorCompleteFor(activity);
-  const hasManualChartGuidance = muClassifyManualChecks(activity).chart.length > 0
-    || partialAssessor;
-  const sourceScope = (MU_ACTIVITY[activity] as { source_scope?: string })
-    ?.source_scope || null;
-  const partialAssessorDisclosure = muEventSpecificCompletionDisclosure(
-    activity,
-    chartEnrichment,
-  );
-  const scopeDetail = muResultScopeDetail(activity, chartEnrichment, partialAssessor);
-  const chartStatus = muChartStatusFor(
-    activity, chartEnrichment, hasManualChartGuidance, scopeDetail,
-  );
-  const chartStatusHtml = muChartStatusHtml({
-    activity, chartEnrichment, chartStatus, sourceScope, partialAssessorDisclosure,
-  });
-  const roleRequirement = roleForActivity(activity);
-  const roleStatus = muRoleStatus(roleProfile, chartEnrichment);
-  const personalRoleHtml = roleRequirement
-    ? `<div class="mu-personal-role">
-         <strong>${htmlEsc(roleRequirement.label)}</strong>
-         <span>${htmlEsc(roleStatus)}</span>
-       </div>`
-    : '';
-  const personalRemovalCount = chartEnrichment?.personalRemovedCount
-    ?? droppedPersonalRules.reduce((total, rule) => total + rule.count, 0);
-  const personalRemovalHtml = personalRemovalCount
-    ? `<details class="mu-personal-removals">
-         <summary>${personalRemovalCount} candidate slot${muPluralSuffix(personalRemovalCount)} removed by profile-specific source rules</summary>
-         <ul>${droppedPersonalRules.map(rule => `<li>${htmlEsc(rule.label)} · ${rule.count} slot${muPluralSuffix(rule.count)}</li>`).join('')}</ul>
-       </details>`
-    : '';
-  const chartRemovedRules = chartEnrichment?.chartRemovedRules || [];
-  const chartRemovalHtml = chartEnrichment?.chartRemovedCount
-    ? `<details class="mu-chart-removals">
-         <summary>${chartEnrichment.chartRemovedCount} candidate slot${muPluralSuffix(chartEnrichment.chartRemovedCount)} removed by exact event-chart rules</summary>
-         <ul>${chartRemovedRules.map(rule => muChartRemovalRow(rule)).join('')}</ul>
-       </details>`
-    : '';
-  const safetyOverride = muSafetyOverrideFor(activity);
-  const safetyHtml = safetyOverride
-    ? `<aside class="mu-safety-override" role="note">
-         <strong>${muSafetyTitle(activity)}</strong>
-         <span>${htmlEsc(safetyOverride)}</span>
-       </aside>`
-    : '';
-  if (!top.length) {
-    const noSlots = muNoSlotsResultHtml({
-      droppedEclipseDays, droppedModeDays, chartEnrichment,
-      personalRemovalCount, droppedDays, safetyHtml, chartStatusHtml,
-      personalRoleHtml, chartRemovalHtml, personalRemovalHtml, droppedHtml,
-    });
-    box.innerHTML = noSlots.html;
-    const announcement = document.getElementById('mu-result-announcement');
-    if (announcement) announcement.textContent = noSlots.message;
-    return;
-  }
-  const share = `<button class="wa-share-mini" style="position:static;width:28px;height:28px;flex:none;margin-left:auto;" title="Share these slots on WhatsApp" aria-label="Share on WhatsApp" onclick="shareMuhurtaOnWhatsApp()"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.46 15.1L2 22l5.05-1.55A9.9 9.9 0 1 0 12.04 2zm0 18.1a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3 .92.93-2.92-.2-.3a8.2 8.2 0 1 1 6.75 3.63zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.13-.17.24-.64.8-.78.96-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.35-2.93c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.42-.55-.43h-.47c-.16 0-.43.06-.65.3-.22.25-.85.84-.85 2.04 0 1.2.88 2.36 1 2.52.12.16 1.72 2.63 4.17 3.69.58.25 1.04.4 1.4.51.58.19 1.11.16 1.53.1.47-.07 1.46-.6 1.67-1.18.2-.58.2-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg></button>`;
-  const muLineClass = (item) => {
-    if (/\(\+\d+\)\s*$/.test(item)) return 'mu-pos';
-    if (/\(-\d+\)\s*$/.test(item)) return 'mu-neg';
-    if (/rectifies/i.test(item)) return 'mu-pos';
-    if (/not rectified|remains a personal caution|puja recommended/i.test(item)) return 'mu-caution';
-    return '';
-  };
-  const muCapitalize = (item) => item.charAt(0).toUpperCase() + item.slice(1);
-  const renderGroup = (label, items, extraClass = '') => {
-    if (!items?.length) return '';
-    const lis = items.map(it => `<li class="${muLineClass(it)}">${htmlEsc(muCapitalize(it))}</li>`).join('');
-    return `<div class="mu-rg ${extraClass}">
+const MU_SHARE_BUTTON_HTML = `<button class="wa-share-mini" style="position:static;width:28px;height:28px;flex:none;margin-left:auto;" title="Share these slots on WhatsApp" aria-label="Share on WhatsApp" onclick="shareMuhurtaOnWhatsApp()"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.46 15.1L2 22l5.05-1.55A9.9 9.9 0 1 0 12.04 2zm0 18.1a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3 .92.93-2.92-.2-.3a8.2 8.2 0 1 1 6.75 3.63zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.13-.17.24-.64.8-.78.96-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.35-2.93c-.25-.43.25-.4.72-1.34.08-.16.04-.3-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.42-.55-.43h-.47c-.16 0-.43.06-.65.3-.22.25-.85.84-.85 2.04 0 1.2.88 2.36 1 2.52.12.16 1.72 2.63 4.17 3.69.58.25 1.04.4 1.4.51.58.19 1.11.16 1.53.1.47-.07 1.46-.6 1.67-1.18.2-.58.2-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg></button>`;
+
+function muFmtShortDate(d: Date): string {
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+function muFmtIsoShortDate(iso: string): string {
+  const [y, mo, da] = iso.split('-').map(Number);
+  return muFmtShortDate(new Date(y, mo - 1, da));
+}
+
+function muLineClass(item: string): string {
+  if (/\(\+\d+\)\s*$/.test(item)) return 'mu-pos';
+  if (/\(-\d+\)\s*$/.test(item)) return 'mu-neg';
+  if (/rectifies/i.test(item)) return 'mu-pos';
+  if (/not rectified|remains a personal caution|puja recommended/i.test(item)) return 'mu-caution';
+  return '';
+}
+
+function muCapitalize(item: string): string {
+  return item.charAt(0).toUpperCase() + item.slice(1);
+}
+
+function muRenderReasonGroup(label: string, items: string[] | undefined, extraClass = ''): string {
+  if (!items?.length) return '';
+  const lis = items.map(it => `<li class="${muLineClass(it)}">${htmlEsc(muCapitalize(it))}</li>`).join('');
+  return `<div class="mu-rg ${extraClass}">
               <span class="mu-rg-label">${htmlEsc(label)}</span>
               <ul class="mu-rg-items">${lis}</ul>
             </div>`;
-  };
-  const renderChartValidation = items => {
-    if (!items?.length) return '';
-    const lis = items.map(it => `<li>${htmlEsc(muCapitalize(it))}</li>`).join('');
-    return `<div class="mu-rg mu-rg-validation">
+}
+
+function muRenderChartValidationGroup(items: string[] | undefined): string {
+  if (!items?.length) return '';
+  const lis = items.map(it => `<li>${htmlEsc(muCapitalize(it))}</li>`).join('');
+  return `<div class="mu-rg mu-rg-validation">
               <span class="mu-rg-label">Still needs practitioner review</span>
               <div class="mu-rg-content">
                 <p>The source also gives broader chart guidance that is not a complete deterministic algorithm. Automated clauses appear above; a practitioner must interpret what remains:</p>
                 <ul class="mu-rg-items">${lis}</ul>
               </div>
             </div>`;
-  };
-  const renderComputedChart = screening => {
-    if (!screening?.outcomes?.length) return '';
-    const lis = screening.outcomes.map(outcome => {
-      const label = muChartOutcomeLabel(outcome);
-      const evidence = Array.isArray(outcome.evidence) && outcome.evidence.length
-        ? `<small>Observed: ${htmlEsc(outcome.evidence.join(' '))}</small>`
-        : '';
-      return `<li class="mu-chart-rule mu-chart-rule--${outcome.effect} mu-chart-rule--${outcome.status}">
+}
+
+function muExtractScreeningProvenance(outcomes) {
+  const sourceReferences = Array.from(new Map<string, { claim: string; locator: string }>(
+    outcomes.map(outcome => [
+      outcome.sourceClaim,
+      { claim: outcome.sourceClaim, locator: outcome.sourceLocator },
+    ]),
+  ).values());
+  const decisionPolicies = [...new Set(
+    outcomes
+      .map(outcome => outcome.decisionPolicyClaim)
+      .filter((claim): claim is string => !!claim),
+  )];
+  const conventions = Array.from(new Map<string, {
+    id: string; label: string; formula: string; claims: string[];
+  }>(outcomes
+    .filter(outcome => outcome.conventionId)
+    .map(outcome => [outcome.conventionId, {
+      id: outcome.conventionId,
+      label: outcome.conventionLabel || outcome.conventionId,
+      formula: outcome.formula || '',
+      claims: outcome.methodClaims || [],
+    }])).values());
+  return { sourceReferences, decisionPolicies, conventions };
+}
+
+function muRenderChartOutcomeItem(outcome): string {
+  const label = muChartOutcomeLabel(outcome);
+  const evidence = Array.isArray(outcome.evidence) && outcome.evidence.length
+    ? `<small>Observed: ${htmlEsc(outcome.evidence.join(' '))}</small>`
+    : '';
+  return `<li class="mu-chart-rule mu-chart-rule--${outcome.effect} mu-chart-rule--${outcome.status}">
                 <span>${htmlEsc(muCapitalize(outcome.label))}</span>
                 <b>${label}</b>
                 ${evidence}
               </li>`;
-    }).join('');
-    const boundary = muChartBoundaryMessage(screening);
-    const sourceReferences = Array.from(new Map<string, { claim: string; locator: string }>(
-      screening.outcomes.map(outcome => [
-        outcome.sourceClaim,
-        { claim: outcome.sourceClaim, locator: outcome.sourceLocator },
-      ]),
-    ).values());
-    const decisionPolicies = [...new Set(
-      screening.outcomes
-        .map(outcome => outcome.decisionPolicyClaim)
-        .filter((claim): claim is string => !!claim),
-    )];
-    const conventions = Array.from(new Map<string, {
-      id: string; label: string; formula: string; claims: string[];
-    }>(screening.outcomes
-      .filter(outcome => outcome.conventionId)
-      .map(outcome => [outcome.conventionId, {
-        id: outcome.conventionId,
-        label: outcome.conventionLabel || outcome.conventionId,
-        formula: outcome.formula || '',
-        claims: outcome.methodClaims || [],
-      }])).values());
-    const {
-      eventSourceSuffix,
-      decisionPolicyHtml,
-      conventionHtml,
-      rankingPolicyClaimsHtml,
-      conventionClaimsHtml,
-    } = muChartProvenanceParts(sourceReferences, decisionPolicies, conventions);
-    return `<section class="mu-rg mu-rg-computed" aria-label="Computed election-chart checks">
+}
+
+function muRenderComputedChartGroup(screening): string {
+  if (!screening?.outcomes?.length) return '';
+  const lis = screening.outcomes.map(muRenderChartOutcomeItem).join('');
+  const boundary = muChartBoundaryMessage(screening);
+  const { sourceReferences, decisionPolicies, conventions } =
+    muExtractScreeningProvenance(screening.outcomes);
+  const {
+    eventSourceSuffix,
+    decisionPolicyHtml,
+    conventionHtml,
+    rankingPolicyClaimsHtml,
+    conventionClaimsHtml,
+  } = muChartProvenanceParts(sourceReferences, decisionPolicies, conventions);
+  return `<section class="mu-rg mu-rg-computed" aria-label="Computed election-chart checks">
               <h4 class="mu-rg-label">Computed chart checks</h4>
               <div class="mu-rg-content">
                 <ul class="mu-rg-items">${lis}</ul>
@@ -704,22 +664,23 @@ export function renderMuhurta() {
                 <p class="mu-rule-reference"><a href="${MU_CHART_METHOD_URL}">Method, formulas, assumptions and exact references</a></p>
               </div>
             </section>`;
-  };
-  const renderComputedDaylight = outcomes => {
-    if (!outcomes?.length) return '';
-    const lis = outcomes.map(outcome => {
-      const label = muDaylightOutcomeLabel(outcome.status);
-      const evidence = Array.isArray(outcome.evidence) && outcome.evidence.length
-        ? `<small>Observed: ${htmlEsc(outcome.evidence.join(' '))}</small>`
-        : '';
-      return `<li class="mu-chart-rule mu-chart-rule--reject mu-chart-rule--${outcome.status}">
+}
+
+function muRenderComputedDaylightGroup(outcomes): string {
+  if (!outcomes?.length) return '';
+  const lis = outcomes.map(outcome => {
+    const label = muDaylightOutcomeLabel(outcome.status);
+    const evidence = Array.isArray(outcome.evidence) && outcome.evidence.length
+      ? `<small>Observed: ${htmlEsc(outcome.evidence.join(' '))}</small>`
+      : '';
+    return `<li class="mu-chart-rule mu-chart-rule--reject mu-chart-rule--${outcome.status}">
                 <span>${htmlEsc(muCapitalize(outcome.label))}</span>
                 <b>${label}</b>
                 ${evidence}
               </li>`;
-    }).join('');
-    const first = outcomes[0];
-    return `<section class="mu-rg mu-rg-computed mu-rg-daylight" aria-label="Computed Karnavedha daylight checks">
+  }).join('');
+  const first = outcomes[0];
+  return `<section class="mu-rg mu-rg-computed mu-rg-daylight" aria-label="Computed Karnavedha daylight checks">
               <h4 class="mu-rg-label">Computed daylight checks</h4>
               <div class="mu-rg-content">
                 <ul class="mu-rg-items">${lis}</ul>
@@ -732,72 +693,146 @@ export function renderMuhurta() {
                 <p class="mu-rule-reference"><a href="${MU_CHART_METHOD_URL}">Method, boundary semantics and source crosswalk</a></p>
               </div>
             </section>`;
-  };
-  const renderPersonalChecks = (outcomes, evidence) => {
-    if (!outcomes?.length) return renderGroup(
-      'Profile-specific check', evidence, 'mu-rg-personal');
-    const lis = outcomes.map((outcome, index) => {
-      const label = muPersonalOutcomeLabel(outcome);
-      return `<li class="mu-personal-rule mu-personal-rule--${outcome.status}">
+}
+
+function muRenderPersonalChecksGroup(outcomes, evidence): string {
+  if (!outcomes?.length) {
+    return muRenderReasonGroup('Profile-specific check', evidence, 'mu-rg-personal');
+  }
+  const lis = outcomes.map((outcome, index) => {
+    const label = muPersonalOutcomeLabel(outcome);
+    return `<li class="mu-personal-rule mu-personal-rule--${outcome.status}">
                 <span>${htmlEsc(muCapitalize(outcome.label))}</span>
                 <b>${label}</b>
                 ${evidence?.[index] ? `<small>${htmlEsc(evidence[index])}</small>` : ''}
                 <span class="mu-rule-claim">Source record <code>${htmlEsc(outcome.sourceClaim)}</code></span>
               </li>`;
-    }).join('');
-    const sourceLocator = outcomes.find(outcome => outcome.sourceLocator)?.sourceLocator;
-    return `<div class="mu-rg mu-rg-personal-computed">
+  }).join('');
+  const sourceLocator = outcomes.find(outcome => outcome.sourceLocator)?.sourceLocator;
+  return `<div class="mu-rg mu-rg-personal-computed">
               <span class="mu-rg-label">Profile-specific checks</span>
               <div class="mu-rg-content">
                 <ul class="mu-rg-items">${lis}</ul>
                 ${sourceLocator ? `<p class="mu-rule-reference">Reference: ${htmlEsc(sourceLocator)} · <a href="${MU_CHART_METHOD_URL}">method and source crosswalk</a></p>` : ''}
               </div>
             </div>`;
-  };
-  const renderSlot = (s) => {
-    const rg = s.reasonGroups;
-    const groupsHtml = rg
-      ? `<details class="mu-reason-details">
-           <summary>Why this slot earned its ${s.tier || muScoreTier(s.score)} rating</summary>
+}
+
+function muRenderSlotReasonDetails(slot, tier: string): string {
+  const rg = slot.reasonGroups;
+  if (!rg) {
+    return `<details class="mu-reason-details"><summary>Why this slot ranked here</summary><span class="mu-reasons">${slot.reasons.map(reason => htmlEsc(reason)).join(' · ')}</span></details>`;
+  }
+  return `<details class="mu-reason-details">
+           <summary>Why this slot earned its ${tier} rating</summary>
            <div class="mu-rgroups">
-             ${renderGroup('Slot quality', rg.slot_quality)}
-             ${renderGroup('Day quality', rg.day_quality)}
-             ${renderGroup('Group fit', rg.group_fit)}
-             ${renderPersonalChecks(rg.personal_outcomes, rg.personal_source)}
-             ${renderGroup('Activity', rg.activity_match)}
-             ${renderComputedDaylight(rg.day_source_outcomes)}
-             ${renderComputedChart(s.chartScreening)}
-             ${renderChartValidation(muChartValidationItems(s.chartScreening, rg))}
-             ${renderGroup('About this election', rg.information, 'mu-rg-information')}
-             ${renderGroup('Practical checks', rg.practical, 'mu-rg-practical')}
-             ${renderGroup('Important nuance', rg.notes, 'mu-rg-notes')}
+             ${muRenderReasonGroup('Slot quality', rg.slot_quality)}
+             ${muRenderReasonGroup('Day quality', rg.day_quality)}
+             ${muRenderReasonGroup('Group fit', rg.group_fit)}
+             ${muRenderPersonalChecksGroup(rg.personal_outcomes, rg.personal_source)}
+             ${muRenderReasonGroup('Activity', rg.activity_match)}
+             ${muRenderComputedDaylightGroup(rg.day_source_outcomes)}
+             ${muRenderComputedChartGroup(slot.chartScreening)}
+             ${muRenderChartValidationGroup(muChartValidationItems(slot.chartScreening, rg))}
+             ${muRenderReasonGroup('About this election', rg.information, 'mu-rg-information')}
+             ${muRenderReasonGroup('Practical checks', rg.practical, 'mu-rg-practical')}
+             ${muRenderReasonGroup('Important nuance', rg.notes, 'mu-rg-notes')}
            </div>
-         </details>`
-      : `<details class="mu-reason-details"><summary>Why this slot ranked here</summary><span class="mu-reasons">${s.reasons.map(reason => htmlEsc(reason)).join(' · ')}</span></details>`;
-    const tier = s.tier || muScoreTier(s.score);
-    const tierClass = `mu-tier-${tier.toLowerCase()}`;
-    const chartDisposition = muChartDispositionHtml(s.chartScreening);
-    const dayCtxHtml = muDayContextHtml(s.dayCtx);
-    return `<div class="mu-slot">
-              <span class="mu-when">${fmtD(s.d)} · ${muToT(s.s0)} to ${muToT(s.e0)}</span>
+         </details>`;
+}
+
+function muRenderSlotCard(slot): string {
+  const tier = slot.tier || muScoreTier(slot.score);
+  const tierClass = `mu-tier-${tier.toLowerCase()}`;
+  return `<div class="mu-slot">
+              <span class="mu-when">${muFmtShortDate(slot.d)} · ${muToT(slot.s0)} to ${muToT(slot.e0)}</span>
               <span class="mu-tier ${tierClass}">${tier}</span>
-              <span class="mu-score">score ${s.score}</span>
-              ${chartDisposition}
-              ${dayCtxHtml}
-              ${groupsHtml}
+              <span class="mu-score">score ${slot.score}</span>
+              ${muChartDispositionHtml(slot.chartScreening)}
+              ${muDayContextHtml(slot.dayCtx)}
+              ${muRenderSlotReasonDetails(slot, tier)}
             </div>`;
+}
+
+function muRenderDroppedDaysHtml(droppedDays): string {
+  if (!droppedDays.length) return '';
+  const items = droppedDays.map(dd =>
+    `<li><span class="dd-date">${muFmtIsoShortDate(dd.date)}</span> · ${htmlEsc(dd.reason)}${muDroppedOutcomeHtml(dd.daylightOutcomes)}</li>`,
+  ).join('');
+  return `<details class="mu-dropped"><summary>${droppedDays.length} day${muPluralSuffix(droppedDays.length)} filtered · see why</summary>
+         <ul>${items}</ul>
+       </details>`;
+}
+
+function muBuildRemovalDetails(chartEnrichment, droppedPersonalRules) {
+  const personalRemovalCount = chartEnrichment?.personalRemovedCount
+    ?? droppedPersonalRules.reduce((total, rule) => total + rule.count, 0);
+  const personalRemovalHtml = personalRemovalCount
+    ? `<details class="mu-personal-removals">
+         <summary>${personalRemovalCount} candidate slot${muPluralSuffix(personalRemovalCount)} removed by profile-specific source rules</summary>
+         <ul>${droppedPersonalRules.map(rule => `<li>${htmlEsc(rule.label)} · ${rule.count} slot${muPluralSuffix(rule.count)}</li>`).join('')}</ul>
+       </details>`
+    : '';
+  const chartRemovedRules = chartEnrichment?.chartRemovedRules || [];
+  const chartRemovalHtml = chartEnrichment?.chartRemovedCount
+    ? `<details class="mu-chart-removals">
+         <summary>${chartEnrichment.chartRemovedCount} candidate slot${muPluralSuffix(chartEnrichment.chartRemovedCount)} removed by exact event-chart rules</summary>
+         <ul>${chartRemovedRules.map(rule => muChartRemovalRow(rule)).join('')}</ul>
+       </details>`
+    : '';
+  return { personalRemovalCount, personalRemovalHtml, chartRemovalHtml };
+}
+
+function muBuildResultSections(result) {
+  const {
+    chartEnrichment,
+    activity,
+    roleProfile = null,
+    droppedDays = [],
+    droppedPersonalRules = [],
+  } = result;
+  const partialAssessor = automatedRulesFor(activity).length > 0
+    && !chartAssessorCompleteFor(activity);
+  const hasManualChartGuidance = Boolean(
+    muClassifyManualChecks(activity).chart.length || partialAssessor,
+  );
+  const sourceScope = (MU_ACTIVITY[activity] as { source_scope?: string })?.source_scope || null;
+  const partialAssessorDisclosure = muEventSpecificCompletionDisclosure(activity, chartEnrichment);
+  const scopeDetail = muResultScopeDetail(activity, chartEnrichment, partialAssessor);
+  const chartStatus = muChartStatusFor(
+    activity, chartEnrichment, hasManualChartGuidance, scopeDetail,
+  );
+  const chartStatusHtml = muChartStatusHtml({
+    activity, chartEnrichment, chartStatus, sourceScope, partialAssessorDisclosure,
+  });
+  const roleRequirement = roleForActivity(activity);
+  const personalRoleHtml = roleRequirement
+    ? `<div class="mu-personal-role">
+         <strong>${htmlEsc(roleRequirement.label)}</strong>
+         <span>${htmlEsc(muRoleStatus(roleProfile, chartEnrichment))}</span>
+       </div>`
+    : '';
+  const removals = muBuildRemovalDetails(chartEnrichment, droppedPersonalRules);
+  const safetyOverride = muSafetyOverrideFor(activity);
+  const safetyHtml = safetyOverride
+    ? `<aside class="mu-safety-override" role="note">
+         <strong>${muSafetyTitle(activity)}</strong>
+         <span>${htmlEsc(safetyOverride)}</span>
+       </aside>`
+    : '';
+  return {
+    chartStatus,
+    chartStatusHtml,
+    personalRoleHtml,
+    ...removals,
+    safetyHtml,
+    droppedHtml: muRenderDroppedDaysHtml(droppedDays),
   };
-  box.innerHTML =
-    `<div class="tb-summary"><span class="count">${top.length}</span>&nbsp;slot${muPluralSuffix(top.length)} found · ranked by tier, then score, then source preference${share}</div>`
-    + safetyHtml
-    + chartStatusHtml
-    + personalRoleHtml
-    + chartRemovalHtml
-    + personalRemovalHtml
-    + `<p class="mu-ranking-note">Excellent slots appear before Good ones. Mandatory chart failures remove a slot. A conclusive event-specific qualification miss retains the slot, leaves its raw score unchanged, and sets Good as its maximum rating. A calculation-boundary unknown also retains the slot and sets the same maximum pending review. Source preferences only break ties; they do not inflate the Panchangam score. Informational patterns do not change ranking and do not support an adverse prediction when absent.</p>`
-    + top.map(renderSlot).join('')
-    + droppedHtml
-    + `<p class="preview-note" style="margin-top:0.5rem;">Each slot's score is the sum of the (+n)/(-n) bonuses across
+}
+
+const MU_RANKING_NOTE_HTML = `<p class="mu-ranking-note">Excellent slots appear before Good ones. Mandatory chart failures remove a slot. A conclusive event-specific qualification miss retains the slot, leaves its raw score unchanged, and sets Good as its maximum rating. A calculation-boundary unknown also retains the slot and sets the same maximum pending review. Source preferences only break ties; they do not inflate the Panchangam score. Informational patterns do not change ranking and do not support an adverse prediction when absent.</p>`;
+
+const MU_PREVIEW_NOTE_HTML = `<p class="preview-note" style="margin-top:0.5rem;">Each slot's score is the sum of the (+n)/(-n) bonuses across
        Slot quality (choghadiya, Abhijit/Amrita overlap), Day quality (Siddhi yogas, Nitya yoga, Rikta tithi),
        Group fit (per-person tarabalam and chandrabalam), and Activity match (preferred tithi class / vara).
        Being clear of every inauspicious window is a requirement, not a bonus. The tier reflects this score's
@@ -806,7 +841,50 @@ export function renderMuhurta() {
        mandatory rule removes the slot, a conclusive qualification miss retains it with unchanged raw score and a maximum Good rating, and a source preference only breaks ties. Houses use the same local Drik/Lahiri
        Lagna frame as the shortlist. A window touching the five-minute transition-convention guard at either edge remains
        review-gated.</p>`;
-  muAnnounceResult(top, chartEnrichment, chartStatus);
+
+export function renderMuhurta() {
+  const result = getMuhurtaResult();
+  if (!result) return;
+  const box = document.getElementById('mu-result');
+  const {
+    top,
+    chartEnrichment,
+    droppedEclipseDays = 0,
+    droppedModeDays = 0,
+    droppedDays = [],
+  } = result;
+  const sections = muBuildResultSections(result);
+  if (!top.length) {
+    const noSlots = muNoSlotsResultHtml({
+      droppedEclipseDays,
+      droppedModeDays,
+      chartEnrichment,
+      personalRemovalCount: sections.personalRemovalCount,
+      droppedDays,
+      safetyHtml: sections.safetyHtml,
+      chartStatusHtml: sections.chartStatusHtml,
+      personalRoleHtml: sections.personalRoleHtml,
+      chartRemovalHtml: sections.chartRemovalHtml,
+      personalRemovalHtml: sections.personalRemovalHtml,
+      droppedHtml: sections.droppedHtml,
+    });
+    box.innerHTML = noSlots.html;
+    const announcement = document.getElementById('mu-result-announcement');
+    if (announcement) announcement.textContent = noSlots.message;
+    return;
+  }
+  box.innerHTML =
+    `<div class="tb-summary"><span class="count">${top.length}</span>&nbsp;slot${muPluralSuffix(top.length)} found · ranked by tier, then score, then source preference${MU_SHARE_BUTTON_HTML}</div>`
+    + sections.safetyHtml
+    + sections.chartStatusHtml
+    + sections.personalRoleHtml
+    + sections.chartRemovalHtml
+    + sections.personalRemovalHtml
+    + MU_RANKING_NOTE_HTML
+    + top.map(muRenderSlotCard).join('')
+    + sections.droppedHtml
+    + MU_PREVIEW_NOTE_HTML;
+  muAnnounceResult(top, chartEnrichment, sections.chartStatus);
 }
 
 /** Select only non-personal result evidence for the public share payload. */
@@ -864,13 +942,35 @@ function muEventShareScopeLine(activity: string): string | null {
   return null;
 }
 
-export function muChartCompletionShareLines(
-  activity,
-  chartEnrichment,
-  remainder,
+function muResolvedEventClauseLine(
+  activity: string,
   qualificationCapped: number,
   reviewGated: number,
+): string {
+  if (activity === 'annaprasana') {
+    return reviewGated
+      ? 'All six Annaprasana event-specific chart clauses were attempted; unresolved facts still require review.'
+      : 'All six Annaprasana event-specific chart clauses were evaluated and resolved.';
+  }
+  if (reviewGated) {
+    return 'All disclosed event chart clauses were attempted; unresolved facts still require review.';
+  }
+  if (qualificationCapped) {
+    return 'All disclosed event chart clauses were evaluated; one or more qualifications were not met and the affected ratings were capped.';
+  }
+  return 'All disclosed event chart clauses were evaluated and resolved under the documented interpretation convention.';
+}
+
+export function muChartCompletionShareLines(
+  ...args: [
+    activity: string,
+    chartEnrichment: { candidateLimitReached?: boolean; screenedCount?: number },
+    remainder: readonly unknown[],
+    qualificationCapped: number,
+    reviewGated: number,
+  ]
 ): string[] {
+  const [activity, chartEnrichment, remainder, qualificationCapped, reviewGated] = args;
   const lines: string[] = [];
   const assessorPartial = automatedRulesFor(activity).length > 0
     && !chartAssessorCompleteFor(activity);
@@ -878,23 +978,12 @@ export function muChartCompletionShareLines(
     lines.push('This event assessor is still partial/provisional; the event-specific clauses are computed, but they are not complete chart certification because the shared baseline remains unresolved.');
   }
   if (chartEnrichment.candidateLimitReached) {
-    lines.push(`The chart-search safety budget was reached after ${chartEnrichment.screenedCount} candidate${chartEnrichment.screenedCount === 1 ? '' : 's'}; every shown slot was screened, but lower-ranked candidates were not assessed.`);
-    return lines;
-  }
-  if (activity === 'annaprasana' && !remainder.length) {
-    lines.push(reviewGated
-      ? 'All six Annaprasana event-specific chart clauses were attempted; unresolved facts still require review.'
-      : 'All six Annaprasana event-specific chart clauses were evaluated and resolved.');
+    const screened = chartEnrichment.screenedCount ?? 0;
+    lines.push(`The chart-search safety budget was reached after ${screened} candidate${muPluralSuffix(screened)}; every shown slot was screened, but lower-ranked candidates were not assessed.`);
     return lines;
   }
   if (!remainder.length) {
-    if (reviewGated) {
-      lines.push('All disclosed event chart clauses were attempted; unresolved facts still require review.');
-    } else if (qualificationCapped) {
-      lines.push('All disclosed event chart clauses were evaluated; one or more qualifications were not met and the affected ratings were capped.');
-    } else {
-      lines.push('All disclosed event chart clauses were evaluated and resolved under the documented interpretation convention.');
-    }
+    lines.push(muResolvedEventClauseLine(activity, qualificationCapped, reviewGated));
     return lines;
   }
   lines.push(
@@ -904,6 +993,10 @@ export function muChartCompletionShareLines(
   return lines;
 }
 
+function muPluralWord(count: number, singular: string, plural: string): string {
+  return count === 1 ? singular : plural;
+}
+
 function muChartCountShareLines(
   qualificationCapped: number,
   reviewGated: number,
@@ -911,13 +1004,13 @@ function muChartCountShareLines(
 ): string[] {
   const lines: string[] = [];
   if (qualificationCapped) {
-    lines.push(`${qualificationCapped} shown slot${qualificationCapped === 1 ? '' : 's'} had a conclusive event-specific condition miss; ${qualificationCapped === 1 ? 'it was' : 'they were'} retained with unchanged raw score and a maximum Good rating.`);
+    lines.push(`${qualificationCapped} shown slot${muPluralSuffix(qualificationCapped)} had a conclusive event-specific condition miss; ${muPluralWord(qualificationCapped, 'it was', 'they were')} retained with unchanged raw score and a maximum Good rating.`);
   }
   if (reviewGated) {
-    lines.push(`${reviewGated} shown slot${reviewGated === 1 ? '' : 's'} ${reviewGated === 1 ? 'is' : 'are'} indeterminate at a calculation boundary or missing fact and ${reviewGated === 1 ? 'remains' : 'remain'} review-gated.`);
+    lines.push(`${reviewGated} shown slot${muPluralSuffix(reviewGated)} ${muPluralWord(reviewGated, 'is', 'are')} indeterminate at a calculation boundary or missing fact and ${muPluralWord(reviewGated, 'remains', 'remain')} review-gated.`);
   }
   if (overlapping) {
-    lines.push(`${overlapping} shown slot${overlapping === 1 ? ' is' : 's are'} included in both counts because a conclusive miss and a separate unknown coexist.`);
+    lines.push(`${overlapping} shown slot${muPluralWord(overlapping, ' is', 's are')} included in both counts because a conclusive miss and a separate unknown coexist.`);
   }
   return lines;
 }

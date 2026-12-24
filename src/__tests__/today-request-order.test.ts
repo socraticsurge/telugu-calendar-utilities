@@ -1,8 +1,26 @@
 // @vitest-environment jsdom
-// @ts-nocheck -- imports the intentionally relaxed legacy panel at runtime.
 
 import { beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import dayFixture from './fixtures/hyderabad-2026-07-18-drik.json';
+
+interface MockLagnaDay {
+  date: string;
+  sunrise: string;
+  lagna0: number;
+  transitions: [number, number][];
+  cycleEnd: number;
+}
+
+interface MockLagnaPayload {
+  start: string;
+  days: MockLagnaDay[];
+}
+
+interface TodayPanelModule {
+  initTodayPanel(initialDateIso: string): void;
+  loadPreview(): Promise<void>;
+  shareTodayOnWhatsApp(): void;
+}
 
 const harness = vi.hoisted(() => ({
   selection: { city: 'Slow City', system: 'drik', timeFmt: '12' },
@@ -20,35 +38,36 @@ vi.mock('../lib/calendar-loader', () => ({
 
 vi.mock('../lib/lagna-loader', () => ({
   loadLagna: harness.loadLagna,
-  lagnaDayFor: (data, isoDate) => (
+  lagnaDayFor: (data: MockLagnaPayload | null | undefined, isoDate: string) => (
     data?.days?.find(day => day.date === isoDate) || null
   ),
 }));
 
-let initTodayPanel;
-let loadPreview;
-let shareTodayOnWhatsApp;
+let initTodayPanel: TodayPanelModule['initTodayPanel'];
+let loadPreview: TodayPanelModule['loadPreview'];
+let shareTodayOnWhatsApp: TodayPanelModule['shareTodayOnWhatsApp'];
 
 beforeAll(async () => {
   // Keep the relaxed panel out of the strict core TypeScript graph while
   // still exercising its real runtime implementation in Vitest.
-  const module = await import('../panels/' + 'today');
+  const panelPath = '../panels/today';
+  const module = await import(/* @vite-ignore */ panelPath) as TodayPanelModule;
   initTodayPanel = module.initTodayPanel;
   loadPreview = module.loadPreview;
   shareTodayOnWhatsApp = module.shareTodayOnWhatsApp;
 });
 
-function deferred() {
-  let resolve;
-  let reject;
-  const promise = new Promise((res, rej) => {
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
     resolve = res;
     reject = rej;
   });
   return { promise, resolve, reject };
 }
 
-function dayEvents(label) {
+function dayEvents(label: string) {
   return new Map([
     ['20260829', {
       summary: label,
@@ -57,7 +76,7 @@ function dayEvents(label) {
   ]);
 }
 
-function lagnaData(rashi) {
+function lagnaData(rashi: number): MockLagnaPayload {
   return {
     start: '2026-08-29',
     days: [{
@@ -86,18 +105,18 @@ beforeEach(() => {
 });
 
 test('only the latest feed and lagna requests may paint the daily surface', async () => {
-  const slowFeed = deferred();
-  const fastFeed = deferred();
-  const newestFeed = deferred();
-  const fastLagna = deferred();
-  const newestLagna = deferred();
+  const slowFeed = deferred<ReturnType<typeof dayEvents>>();
+  const fastFeed = deferred<ReturnType<typeof dayEvents>>();
+  const newestFeed = deferred<ReturnType<typeof dayEvents>>();
+  const fastLagna = deferred<MockLagnaPayload>();
+  const newestLagna = deferred<MockLagnaPayload>();
 
-  harness.loadFeed.mockImplementation(city => {
+  harness.loadFeed.mockImplementation((city: string) => {
     if (city === 'Slow City') return slowFeed.promise;
     if (city === 'Fast City') return fastFeed.promise;
     return newestFeed.promise;
   });
-  harness.loadLagna.mockImplementation(city => (
+  harness.loadLagna.mockImplementation((city: string) => (
     city === 'Fast City' ? fastLagna.promise : newestLagna.promise
   ));
 

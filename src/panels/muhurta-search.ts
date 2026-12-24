@@ -1,5 +1,9 @@
 import { selEl, inpEl } from '../lib/dom';
-import { browserSearchWindow, searchFingerprint } from '../scorer/search-contract';
+import {
+  browserSearchWindow,
+  searchFingerprint,
+  validateBrowserSearchRange,
+} from '../scorer/search-contract';
 import { getSelection } from '../selection-store';
 import { loadCalendarFeed } from '../lib/calendar-loader';
 import { stampOf } from '../lib/format';
@@ -192,9 +196,11 @@ function muBeginSearch() {
 
 function muSearchContextHtml(search) {
   const { people } = search;
+  const fromLabel = htmlEsc(inpEl('tb-from').value);
+  const toLabel = htmlEsc(inpEl('tb-to').value);
   return people.length
-    ? `Searching <strong>${inpEl('tb-from').value}</strong> to <strong>${inpEl('tb-to').value}</strong>, screened by the stars of <strong>${people.map(p => htmlEsc(p.name)).join(', ')}</strong> (set above).`
-    : `Searching <strong>${inpEl('tb-from').value}</strong> to <strong>${inpEl('tb-to').value}</strong> · no people set above, so no star screening.`;
+    ? `Searching <strong>${fromLabel}</strong> to <strong>${toLabel}</strong>, screened by the stars of <strong>${people.map(p => htmlEsc(p.name)).join(', ')}</strong> (set above).`
+    : `Searching <strong>${fromLabel}</strong> to <strong>${toLabel}</strong> · no people set above, so no star screening.`;
 }
 
 async function muLoadSearchData(search) {
@@ -288,7 +294,38 @@ function muFinishSearch(search) {
   MU_CHART_ABORT = null;
 }
 
+function muClearDateValidation() {
+  for (const id of ['tb-from', 'tb-to']) {
+    document.getElementById(id)?.removeAttribute('aria-invalid');
+  }
+}
+
+function muRejectInvalidRange(box, validation) {
+  MU_SEARCH_SEQUENCE += 1;
+  MU_CHART_ABORT?.abort();
+  MU_CHART_ABORT = null;
+  clearMuhurtaResult();
+  box?.setAttribute('aria-busy', 'false');
+  document.getElementById('mu-context')?.replaceChildren();
+  muClearDateValidation();
+  const field = document.getElementById(
+    validation.invalidField === 'from' ? 'tb-from' : 'tb-to',
+  ) as HTMLInputElement | null;
+  field?.setAttribute('aria-invalid', 'true');
+  field?.focus();
+  if (box) muSetResultMessage(box, validation.message, 'alert');
+}
+
 export async function findMuhurta() {
+  const rangeCheck = validateBrowserSearchRange(
+    inpEl('tb-from').value,
+    inpEl('tb-to').value,
+  );
+  if (!rangeCheck.ok) {
+    muRejectInvalidRange(document.getElementById('mu-result'), rangeCheck);
+    return;
+  }
+  muClearDateValidation();
   const search = muBeginSearch();
   document.getElementById('mu-context').innerHTML = muSearchContextHtml(search);
   try {

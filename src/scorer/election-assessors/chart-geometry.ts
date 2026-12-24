@@ -66,6 +66,16 @@ function longitude(position: PlanetPosition): number {
   return RASI_NAMES.indexOf(position.rashi) * 30 + position.degree;
 }
 
+function hasDensePlanetArray(chart: ElectionChartSnapshot): boolean {
+  if (!chart || typeof chart !== 'object' || !Array.isArray(chart.planets)) {
+    return false;
+  }
+  for (const planet of chart.planets) {
+    if (!planet) return false;
+  }
+  return true;
+}
+
 export function evaluateCourtGuruTrikona(
   chart: ElectionChartSnapshot,
   options: { houseFrameUncertain?: boolean } = {},
@@ -78,11 +88,7 @@ export function evaluateCourtGuruTrikona(
       ],
     };
   }
-  if (
-    !chart || typeof chart !== 'object' || !Array.isArray(chart.planets)
-    || Array.from({ length: chart.planets.length }, (_, index) => chart.planets[index])
-      .some(planet => !planet)
-  ) {
+  if (!hasDensePlanetArray(chart)) {
     return { status: 'unknown', evidence: [COURT_GURU_TRIKONA_FACTS_UNAVAILABLE] };
   }
   const positions = completePlanetPositions(chart, CANONICAL_GRAHAS);
@@ -106,38 +112,42 @@ export function evaluateCourtGuruTrikona(
 }
 
 function completePrimitiveOutcome(sample: PrimitiveOutcome | undefined): boolean {
-  return Boolean(
-    sample
-    && ['pass', 'fail', 'unknown'].includes(sample.status)
-    && Array.isArray(sample.evidence)
-    && sample.evidence.every(item => typeof item === 'string'),
-  );
+  if (!sample || !['pass', 'fail', 'unknown'].includes(sample.status)) {
+    return false;
+  }
+  return Array.isArray(sample.evidence)
+    && sample.evidence.every(item => typeof item === 'string');
 }
 
 function completeCourtCoverage(
   coverage: CourtGuruTrikonaCoverage | null | undefined,
 ): coverage is CourtGuruTrikonaCoverage {
-  return Boolean(
-    coverage && typeof coverage === 'object' && !Array.isArray(coverage)
-    && typeof coverage.localLagnaTransitionsComplete === 'boolean'
-    && typeof coverage.guruRasiTransitionsComplete === 'boolean'
-    && typeof coverage.budgetExhausted === 'boolean',
-  );
+  if (!coverage || typeof coverage !== 'object' || Array.isArray(coverage)) {
+    return false;
+  }
+  return [
+    coverage.localLagnaTransitionsComplete,
+    coverage.guruRasiTransitionsComplete,
+    coverage.budgetExhausted,
+  ].every(flag => typeof flag === 'boolean');
 }
 
-export function aggregateCourtGuruTrikonaWindow(
+function hasCompleteSampleArray(samples: readonly PrimitiveOutcome[]): boolean {
+  if (!Array.isArray(samples)) return false;
+  for (const sample of samples) {
+    if (!completePrimitiveOutcome(sample)) return false;
+  }
+  return true;
+}
+
+function validateCourtWindowSamples(
   samples: readonly PrimitiveOutcome[],
-  coverage: CourtGuruTrikonaCoverage,
-): PrimitiveOutcome {
+): PrimitiveOutcome | null {
   const failed = Array.isArray(samples)
     ? samples.find(sample => sample?.status === 'fail')
     : undefined;
   if (failed) return failed;
-  if (
-    !Array.isArray(samples)
-    || Array.from({ length: samples.length }, (_, index) => samples[index])
-      .some(sample => !completePrimitiveOutcome(sample))
-  ) {
+  if (!hasCompleteSampleArray(samples)) {
     return {
       status: 'unknown',
       evidence: ['Represented chart states are malformed or incomplete.'],
@@ -148,6 +158,12 @@ export function aggregateCourtGuruTrikonaWindow(
   if (!samples.length) {
     return { status: 'unknown', evidence: ['No represented chart states are available.'] };
   }
+  return null;
+}
+
+function courtCoverageGapOutcome(
+  coverage: CourtGuruTrikonaCoverage,
+): PrimitiveOutcome | null {
   if (!completeCourtCoverage(coverage)) {
     return {
       status: 'unknown',
@@ -162,39 +178,61 @@ export function aggregateCourtGuruTrikonaWindow(
       ],
     };
   }
-  if (
-    !coverage.localLagnaTransitionsComplete
-    && !coverage.guruRasiTransitionsComplete
-  ) {
-    return {
-      status: 'unknown',
-      evidence: [
-        'All represented states pass, but local-Lagna and Guru-Rasi transition coverage is incomplete.',
-      ],
-    };
-  }
-  if (!coverage.localLagnaTransitionsComplete) {
-    return {
-      status: 'unknown',
-      evidence: [
-        'All represented states pass, but local-Lagna transition coverage is incomplete.',
-      ],
-    };
-  }
-  if (!coverage.guruRasiTransitionsComplete) {
-    return {
-      status: 'unknown',
-      evidence: [
-        'All represented states pass, but Guru-Rasi transition coverage is incomplete.',
-      ],
-    };
-  }
+  const missing: string[] = [];
+  if (!coverage.localLagnaTransitionsComplete) missing.push('local-Lagna');
+  if (!coverage.guruRasiTransitionsComplete) missing.push('Guru-Rasi');
+  if (!missing.length) return null;
+  return {
+    status: 'unknown',
+    evidence: [
+      `All represented states pass, but ${missing.join(' and ')} transition coverage is incomplete.`,
+    ],
+  };
+}
+
+export function aggregateCourtGuruTrikonaWindow(
+  samples: readonly PrimitiveOutcome[],
+  coverage: CourtGuruTrikonaCoverage,
+): PrimitiveOutcome {
+  const sampleIssue = validateCourtWindowSamples(samples);
+  if (sampleIssue) return sampleIssue;
+  const coverageIssue = courtCoverageGapOutcome(coverage);
+  if (coverageIssue) return coverageIssue;
   return {
     status: 'pass',
     evidence: [
       'Every represented state places Guru in Whole Sign house 1, 5 or 9.',
     ],
   };
+}
+
+function validDistinctPlanetNames(
+  planets: readonly string[] | undefined,
+): planets is readonly string[] {
+  if (!planets?.length) return false;
+  if (planets.some(planet => typeof planet !== 'string' || !planet)) return false;
+  return new Set(planets).size === planets.length;
+}
+
+function validWholeSignHouses(
+  targetHouses: readonly number[] | undefined,
+): targetHouses is readonly number[] {
+  if (!targetHouses?.length) return false;
+  return targetHouses.every(
+    house => Number.isInteger(house) && house >= 1 && house <= 12,
+  );
+}
+
+function hasValidGroupedGrahaRule(
+  rule: ElectionPrimitiveRule,
+  houses: ReadonlyMap<string, number>,
+): rule is ElectionPrimitiveRule & {
+  planets: readonly string[];
+  houses: readonly number[];
+} {
+  if (!validDistinctPlanetNames(rule.planets)) return false;
+  if (!validWholeSignHouses(rule.houses)) return false;
+  return rule.planets.every(planet => houses.has(planet));
 }
 
 export function evaluateAllPlanetsInHouses(
@@ -208,28 +246,19 @@ export function evaluateAllPlanetsInHouses(
       evidence: ['Complete Whole Sign house facts are unavailable.'],
     };
   }
-  const planets = rule.planets;
-  const targetHouses = rule.houses;
-  if (
-    !planets?.length
-    || planets.some(planet => typeof planet !== 'string' || !planet)
-    || new Set(planets).size !== planets.length
-    || !targetHouses?.length
-    || targetHouses.some(house => !Number.isInteger(house) || house < 1 || house > 12)
-    || planets.some(planet => !houses.has(planet))
-  ) {
+  if (!hasValidGroupedGrahaRule(rule, houses)) {
     return {
       status: 'unknown',
       evidence: ['The grouped-graha rule configuration is incomplete.'],
     };
   }
-  const passed = planets.every(planet => targetHouses.includes(houses.get(planet)!));
-  const observed = planets
+  const passed = rule.planets.every(planet => rule.houses.includes(houses.get(planet)!));
+  const observed = rule.planets
     .map(planet => `${planet} house ${houses.get(planet)}`)
     .join('; ');
   return {
     status: passed ? 'pass' : 'fail',
-    evidence: [`${observed}; all must be in house ${targetHouses.join(', ')}.`],
+    evidence: [`${observed}; all must be in house ${rule.houses.join(', ')}.`],
   };
 }
 
@@ -258,10 +287,10 @@ function adversePlacementFactors(
   houseFrameUncertain: boolean,
 ): string[] {
   const adverse: string[] = [];
-  if (!houseFrameUncertain && (rule.avoid_houses || []).includes(position.house)) {
+  if (!houseFrameUncertain && rule.avoid_houses?.includes(position.house)) {
     adverse.push(`house ${position.house}`);
   }
-  if ((rule.enemy_rashis || []).includes(position.rashi)) {
+  if (rule.enemy_rashis?.includes(position.rashi)) {
     adverse.push(`enemy Rasi ${position.rashi}`);
   }
   if (position.rashi === rule.debilitation_rashi) {
@@ -400,11 +429,49 @@ function aspectCandidate(
   return { aspector, uncertain: false, complete: true };
 }
 
+function collectAspectors(
+  targetName: string,
+  targetIndex: number,
+  sourceNames: readonly string[],
+  positions: ReadonlyMap<string, PlanetPosition>,
+): { aspectors: string[]; uncertain: boolean } | null {
+  const aspectors: string[] = [];
+  let uncertain = false;
+  for (const sourceName of sourceNames) {
+    const candidate = aspectCandidate(sourceName, targetName, targetIndex, positions);
+    if (!candidate.complete) return null;
+    if (candidate.aspector) aspectors.push(candidate.aspector);
+    uncertain ||= candidate.uncertain;
+  }
+  return { aspectors, uncertain };
+}
+
+function outcomeFromCollectedAspectors(
+  targetName: string,
+  collected: { aspectors: string[]; uncertain: boolean } | null,
+): PrimitiveOutcome {
+  if (!collected) {
+    return {
+      status: 'unknown',
+      evidence: ['Complete classical-graha aspect facts are unavailable.'],
+    };
+  }
+  if (collected.aspectors.length) {
+    return {
+      status: 'pass',
+      evidence: [`Full Graha Drishti to ${targetName}: ${collected.aspectors.join(', ')}.`],
+    };
+  }
+  return collected.uncertain
+    ? { status: 'unknown', evidence: ['A possible aspector is within the rounded Rasi boundary guard.'] }
+    : { status: 'fail', evidence: [`No v1 full Graha Drishti reaches ${targetName}.`] };
+}
+
 export function evaluateFullAspect(
   rule: ElectionPrimitiveRule,
   positions: ReadonlyMap<string, PlanetPosition> | null,
 ): PrimitiveOutcome {
-  const targetName = rule.planet || '';
+  const targetName = rule.planet ?? '';
   const target = positions?.get(targetName);
   if (!target || !positions) {
     return { status: 'unknown', evidence: [COMPLETE_GRAHA_FACTS_UNAVAILABLE] };
@@ -416,34 +483,13 @@ export function evaluateFullAspect(
     };
   }
 
-  const aspectors: string[] = [];
-  let uncertainAspector = false;
-  const targetIndex = RASI_NAMES.indexOf(target.rashi);
-  for (const sourceName of rule.aspectors || []) {
-    const candidate = aspectCandidate(sourceName, targetName, targetIndex, positions);
-    if (!candidate.complete) {
-      return {
-        status: 'unknown',
-        evidence: ['Complete classical-graha aspect facts are unavailable.'],
-      };
-    }
-    if (candidate.aspector) aspectors.push(candidate.aspector);
-    uncertainAspector ||= candidate.uncertain;
-  }
-
-  if (aspectors.length) {
-    return {
-      status: 'pass',
-      evidence: [`Full Graha Drishti to ${targetName}: ${aspectors.join(', ')}.`],
-    };
-  }
-  if (uncertainAspector) {
-    return {
-      status: 'unknown',
-      evidence: ['A possible aspector is within the rounded Rasi boundary guard.'],
-    };
-  }
-  return { status: 'fail', evidence: [`No v1 full Graha Drishti reaches ${targetName}.`] };
+  const collected = collectAspectors(
+    targetName,
+    RASI_NAMES.indexOf(target.rashi),
+    rule.aspectors ?? [],
+    positions,
+  );
+  return outcomeFromCollectedAspectors(targetName, collected);
 }
 
 function nearBoundary(
@@ -552,18 +598,28 @@ function wellSituatedTransitionUncertainty(
   return null;
 }
 
-function continuousFullAspectProved(
-  targetStart: PlanetPosition,
-  targetEnd: PlanetPosition,
-  sourceStart: PlanetPosition,
-  sourceEnd: PlanetPosition,
+interface ContinuousAspectPair {
+  targetStart: PlanetPosition;
+  targetEnd: PlanetPosition;
+  sourceStart: PlanetPosition;
+  sourceEnd: PlanetPosition;
+  bodyBudget: number;
+}
+
+function stableRasiAcrossSamples(
+  start: PlanetPosition,
+  end: PlanetPosition,
   bodyBudget: number,
 ): boolean {
-  return !motionExceedsEnvelope(sourceStart, sourceEnd, bodyBudget)
-    && targetStart.rashi === targetEnd.rashi
-    && sourceStart.rashi === sourceEnd.rashi
-    && !rasiTransitionUnrepresented(targetStart, targetEnd, bodyBudget)
-    && !rasiTransitionUnrepresented(sourceStart, sourceEnd, bodyBudget);
+  if (start.rashi !== end.rashi) return false;
+  return !rasiTransitionUnrepresented(start, end, bodyBudget);
+}
+
+function continuousFullAspectProved(pair: ContinuousAspectPair): boolean {
+  const { targetStart, targetEnd, sourceStart, sourceEnd, bodyBudget } = pair;
+  if (motionExceedsEnvelope(sourceStart, sourceEnd, bodyBudget)) return false;
+  return stableRasiAcrossSamples(targetStart, targetEnd, bodyBudget)
+    && stableRasiAcrossSamples(sourceStart, sourceEnd, bodyBudget);
 }
 
 function fullAspectTransitionUncertainty(
@@ -583,13 +639,13 @@ function fullAspectTransitionUncertainty(
   const endSources = fullAspectSources(rule, endPositions);
   for (const sourceName of startSources) {
     if (!endSources.has(sourceName)) continue;
-    if (continuousFullAspectProved(
+    if (continuousFullAspectProved({
       targetStart,
       targetEnd,
-      startPositions.get(sourceName) as PlanetPosition,
-      endPositions.get(sourceName) as PlanetPosition,
+      sourceStart: startPositions.get(sourceName) as PlanetPosition,
+      sourceEnd: endPositions.get(sourceName) as PlanetPosition,
       bodyBudget,
-    )) return null;
+    })) return null;
   }
   return `${targetName}: a continuously present full Graha Drishti cannot be proved between samples.`;
 }

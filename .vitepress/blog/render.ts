@@ -1,4 +1,4 @@
-import { type BlogPost, type TocItem, escapeHtml } from './markdown';
+import { type BlogPost, type TocItem, escapeHtml } from './markdown.ts';
 
 export const SITE_ORIGIN = 'https://panchangam.astrochaganti.com';
 

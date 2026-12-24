@@ -1,4 +1,4 @@
-import { type BlogPost, type RenderedMarkdown, renderMarkdown } from './markdown';
+import { type BlogPost, type RenderedMarkdown, renderMarkdown } from './markdown.ts';
 
 export interface ParsedFrontmatter {
   readonly attributes: Record<string, string>;

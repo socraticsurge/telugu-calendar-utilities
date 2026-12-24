@@ -95,13 +95,16 @@ function option(
   return node;
 }
 
-function stateAction(
-  label: string,
-  action: 'create' | 'edit' | 'manage',
-  callback: (trigger: HTMLButtonElement) => void,
-  primary = false,
-  profileId: string | null = null,
-): HTMLButtonElement {
+interface GocharaStateActionSpec {
+  label: string;
+  action: 'create' | 'edit' | 'manage';
+  callback: (trigger: HTMLButtonElement) => void;
+  primary?: boolean;
+  profileId?: string | null;
+}
+
+function stateAction(spec: GocharaStateActionSpec): HTMLButtonElement {
+  const { label, action, callback, primary = false, profileId = null } = spec;
   const button = document.createElement('button');
   button.type = 'button';
   button.className = `go-profile-action go-profile-action--${primary ? 'primary' : 'secondary'}`;
@@ -151,13 +154,12 @@ function incompleteProfileActions(
     const readiness = guestProfileReadiness(profile);
     if (readiness.horoscope) return [];
     const missing = readiness.missingForHoroscope === 'pada' ? 'Padam' : 'Nakshatra';
-    return [stateAction(
-      `Complete ${profileDisplayName(profile)} · Needs ${missing}`,
-      'edit',
-      trigger => gocharaProfileActions?.editProfile(profile.id, trigger),
-      false,
-      profile.id,
-    )];
+    return [stateAction({
+      label: `Complete ${profileDisplayName(profile)} · Needs ${missing}`,
+      action: 'edit',
+      callback: trigger => gocharaProfileActions?.editProfile(profile.id, trigger),
+      profileId: profile.id,
+    })];
   });
 }
 
@@ -183,14 +185,18 @@ function renderIncompleteProfileState(
   if (gocharaProfileActions) {
     appendProfileActions(
       root,
-      stateAction(
-        `Complete ${profileDisplayName(profile)}`,
-        'edit',
-        trigger => gocharaProfileActions?.editProfile(profile.id, trigger),
-        true,
-        profile.id,
-      ),
-      stateAction('Manage profiles', 'manage', trigger => gocharaProfileActions?.manageProfiles(trigger)),
+      stateAction({
+        label: `Complete ${profileDisplayName(profile)}`,
+        action: 'edit',
+        callback: trigger => gocharaProfileActions?.editProfile(profile.id, trigger),
+        primary: true,
+        profileId: profile.id,
+      }),
+      stateAction({
+        label: 'Manage profiles',
+        action: 'manage',
+        callback: trigger => gocharaProfileActions?.manageProfiles(trigger),
+      }),
     );
   }
   appendProfileActions(root, ...incompleteProfileActions(profiles, profile.id));
@@ -210,17 +216,41 @@ function renderSelectedProfileState(
   if (gocharaProfileActions) {
     appendProfileActions(
       root,
-      stateAction(
-        `Edit ${profile.name || 'profile'}`,
-        'edit',
-        trigger => gocharaProfileActions?.editProfile(profile.id, trigger),
-        false,
-        profile.id,
-      ),
-      stateAction('Manage profiles', 'manage', trigger => gocharaProfileActions?.manageProfiles(trigger)),
+      stateAction({
+        label: `Edit ${profile.name || 'profile'}`,
+        action: 'edit',
+        callback: trigger => gocharaProfileActions?.editProfile(profile.id, trigger),
+        profileId: profile.id,
+      }),
+      stateAction({
+        label: 'Manage profiles',
+        action: 'manage',
+        callback: trigger => gocharaProfileActions?.manageProfiles(trigger),
+      }),
     );
   }
   appendProfileActions(root, ...incompleteProfileActions(profiles));
+}
+
+function findRequestedIncompleteProfile(
+  resolution: GocharaSelectionResolution,
+  profiles: readonly Readonly<GuestProfile>[],
+): Readonly<GuestProfile> | null {
+  if (resolution.fallback?.code !== 'profile-not-horoscope-ready') return null;
+  const requestedId = profileIdFromSelection(resolution.requestedValue);
+  if (!requestedId) return null;
+  return profiles.find(profile => profile.id === requestedId) || null;
+}
+
+function renderEmptyProfilesState(root: HTMLElement): void {
+  appendProfileContext(root, 'Create a profile to reuse a birth star here and in Muhurtam. It stays only in this browser.');
+  if (!gocharaProfileActions) return;
+  appendProfileActions(root, stateAction({
+    label: 'Create profile',
+    action: 'create',
+    callback: trigger => gocharaProfileActions?.createProfile(trigger),
+    primary: true,
+  }));
 }
 
 function renderSpecificGocharaProfileState(
@@ -228,28 +258,55 @@ function renderSpecificGocharaProfileState(
   resolution: GocharaSelectionResolution,
   profiles: readonly Readonly<GuestProfile>[],
 ): boolean {
-  const requestedProfileId = profileIdFromSelection(resolution.requestedValue);
-  const requestedProfile = requestedProfileId
-    ? profiles.find(profile => profile.id === requestedProfileId) || null
-    : null;
-  if (requestedProfile && resolution.fallback?.code === 'profile-not-horoscope-ready') {
-    renderIncompleteProfileState(root, requestedProfile, resolution, profiles);
+  const incompleteProfile = findRequestedIncompleteProfile(resolution, profiles);
+  if (incompleteProfile) {
+    renderIncompleteProfileState(root, incompleteProfile, resolution, profiles);
     return true;
   }
-
   if (resolution.kind === 'profile' && resolution.profile) {
     renderSelectedProfileState(root, resolution, profiles);
     return true;
   }
-
   if (profiles.length === 0) {
-    appendProfileContext(root, 'Create a profile to reuse a birth star here and in Muhurtam. It stays only in this browser.');
-    if (gocharaProfileActions) {
-      appendProfileActions(root, stateAction('Create profile', 'create', trigger => gocharaProfileActions?.createProfile(trigger), true));
-    }
+    renderEmptyProfilesState(root);
     return true;
   }
   return false;
+}
+
+function activeProfileFocusKey(root: HTMLElement): string | null {
+  const active = document.activeElement;
+  if (!(active instanceof HTMLElement) || !root.contains(active)) return null;
+  return active.dataset.goProfileFocus || null;
+}
+
+function shouldWarnSelectionUnsaved(
+  hasFallback: boolean,
+  selectionStorageUnavailable: boolean,
+  persistence: string | undefined,
+): boolean {
+  if (hasFallback) return false;
+  return selectionStorageUnavailable || persistence === 'memory';
+}
+
+function appendGocharaProfileNotices(
+  root: HTMLElement,
+  resolution: GocharaSelectionResolution,
+  selectionStorageUnavailable: boolean,
+  persistence: string | undefined,
+): void {
+  if (resolution.fallback) {
+    appendProfileNotice(root, resolution.fallback.message);
+  }
+  if (shouldWarnSelectionUnsaved(Boolean(resolution.fallback), selectionStorageUnavailable, persistence)) {
+    appendProfileNotice(root, 'Your horoscope choice works for this page, but this browser cannot save it.');
+  }
+}
+
+function defaultGocharaContextCopy(kind: GocharaSelectionResolution['kind']): string {
+  return kind === 'rashi'
+    ? 'This is a one-off Rashi view. Choose a saved profile above to return to a personal horoscope faster.'
+    : 'Choose a saved profile above for a personal Daily Horoscope, or select any Rashi for a one-off view.';
 }
 
 function renderGocharaProfileState(
@@ -258,62 +315,73 @@ function renderGocharaProfileState(
 ): void {
   const root = document.getElementById('go-profile-state');
   if (!root) return;
-  const active = document.activeElement;
-  const focusKey = active instanceof HTMLElement && root.contains(active)
-    ? active.dataset.goProfileFocus || null
-    : null;
+  const focusKey = activeProfileFocusKey(root);
   root.replaceChildren();
 
   const snapshot = gocharaProfileStore?.getSnapshot();
   const profiles = snapshot?.profiles || [];
-  if (resolution.fallback) appendProfileNotice(root, resolution.fallback.message);
-  if (
-    !resolution.fallback &&
-    (selectionStorageUnavailable || snapshot?.persistence === 'memory')
-  ) {
-    appendProfileNotice(root, 'Your horoscope choice works for this page, but this browser cannot save it.');
-  }
+  appendGocharaProfileNotices(root, resolution, selectionStorageUnavailable, snapshot?.persistence);
 
   if (renderSpecificGocharaProfileState(root, resolution, profiles)) {
     restoreProfileActionFocus(root, focusKey);
     return;
   }
 
-  if (resolution.kind === 'rashi') {
-    appendProfileContext(root, 'This is a one-off Rashi view. Choose a saved profile above to return to a personal horoscope faster.');
-  } else {
-    appendProfileContext(root, 'Choose a saved profile above for a personal Daily Horoscope, or select any Rashi for a one-off view.');
-  }
+  appendProfileContext(root, defaultGocharaContextCopy(resolution.kind));
   if (gocharaProfileActions) {
-    appendProfileActions(root, stateAction('Manage profiles', 'manage', trigger => gocharaProfileActions?.manageProfiles(trigger)));
+    appendProfileActions(root, stateAction({
+      label: 'Manage profiles',
+      action: 'manage',
+      callback: trigger => gocharaProfileActions?.manageProfiles(trigger),
+    }));
   }
   appendProfileActions(root, ...incompleteProfileActions(profiles));
   restoreProfileActionFocus(root, focusKey);
 }
 
-async function loadGochara() {
-  const firstLoad = !GO_DATA;
-  if (firstLoad) {
-    try {
-      const r = await fetch('gochara.json', { cache: 'no-cache' });
-      GO_DATA = await r.json();
-    } catch (error) {
-      console.error('Unable to load Gochara sky data:', error);
-      document.getElementById('go-chart').innerHTML =
-        '<p class="preview-error">Sky data unavailable — try again later.</p>';
-      return;
-    }
-    // date input removed — always show today
+const REQUIRED_GOCHARA_ARRAYS = ['days', 'retro', 'grahas', 'rasis'] as const;
 
-    // Fetch the stable latest artifact and accept it when it matches either
-    // the viewer's local calendar date or the current Asia/Kolkata date.
-    try {
-      const pr = await fetch('rasi_phalalu/latest.json', { cache: 'no-cache' });
-      if (pr.ok) {
-        const candidate = await pr.json();
-        if (isCurrentPhalaluDate(candidate?.date)) LLM_PHALALU = candidate;
-      }
-    } catch (_) { /* no LLM phalalu today — computed fallback will be used */ }
+function isValidGocharaData(payload): boolean {
+  if (!payload || typeof payload !== 'object') return false;
+  if (typeof payload.start !== 'string') return false;
+  const hasArrays = REQUIRED_GOCHARA_ARRAYS.every(key => Array.isArray(payload[key]));
+  return hasArrays && payload.days.length > 0;
+}
+
+async function fetchGocharaSkyData(): Promise<boolean> {
+  try {
+    const response = await fetch('gochara.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const candidate = await response.json();
+    if (!isValidGocharaData(candidate)) throw new Error('Invalid Gochara payload');
+    GO_DATA = candidate;
+    return true;
+  } catch (error) {
+    console.error('Unable to load Gochara sky data:', error);
+    const chart = document.getElementById('go-chart');
+    if (chart) {
+      chart.innerHTML = '<p class="preview-error">Sky data unavailable — try again later.</p>';
+    }
+    return false;
+  }
+}
+
+async function fetchLatestPhalaluArtifact(): Promise<void> {
+  // Fetch the stable latest artifact and accept it when it matches either
+  // the viewer's local calendar date or the current Asia/Kolkata date.
+  try {
+    const response = await fetch('rasi_phalalu/latest.json', { cache: 'no-cache' });
+    if (!response.ok) return;
+    const candidate = await response.json();
+    if (isCurrentPhalaluDate(candidate?.date)) LLM_PHALALU = candidate;
+  } catch { /* no LLM phalalu today — computed fallback will be used */ }
+}
+
+async function loadGochara() {
+  if (!GO_DATA) {
+    const skyLoaded = await fetchGocharaSkyData();
+    if (!skyLoaded) return;
+    await fetchLatestPhalaluArtifact();
   }
   // Profiles may have changed elsewhere; rebuild from the subscribed store.
   goBuildViewSelect();
@@ -438,11 +506,11 @@ function buildStableViewSelect(preferredValue?: string): GocharaSelectionResolut
   return resolution;
 }
 
-function buildLegacyViewSelect(): void {
-  const sel = selEl('go-view');
-  const hadOptions = sel.options.length > 0;
-  let keep = hadOptions ? sel.value : null;
-  if (!hadOptions) {
+function legacyPreferredSelection(sel: HTMLSelectElement): string | null {
+  let keep: string | null;
+  if (sel.options.length > 0) {
+    keep = sel.value;
+  } else {
     try {
       keep = goSelectionStorage().getItem(GOCHARA_SELECTION_STORAGE_KEY);
     } catch {
@@ -451,22 +519,29 @@ function buildLegacyViewSelect(): void {
   }
   // An earlier iteration stored separate rashi/lagna suffixes. The combined
   // legacy option remains available until the profile store initializes.
-  if (keep && /^p\d+[rl]$/.test(keep)) keep = keep.slice(0, -1);
+  return keep && /^p\d+[rl]$/.test(keep) ? keep.slice(0, -1) : keep;
+}
+
+function buildLegacySavedPeopleGroup(people): HTMLOptGroupElement {
+  const saved = document.createElement('optgroup');
+  saved.label = 'Your saved people';
+  people.forEach((person, index) => {
+    const refs = person.lagna
+      ? `${person.rasi} Rashi + ${person.lagna} Lagna`
+      : `${person.rasi} Rashi`;
+    saved.append(option(`p${index}`, `${person.name} · ${refs}`));
+  });
+  return saved;
+}
+
+function buildLegacyViewSelect(): void {
+  const sel = selEl('go-view');
+  const keep = legacyPreferredSelection(sel);
   const people = goSavedPeople();
   const nodes: Array<HTMLOptionElement | HTMLOptGroupElement> = [
     option('', 'Transits only — whole sky'),
   ];
-  if (people.length) {
-    const saved = document.createElement('optgroup');
-    saved.label = 'Your saved people';
-    people.forEach((person, index) => {
-      const refs = person.lagna
-        ? `${person.rasi} Rashi + ${person.lagna} Lagna`
-        : `${person.rasi} Rashi`;
-      saved.append(option(`p${index}`, `${person.name} · ${refs}`));
-    });
-    nodes.push(saved);
-  }
+  if (people.length) nodes.push(buildLegacySavedPeopleGroup(people));
   const anyRashi = document.createElement('optgroup');
   anyRashi.label = 'Any Rashi';
   RASI_NAMES.forEach((rasi, index) => anyRashi.append(option(String(index), rasi)));
@@ -541,40 +616,45 @@ export function initGocharaProfiles(
   return controller;
 }
 
-function goCurrentView() {
-  const val = selEl('go-view').value;
-  if (val === '') return { jr: null, jl: null, label: null };
-  if (gocharaProfileStore) {
-    const resolved = resolveGocharaSelection(
-      val,
-      gocharaProfileStore.getSnapshot().profiles,
-    );
-    if (resolved.kind === 'profile' && resolved.profile?.rasi) {
-      const jr = RASI_NAMES.indexOf(resolved.profile.rasi);
-      return {
-        jr,
-        jl: null,
-        label: `${resolved.profile.rasi} Janma Rashi (${resolved.profile.name})`,
-      };
-    }
-    if (resolved.kind === 'rashi' && resolved.rasiIndex !== null) {
-      return {
-        jr: resolved.rasiIndex,
-        jl: null,
-        label: `${RASI_NAMES[resolved.rasiIndex]} rashi`,
-      };
-    }
-    return { jr: null, jl: null, label: null };
+function emptyGocharaView() {
+  return { jr: null, jl: null, label: null };
+}
+
+function resolveStoreGocharaView(val: string) {
+  const resolved = resolveGocharaSelection(
+    val,
+    gocharaProfileStore!.getSnapshot().profiles,
+  );
+  if (resolved.kind === 'profile' && resolved.profile?.rasi) {
+    return {
+      jr: RASI_NAMES.indexOf(resolved.profile.rasi),
+      jl: null,
+      label: `${resolved.profile.rasi} Janma Rashi (${resolved.profile.name})`,
+    };
   }
+  if (resolved.kind === 'rashi' && resolved.rasiIndex !== null) {
+    return {
+      jr: resolved.rasiIndex,
+      jl: null,
+      label: `${RASI_NAMES[resolved.rasiIndex]} rashi`,
+    };
+  }
+  return emptyGocharaView();
+}
+
+function resolveLegacyGocharaView(val: string) {
   // 'p<i>' — legacy profile-keyed view. Daily Horoscope is deliberately
   // anchored only to Janma Rashi; a saved Lagna remains a profile fact for
   // the natal chart and Muhurtam, not a second Gochara reference.
   const profMatch = /^p(\d+)$/.exec(val);
   if (profMatch) {
-    const k = goSavedPeople()[Number(profMatch[1])];
-    if (!k) return { jr: null, jl: null, label: null };
-    const jr = RASI_NAMES.indexOf(k.rasi);
-    return { jr, jl: null, label: `${k.rasi} Janma Rashi (${k.name})` };
+    const person = goSavedPeople()[Number(profMatch[1])];
+    if (!person) return emptyGocharaView();
+    return {
+      jr: RASI_NAMES.indexOf(person.rasi),
+      jl: null,
+      label: `${person.rasi} Janma Rashi (${person.name})`,
+    };
   }
   // Bare rashi-index option from the "Any rashi" group.
   const rasiIndex = Number(val);
@@ -583,6 +663,14 @@ function goCurrentView() {
     jl: null,
     label: `${RASI_NAMES[rasiIndex]} rashi`,
   };
+}
+
+function goCurrentView() {
+  const val = selEl('go-view').value;
+  if (val === '') return emptyGocharaView();
+  return gocharaProfileStore
+    ? resolveStoreGocharaView(val)
+    : resolveLegacyGocharaView(val);
 }
 
 // South Indian chart: fixed rasi positions on a 4x4 grid (row, col)
@@ -694,12 +782,24 @@ function goVerdictLabel(verdict) {
   return 'adverse';
 }
 
-function transitTitle(row, grahaIndex, rasi, janmaRasi, verdict, transition) {
+interface TransitChartFrame {
+  row: number[];
+  retrograde: Array<boolean | number>;
+  janmaRasi: number | null;
+  label: string | null;
+  dateShown: Date;
+  verdictOf: (grahaIndex: number) => string | null;
+  dateIndex: number;
+}
+
+function transitTitle(frame: TransitChartFrame, grahaIndex: number, rasi: number) {
   let title = `${GO_DATA.grahas[grahaIndex]} in ${GO_DATA.rasis[rasi]}`;
-  if (janmaRasi !== null) {
-    const house = goHouseFrom(row, grahaIndex, janmaRasi);
+  if (frame.janmaRasi !== null) {
+    const house = goHouseFrom(frame.row, grahaIndex, frame.janmaRasi);
+    const verdict = frame.verdictOf(grahaIndex);
     title += ` — ${goOrdinal(house)} from Janma Rashi (${goVerdictLabel(verdict)})`;
   }
+  const transition = goTill(frame.dateIndex, grahaIndex);
   if (transition) {
     const date = transition.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     title += ` · till ${date} (${transition.basis})`;
@@ -707,53 +807,45 @@ function transitTitle(row, grahaIndex, rasi, janmaRasi, verdict, transition) {
   return title;
 }
 
-function grahaNode(row, grahaIndex, rasi, janmaRasi, verdict, retrograde, dateIndex) {
-  const transition = goTill(dateIndex, grahaIndex);
+function grahaNode(frame: TransitChartFrame, grahaIndex: number, rasi: number) {
+  const verdict = frame.verdictOf(grahaIndex);
   const className = verdict ? `go-g ${verdict}` : 'go-g';
   const graha = goElement('span', className, GO_DATA.grahas[grahaIndex]);
-  graha.title = transitTitle(row, grahaIndex, rasi, janmaRasi, verdict, transition);
-  if (retrograde) graha.append(goElement('span', 'go-retro', '℞'));
+  graha.title = transitTitle(frame, grahaIndex, rasi);
+  if (frame.retrograde[grahaIndex]) graha.append(goElement('span', 'go-retro', '℞'));
   return graha;
 }
 
-function rasiBox(row, retrograde, grouped, rasi, janmaRasi, verdictOf, dateIndex) {
+function rasiBox(frame: TransitChartFrame, grouped, rasi: number) {
   const [gridRow, gridColumn] = GO_LAYOUT[rasi];
-  const isJanma = janmaRasi === rasi;
+  const isJanma = frame.janmaRasi === rasi;
   const className = isJanma ? 'go-box janma' : 'go-box';
   const box = goElement('div', className);
   box.style.gridRow = String(gridRow);
   box.style.gridColumn = String(gridColumn);
   const janmaLabel = isJanma ? ' · janma' : '';
   box.append(goElement('span', 'rname', `${GO_DATA.rasis[rasi]}${janmaLabel}`));
-  if (janmaRasi !== null) {
-    box.append(goElement('span', 'house', ((rasi - janmaRasi + 12) % 12) + 1));
+  if (frame.janmaRasi !== null) {
+    box.append(goElement('span', 'house', ((rasi - frame.janmaRasi + 12) % 12) + 1));
   }
   box.append(document.createElement('br'));
   for (const grahaIndex of (grouped[rasi] || [])) {
-    box.append(grahaNode(
-      row,
-      grahaIndex,
-      rasi,
-      janmaRasi,
-      verdictOf(grahaIndex),
-      retrograde[grahaIndex],
-      dateIndex,
-    ));
+    box.append(grahaNode(frame, grahaIndex, rasi));
   }
   return box;
 }
 
-function renderTransitChart(row, retrograde, view, dateShown, verdictOf, dateIndex) {
-  const grouped = grahasByRasi(row);
+function renderTransitChart(frame: TransitChartFrame) {
+  const grouped = grahasByRasi(frame.row);
   const chartNodes = Array.from(
     { length: 12 },
-    (_unused, rasi) => rasiBox(row, retrograde, grouped, rasi, view.jr, verdictOf, dateIndex),
+    (_unused, rasi) => rasiBox(frame, grouped, rasi),
   );
   document.getElementById('go-note').replaceChildren();
-  const centerContext = view.jr !== null
-    ? `from ${view.label}`
+  const centerContext = frame.janmaRasi !== null
+    ? `from ${frame.label}`
     : 'transits — choose a person or rashi above to personalise';
-  const dateLabel = dateShown.toLocaleDateString(
+  const dateLabel = frame.dateShown.toLocaleDateString(
     'en-US',
     { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' },
   );
@@ -896,8 +988,11 @@ function renderGocharaLegend(janmaRasi) {
 }
 
 function renderGochara() {
-  // A denied browser-storage write must never prevent the chart from rendering.
-  persistGocharaSelection(selEl('go-view').value);
+  // Standalone legacy callers rely on renderGochara to persist #go-view; when
+  // the profile store controller is active, selection changes persist directly.
+  if (!gocharaProfileStore) {
+    persistGocharaSelection(selEl('go-view').value);
+  }
   if (!GO_DATA) return;
   const idx = goDateIndex();
   const row = GO_DATA.days[idx], retro = GO_DATA.retro[idx];
@@ -911,7 +1006,15 @@ function renderGochara() {
     return goVerdict(row, gi, jr, occupants);
   };
   renderShaniCondition(row, jr);
-  renderTransitChart(row, retro, view, dateShown, verdictOf, idx);
+  renderTransitChart({
+    row,
+    retrograde: retro,
+    janmaRasi: jr,
+    label: view.label,
+    dateShown,
+    verdictOf,
+    dateIndex: idx,
+  });
 
   renderUpcomingMoves(idx);
 
