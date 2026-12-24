@@ -55,14 +55,20 @@ jobs:
 
       - name: Set up Python
         if: steps.check.outputs.has_due == 'true'
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-          cache: 'pip'
 
-      - name: Install Python dependencies
+      - name: Set up uv
         if: steps.check.outputs.has_due == 'true'
-        run: pip install -r requirements.txt
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.8'
+          enable-cache: true
+
+      - name: Install locked Python dependencies
+        if: steps.check.outputs.has_due == 'true'
+        run: python tools/install_locked_dependencies.py
 
       - name: Promote due posts, verify, and sync sitemap
         if: steps.check.outputs.has_due == 'true'
@@ -97,10 +103,12 @@ jobs:
 
           print("Promoted:", ", ".join(promoted))
           PY
-          python tools/verify_blog_post.py --all --sync-sitemap
+          uv run --no-sync --no-build python tools/verify_blog_post.py --all --sync-sitemap
 
       - name: Commit promoted posts to master
         if: steps.check.outputs.has_due == 'true'
+        env:
+          TODAY_IST: ${{ steps.check.outputs.today_ist }}
         run: |
           git config user.name "Socraticsurge"
           git config user.email "cvk.atreya@gmail.com"
@@ -110,7 +118,7 @@ jobs:
             echo "No changes to commit."
             exit 0
           fi
-          git commit -m "blog: publish scheduled Sacred Almanac post(s) for ${{ steps.check.outputs.today_ist }}"
+          git commit -m "blog: publish scheduled Sacred Almanac post(s) for ${TODAY_IST}"
           git push origin master
 
       - name: Set up Node
