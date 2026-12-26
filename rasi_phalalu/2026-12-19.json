@@ -1,0 +1,450 @@
+{
+  "date": "2026-12-19",
+  "model_used": "gemini-helium",
+  "provenance": {
+    "claim_id": "daily_horoscope.llm_interpretation",
+    "engine_verified": [
+      "transits_cited.graha",
+      "transits_cited.position",
+      "transits_cited.verdict"
+    ],
+    "model_interpretation": [
+      "text",
+      "advice"
+    ]
+  },
+  "rashis": {
+    "Mesha": {
+      "text": "Today carries a quiet, contemplative tone for you, inviting stillness more than sudden leaps forward. With Shani moving through your twelfth house in the rising phase of Sade Sati, your attention may naturally turn inward toward unfinished thoughts, old habits, and the need for honest rest. This rising phase of Sade Sati tends to slow the outer pace so you can clear emotional clutter before beginning a fresh cycle of effort. Chandra also resting in your twelfth house amplifies that reflective mood, making solitude feel more nourishing than noisy gatherings. In your creative life and moments of personal expression, retrograde Guru in your fifth house offers a gentle undercurrent of wisdom and quiet inspiration. At the same time, Kuja alongside that fifth-house energy can spark impatience, so rushing to prove a point or pushing others to match your enthusiasm could easily stir unnecessary friction. Where your daily responsibilities and public standing are concerned, Rahu in your tenth house encourages curiosity about new approaches and a willingness to think differently about your path. Deeper conversations or quiet research may also come more easily now, supported by Budha in your eighth house lending clarity when you look beneath the surface of things. Rather than forcing big answers today, give yourself permission to observe what feels genuinely sustaining and what merely drains your quiet reserves. A simple walk, a few unhurried pages in a notebook, or tidying a corner of your home can help keep your mind steady. You do not have to solve every open question at once, for steady patience is doing quieter work beneath the surface.",
+      "advice": "Protect a quiet pocket of solitude today to rest your mind and sort through lingering thoughts without rushing to respond to everyone else.",
+      "transits_cited": [
+        {
+          "graha": "Shani",
+          "position": 12,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Chandra",
+          "position": 12,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Guru",
+          "position": 5,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Kuja",
+          "position": 5,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Rahu",
+          "position": 10,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Budha",
+          "position": 8,
+          "verdict": "favourable"
+        }
+      ]
+    },
+    "Vrishabha": {
+      "text": "Today feels like a day of mixed rhythms, where patient hopes stand side by side with a subtle tug toward privacy. Shani travelling through your eleventh house offers steady, long-term grounding around your broader circles, friendships, and quiet aspirations. You may notice that modest, consistent efforts carry more weight than flashy promises right now. Chandra sits in that same eleventh house, which would normally brighten social exchanges, yet vedha from Surya in your eighth house softens that openness and leaves the flow partly blocked. In plain terms, even when you feel like connecting with friends or sharing an idea, underlying hesitation or unspoken concerns may encourage you to hold back a little. Surya in your eighth house deepens that inward pull, nudging you to reflect on what feels genuinely trustworthy before opening up too quickly. Around home and domestic comfort, both retrograde Guru and Kuja moving through your fourth house can stir restless energy, making small household differences feel louder than they truly are. Meanwhile, Ketu in your third house supports calm detachment in everyday conversations, helping you notice when stepping back says more than debating. If a chat feels tense or slightly misaligned, pausing to breathe and keeping your words gentle will preserve harmony far better than insisting on the last word. Focus on simple, reliable tasks that anchor you in the present rather than trying to read every subtle shift in another person's tone. Trust that quiet steadiness carries you safely through days when the mood feels slightly tucked behind clouds.",
+      "advice": "Keep household conversations unhurried and gentle today, stepping back briefly whenever an ordinary disagreement starts to feel heavier than it needs to be.",
+      "transits_cited": [
+        {
+          "graha": "Shani",
+          "position": 11,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Chandra",
+          "position": 11,
+          "verdict": "blocked"
+        },
+        {
+          "graha": "Surya",
+          "position": 8,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Guru",
+          "position": 4,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Kuja",
+          "position": 4,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Ketu",
+          "position": 3,
+          "verdict": "favourable"
+        }
+      ]
+    },
+    "Mithuna": {
+      "text": "There is a brisk, capable warmth moving through your day, giving you steady footing for ordinary duties and thoughtful conversations. Chandra moving through your tenth house brings a visible sense of poise and attentiveness to your responsibilities, helping your calm presence stand out naturally. That same tenth house is where Shani currently resides, adding a sober reminder that meaningful respect grows through patience rather than shortcuts. Even so, Budha sitting favourably in your sixth house sharpens your eye for practical detail, making it easier to sort loose ends, organize routines, and untangle small mix-ups. Your everyday initiative gets a healthy lift from Kuja in your third house, which encourages clear, direct communication and the courage to tackle tasks you have been putting off. Joyful, creative themes also find gentle room to breathe, as Shukra in your fifth house invites warmth into lighthearted hobbies, art, and playful exchanges with people you care about. Relationships and one-on-one partnerships may ask for a little extra grace, however, because Surya in your seventh house can bring strong pride or differing expectations into sharp focus. Listening carefully before offering your quick wit will keep mutual respect intact when views diverge. Take pride in handling small errands cleanly, leaving a little room in your schedule for something that simply makes you smile. Avoid overthinking someone else's brief tone, since clarity tends to grow naturally when you stay warm and unhurried. Your steady blend of curiosity and discipline can turn even a busy stretch into something deeply satisfying.",
+      "advice": "Clear a few small, nagging tasks with calm focus today, while leaving extra patience and listening space for your closest one-on-one conversations.",
+      "transits_cited": [
+        {
+          "graha": "Chandra",
+          "position": 10,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Shani",
+          "position": 10,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Budha",
+          "position": 6,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Kuja",
+          "position": 3,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Shukra",
+          "position": 5,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Surya",
+          "position": 7,
+          "verdict": "adverse"
+        }
+      ]
+    },
+    "Karka": {
+      "text": "Today invites a gentler pace, balancing comforting support close to home with deeper questions about your broader direction. Surya moving through your sixth house offers quiet resilience for managing daily responsibilities, helping you approach routine work with renewed steadiness and self-assurance. In matters of speech, shared values, and family warmth, retrograde Guru in your second house encourages thoughtful generosity and a calmer perspective when old memories surface. Domestic peace is also gently bolstered by Shukra in your fourth house, turning simple comforts like a tidy room, a favourite song, or a warm cup of tea into real nourishment. At the same time, both Chandra and Shani moving through your ninth house can create a slightly solemn undertone around long-range plans, beliefs, or advice from elders. You may feel briefly uncertain about which path holds the truest meaning, yet that questioning spirit often deepens your inner compass rather than weakening it. Ketu sitting in your first house reinforces that inward, slightly detached mood, making it natural to crave breathing room from loud expectations. Rather than pressing yourself for grand certainty today, honour what feels small, sincere, and close at hand. Spend a little extra time straightening a corner of your living space or speaking kindly with someone who brings you comfort. Let unanswered questions rest quietly beside you instead of turning them into worry. A calm heart and simple honesty are more than enough to guide you gracefully through today.",
+      "advice": "Lean into simple comforts at home today and allow big, uncertain questions about the future to rest quietly without forcing an immediate answer.",
+      "transits_cited": [
+        {
+          "graha": "Surya",
+          "position": 6,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Guru",
+          "position": 2,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Shukra",
+          "position": 4,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Chandra",
+          "position": 9,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Shani",
+          "position": 9,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Ketu",
+          "position": 1,
+          "verdict": "adverse"
+        }
+      ]
+    },
+    "Simha": {
+      "text": "Today asks for extra gentleness with yourself, as layered energies invite slowing down instead of charging headlong into every challenge. Shani moving through your eighth house marks Ashtama Shani, a phase that often asks you to release rigid control and sit patiently with quiet inner change. Chandra joins Shani in that eighth house, sharpening emotional sensitivity and making old worries feel a touch closer to the surface than usual. Right in your own sign, Kuja and retrograde Guru in your first house can stir a fierce mix of restlessness and high ideals, tempting you to react quickly when you feel misunderstood. Adding to that slightly tangled rhythm, Budha in your fourth house experiences vedha from Shukra in your third house, while Shukra in turn is blocked by Kuja in your first house. In everyday terms, well-meaning words at home or casual messages with neighbours and siblings may feel strangely muted or slightly delayed in landing as intended. Knowing that minor friction is lingering in the air can free you from taking awkward silences or small misunderstandings personally. Keep your expectations light today, especially around trying to fix someone else's mood or win an unnecessary debate. A quiet pause before speaking, a glass of water, and turning your energy toward simple personal care can work wonders for your composure. Reflection often reveals more strength than loud assertion ever could, especially when you are moving through deeper waters. Treat your own patience as a quiet act of dignity today. Even slow, careful steps carry lasting grace when you refuse to let impatience steer your day.",
+      "advice": "Pause for a quiet breath before replying in conversations today, choosing patience over quick reactions whenever minor misunderstandings arise.",
+      "transits_cited": [
+        {
+          "graha": "Shani",
+          "position": 8,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Chandra",
+          "position": 8,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Kuja",
+          "position": 1,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Guru",
+          "position": 1,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Budha",
+          "position": 4,
+          "verdict": "blocked"
+        },
+        {
+          "graha": "Shukra",
+          "position": 3,
+          "verdict": "blocked"
+        }
+      ]
+    },
+    "Kanya": {
+      "text": "Today invites thoughtful restraint, especially in the delicate interplay between your closest exchanges and how you express affection or value. Chandra sits in your seventh house and Shukra sits in your second house, forming a mutual vedha where each gently blocks the smoother flow of the other. Practically speaking, warmth you want to show through kind words or thoughtful gestures may briefly feel caught between polite hesitation and a fear of saying the wrong thing. Shani in your seventh house adds a serious, realistic tone to partnerships, reminding you that quiet reliability matters far more than perfection right now. Around home and inner ease, Surya moving through your fourth house can awaken pride or mild tension, making you more sensitive to subtle shifts in the household atmosphere. Meanwhile, Budha in your third house may make everyday messages, reminders, or short conversations feel slightly scattered if you rush through them. A refreshing pocket of grace appears through Ketu in your eleventh house, supporting humble detachment in group settings and helping you release expectations about who agrees with you. Rather than over-analysing every sentence you read or hear, double-check simple details gently and leave space for warm clarification. Stepping back from perfectionism lets others meet you halfway without feeling scrutinized. Choose calm, unadorned honesty over carefully rehearsed phrasing today. Quiet kindness spoken simply carries a steadiness that no amount of overthinking can ever replace.",
+      "advice": "Keep your words simple and unhurried today, letting go of the urge to polish every message or read too much into brief silences from others.",
+      "transits_cited": [
+        {
+          "graha": "Chandra",
+          "position": 7,
+          "verdict": "blocked"
+        },
+        {
+          "graha": "Shukra",
+          "position": 2,
+          "verdict": "blocked"
+        },
+        {
+          "graha": "Shani",
+          "position": 7,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Surya",
+          "position": 4,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Ketu",
+          "position": 11,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Budha",
+          "position": 3,
+          "verdict": "adverse"
+        }
+      ]
+    },
+    "Tula": {
+      "text": "Today brings an unusually encouraging current of grace, poise, and practical momentum across many areas of your life. With Shukra gliding warmly through your first house, your natural sense of balance and quiet charm feel easier to access, helping interactions flow smoothly. Friendship circles, shared aspirations, and future dreams receive strong encouragement from both retrograde Guru and Kuja moving through your eleventh house. That pairing blends enthusiasm with big-hearted perspective, making it a lovely day to appreciate the people who genuinely cheer for your growth. At the same time, Shani sitting favourably in your sixth house rewards quiet discipline, helping you handle ordinary chores and responsibilities calmly without feeling weighed down. Everyday speech and thoughtful reflection about what you value find crisp clarity thanks to Budha in your second house. The one subtle ripple sits closer to home, where Rahu in your fourth house can stir restless thoughts or a vague wish that your surroundings felt somehow different or more settled. Notice that restlessness without turning it into urgency; sometimes a simple change of scenery or tidying a single shelf resets the whole mood. Let gratitude anchor your attention in what is already working smoothly around you instead of chasing what feels missing. Share a kind word with a friend or savour something modest and beautiful in your daily routine. When you carry this steady harmony within yourself, the rest of the day tends to fall gently into place.",
+      "advice": "Savour the steady harmony around you today by offering a warm word to a supportive friend and handling ordinary duties at a calm, unrushed pace.",
+      "transits_cited": [
+        {
+          "graha": "Shukra",
+          "position": 1,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Guru",
+          "position": 11,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Kuja",
+          "position": 11,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Shani",
+          "position": 6,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Budha",
+          "position": 2,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Rahu",
+          "position": 4,
+          "verdict": "adverse"
+        }
+      ]
+    },
+    "Vrischika": {
+      "text": "Today feels like a quiet threshold where your outer drive meets a softer call to pause, listen, and conserve your strength. Budha sitting right in your first house may keep your mind humming rapidly, yet when thoughts race too fast they can turn sharp or overly self-critical. Nearby, Surya in your second house can lend a firmer edge to your tone, making small disagreements over values or family habits feel more charged than you intended. In your public responsibilities and long-term ambitions, both Kuja and retrograde Guru moving through your tenth house encourage big thinking while warning against pushing too hard for instant recognition. Give yourself permission to pace your effort rather than measuring your worth by how much friction you conquer in a single day. Fortunately, Shukra in your twelfth house wraps your quieter hours in gentleness, turning private rest, music, and unhurried reflection into genuine comfort. You may also find a spark of adaptable courage in small daily steps, as Rahu in your third house supports fresh ways of communicating when old patterns feel stale. Try noticing where a softer phrase or a brief pause opens more doors than sheer determination ever could. Focus on completing one ordinary thing peacefully rather than scattering your intensity across ten unfinished thoughts. Giving your mind space to cool down brings back the quiet depth that is always your truest strength. A gentler rhythm today protects your energy and keeps your insight remarkably clear.",
+      "advice": "Slow down your mental pace and soften your tone in ordinary exchanges today, setting aside quiet time for restful solitude.",
+      "transits_cited": [
+        {
+          "graha": "Budha",
+          "position": 1,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Surya",
+          "position": 2,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Kuja",
+          "position": 10,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Guru",
+          "position": 10,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Shukra",
+          "position": 12,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Rahu",
+          "position": 3,
+          "verdict": "favourable"
+        }
+      ]
+    },
+    "Dhanu": {
+      "text": "Today blends a deeply thoughtful mood near home with reassuring sparks of optimism about the wider horizon. Shani moving through your fourth house brings Ardhastama Shani, a reflective phase that encourages patience around domestic peace, inner comfort, and emotional foundations. Chandra joins Shani in that fourth house, magnifying sensitivity to the mood inside your home and reminding you to tend carefully to your quiet emotional needs. With Surya passing through your first house, you may feel strongly driven to stand tall and take charge, yet doing so too briskly can leave you feeling oddly drained. Balancing out that inward heaviness, retrograde Guru in your ninth house lends quiet wisdom and renewed perspective, gently reminding you why certain long journeys are worth taking slowly. Warmth in friendships and shared hopes also softens the day, thanks to Shukra in your eleventh house bringing kindness into casual connections and community moments. Around speech and everyday choices about what matters most, Rahu in your second house can tempt exaggerated words or hasty assumptions if you feel unsettled. Taking a quiet breath before speaking helps keep your tone steady, sincere, and grounded in what you truly mean. Give your home atmosphere a small gesture of care, such as clearing clutter, lowering the noise, or offering calm patience to someone close. You do not need to carry every expectation on your shoulders at once to stay true to your own path. Steady optimism rooted in gentle self-care will keep your spirit bright even on reflective days.",
+      "advice": "Tend gently to your home atmosphere and speak with calm restraint today, letting unhurried warmth guide both family moments and chats with friends.",
+      "transits_cited": [
+        {
+          "graha": "Shani",
+          "position": 4,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Chandra",
+          "position": 4,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Surya",
+          "position": 1,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Guru",
+          "position": 9,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Shukra",
+          "position": 11,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Rahu",
+          "position": 2,
+          "verdict": "adverse"
+        }
+      ]
+    },
+    "Makara": {
+      "text": "Today offers steady, grounded courage in everyday steps, even as quieter undercurrents ask you to stay thoughtful behind the scenes. Shani moving favourably through your third house rewards disciplined effort, measured communication, and the calm resolve to handle small tasks one by one. Chandra sits beside Shani in that third house, lending emotional steadiness to short errands, thoughtful messages, and honest exchanges with siblings or close neighbours. In your wider social goals, Budha in your eleventh house holds helpful curiosity, yet vedha from Surya in your twelfth house quietly blocks its fullest momentum. In practical terms, plans shared in groups or messages sent to acquaintances may take a little extra patience before they settle cleanly into place. Surya in your twelfth house also encourages quiet rest and stepping briefly away from the spotlight rather than forcing attention toward unfinished ideas. Meanwhile, Rahu in your first house can stir an itch to reinvent yourself rapidly, while retrograde Guru in your eighth house invites slower reflection on deeper habits and unspoken assumptions. Let your natural steadiness guide you instead of rushing to keep up with someone else's restless pace. Keeping your commitments simple today allows your quiet reliability to speak louder than any hurried promise. A short pause to organize your thoughts before sending important messages can spare you needless backtracking. Step by step, calm consistency is quietly building something far sturdier than momentary haste.",
+      "advice": "Focus on steady, manageable errands today and take a calm extra moment to double-check messages before sharing plans with wider circles.",
+      "transits_cited": [
+        {
+          "graha": "Shani",
+          "position": 3,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Chandra",
+          "position": 3,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Budha",
+          "position": 11,
+          "verdict": "blocked"
+        },
+        {
+          "graha": "Surya",
+          "position": 12,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Rahu",
+          "position": 1,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Guru",
+          "position": 8,
+          "verdict": "adverse"
+        }
+      ]
+    },
+    "Kumbha": {
+      "text": "Today carries a reassuring sense of forward motion, gently balanced by reminders to speak thoughtfully and respect your quiet boundaries. Shani in your second house marks the setting phase of Sade Sati, slowly wrapping up a long lesson about patience, honest words, and what truly brings lasting inner security. In this closing chapter of Sade Sati, slowing down before speaking and keeping everyday priorities modest helps protect the peace you have worked hard to build. Meanwhile, Surya shining warmly in your eleventh house brings supportive visibility within friendships and shared interests, making genuine teamwork feel rewarding. Your practical thinking stands out in daily responsibilities too, as Budha in your tenth house helps you express clear, structured thoughts without needing unnecessary drama. One-on-one interactions benefit from open-hearted fairness, with retrograde Guru in your seventh house inviting mutual respect and thoughtful conversation. One subtle note of caution arrives as Shukra in your ninth house faces vedha from Surya in your eleventh house, gently muting carefree travel impulses or idealistic expectations about others. Even when your heart wants to say yes to every inviting idea, choosing what fits comfortably in your real day will feel far more satisfying. Quiet resilience also grows through Ketu in your sixth house, helping you shrug off minor daily irritations with calm detachment. Notice how much lighter the day feels when you let small annoyances pass without turning them into long stories. Appreciate the warmth of sincere company while keeping your words gentle and grounded. You are moving steadily into clearer ground, guided by the quiet wisdom earned through patient effort.",
+      "advice": "Choose your words gently and stay grounded in modest, realistic plans today instead of saying yes to every inviting idea that crosses your path.",
+      "transits_cited": [
+        {
+          "graha": "Shani",
+          "position": 2,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Surya",
+          "position": 11,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Budha",
+          "position": 10,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Guru",
+          "position": 7,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Shukra",
+          "position": 9,
+          "verdict": "blocked"
+        },
+        {
+          "graha": "Ketu",
+          "position": 6,
+          "verdict": "favourable"
+        }
+      ]
+    },
+    "Meena": {
+      "text": "Today invites gentle self-respect and quiet poise as you stand right at the centre of your own evolving story. Shani moving through your first house marks the peak phase of Sade Sati, a deeply formative stretch that asks for honesty, steady pacing, and deep compassion toward your own limits. That peak phase can sometimes make ordinary responsibilities feel heavier than usual, yet it also trims away distractions so you can see what genuinely matters to you. Fortunately, Chandra sitting warmly in your first house softens that solemnity with intuition, tenderness, and calm emotional clarity about how you are really feeling. In your public life and daily duties, Surya in your tenth house brings dignified recognition for quiet integrity, while Rahu in your eleventh house opens curiosity toward supportive friendships and fresh community ties. Meanwhile, Kuja sits in your sixth house, where its bold energy for tackling stubborn routines encounters vedha from Budha in your ninth house. Practically speaking, trying to force quick resolution on tangled plans or big debates may stall slightly until you pause and gather clearer perspective. Budha in your ninth house hints that hasty opinions or jumping straight to grand conclusions could easily cloud your otherwise gentle intuition. Let calm curiosity guide you instead of insisting on knowing every answer before the day unfolds. Listen closely to your own quiet energy levels, honouring rest and simple nourishment without guilt. Speak warmly, move steadily, and allow small moments of kindness to anchor your heart. Gentle persistence carries extraordinary quiet strength, especially when you are learning to walk more comfortably in your own skin.",
+      "advice": "Honour your own pace with quiet self-compassion today, pausing before rushing into big debates or forcing stubborn routines to resolve instantly.",
+      "transits_cited": [
+        {
+          "graha": "Shani",
+          "position": 1,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Chandra",
+          "position": 1,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Surya",
+          "position": 10,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Rahu",
+          "position": 11,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Kuja",
+          "position": 6,
+          "verdict": "blocked"
+        },
+        {
+          "graha": "Budha",
+          "position": 9,
+          "verdict": "adverse"
+        }
+      ]
+    }
+  }
+}
