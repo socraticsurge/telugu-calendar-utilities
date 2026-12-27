@@ -20,6 +20,7 @@ import {
 import {
   blogVitePlugin,
   buildBlogArtifacts,
+  currentDateIst,
   loadPostsFromDir,
 } from '../../../.vitepress/blog/vite-plugin';
 
@@ -365,4 +366,67 @@ test('serves dev middleware routes and rejects missing or path-traversal request
   expect(callRoute('/blog/images/missing.png').status).toBe(404);
   expect(callRoute('/blog/images/../secret').status).toBe(404);
   expect(callRoute('/blog/nonexistent-post/').status).toBe(404);
+});
+
+test('publishes due scheduled posts and withholds future scheduled posts and images', () => {
+  expect(currentDateIst(new Date('2026-12-27T19:00:00Z'))).toBe('2026-12-28');
+
+  const { root, postsDir, imagesDir, outDir } = makeTempFixture();
+  const scheduledDir = join(root, 'scheduled');
+  const scheduledImagesDir = join(scheduledDir, 'images');
+  mkdirSync(scheduledImagesDir, { recursive: true });
+
+  const duePostMd = SAMPLE_POST_MD
+    .replace('slug: vaikuntha-ekadashi-2026', 'slug: due-scheduled-2026')
+    .replace('date: 2026-12-20', 'date: 2026-12-27')
+    .replace('/blog/images/vaikuntha-dwaram-hero.png', '/blog/images/due-hero.png')
+    .replace('/blog/images/vishnu-story.png', '/blog/images/due-inline.png');
+  const futurePostMd = SAMPLE_POST_MD
+    .replace('slug: vaikuntha-ekadashi-2026', 'slug: future-scheduled-2026')
+    .replace('date: 2026-12-20', 'date: 2026-12-29')
+    .replace('/blog/images/vaikuntha-dwaram-hero.png', '/blog/images/future-hero.png');
+
+  writeFileSync(join(scheduledDir, 'due-scheduled-2026.md'), duePostMd, 'utf8');
+  writeFileSync(join(scheduledDir, 'future-scheduled-2026.md'), futurePostMd, 'utf8');
+  writeFileSync(join(scheduledImagesDir, 'due-hero.png'), Buffer.from([137, 80, 78, 71]));
+  writeFileSync(join(scheduledImagesDir, 'due-inline.png'), Buffer.from([137, 80, 78, 71]));
+  writeFileSync(join(scheduledImagesDir, 'future-hero.png'), Buffer.from([137, 80, 78, 71]));
+
+  const emitted = buildBlogArtifacts({
+    postsDir,
+    imagesDir,
+    scheduledDir,
+    scheduledImagesDir,
+    todayIst: '2026-12-27',
+    outDir,
+  });
+  expect(emitted.map(post => post.slug)).toEqual(['due-scheduled-2026', 'vaikuntha-ekadashi-2026']);
+  expect(existsSync(join(outDir, 'blog', 'due-scheduled-2026', 'index.html'))).toBe(true);
+  expect(existsSync(join(outDir, 'blog', 'future-scheduled-2026', 'index.html'))).toBe(false);
+  expect(existsSync(join(outDir, 'blog', 'images', 'due-hero.png'))).toBe(true);
+  expect(existsSync(join(outDir, 'blog', 'images', 'due-inline.png'))).toBe(true);
+  expect(existsSync(join(outDir, 'blog', 'images', 'future-hero.png'))).toBe(false);
+
+  const plugin = blogVitePlugin({
+    postsDir,
+    imagesDir,
+    scheduledDir,
+    scheduledImagesDir,
+    todayIst: '2026-12-27',
+  });
+  const middlewares: MiddlewareFn[] = [];
+  if (typeof plugin.configureServer === 'function') {
+    (plugin.configureServer as (server: unknown) => void)({
+      middlewares: {
+        use(fn: MiddlewareFn) {
+          middlewares.push(fn);
+        },
+      },
+    });
+  }
+  const callRoute = createMiddlewareCaller(middlewares[0]);
+  expect(callRoute('/blog/due-scheduled-2026/').status).toBe(200);
+  expect(callRoute('/blog/future-scheduled-2026/').status).toBe(404);
+  expect(callRoute('/blog/images/due-hero.png').status).toBe(200);
+  expect(callRoute('/blog/images/future-hero.png').status).toBe(404);
 });
