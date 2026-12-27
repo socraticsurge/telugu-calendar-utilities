@@ -56,6 +56,7 @@ _UTF8 = 'utf-8'
 _DATE_FMT = '%Y-%m-%d'
 _SHORT_DAY_FMT = '%b %d'
 _DEFAULT_POSTS_DIR = ROOT / 'src' / 'blog' / 'posts'
+_DEFAULT_SCHEDULED_DIR = ROOT / 'src' / 'blog' / 'scheduled'
 _CITY_HYDERABAD = 'Hyderabad'
 _CITY_TIRUPATI = 'Tirupati'
 _K_TIRUMALA_CUES = 'tirumala_cues'
@@ -206,11 +207,20 @@ def _parse_recent_post(path: Path) -> dict[str, Any] | None:
 
 
 def _recent_posts(posts_dir: Path) -> list[dict[str, Any]]:
-    if not posts_dir.is_dir():
-        return []
+    scan_dirs = (
+        (posts_dir, _DEFAULT_SCHEDULED_DIR)
+        if posts_dir == _DEFAULT_POSTS_DIR
+        else (posts_dir,)
+    )
+    md_paths = [
+        md_path
+        for folder in scan_dirs
+        if folder.is_dir()
+        for md_path in sorted(folder.glob('*.md'))
+    ]
     posts = [
         parsed
-        for md_path in sorted(posts_dir.glob('*.md'))
+        for md_path in md_paths
         if (parsed := _parse_recent_post(md_path)) is not None
     ]
     posts.sort(key=lambda item: str(item['date']), reverse=True)
