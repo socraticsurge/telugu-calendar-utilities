@@ -2,8 +2,8 @@ name: Publish Scheduled Blog Posts
 
 on:
   schedule:
-    # 00:00 UTC = 05:30 AM IST daily
-    - cron: '0 0 * * *'
+    # 23:00 UTC = 04:30 AM IST daily (avoids 00:00 UTC queue congestion)
+    - cron: '0 23 * * *'
   workflow_dispatch:
 
 concurrency:

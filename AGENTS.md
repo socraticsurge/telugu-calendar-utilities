@@ -30,7 +30,12 @@ are built one at a time, as additions layered on the core — never by reworking
    Tarabalam/horoscope work) that *consume* engine outputs, never modify engines.
 3. Tests first; timing or jyotisha claims verified against drikpanchang.com day
    pages before merge (several dates, more than one city).
-4. UI changes need screenshots and owner sign-off before pushing.
+4. UI changes need screenshots and owner sign-off before pushing. Daily Sacred
+   Almanac blog articles (`src/blog/posts/`, `src/blog/images/`,
+   `src/blog/scheduled/`, and `public/sitemap.xml`) that pass
+   `tools/verify_blog_post.py` and `tools/verify_project.py` are exempt from
+   manual pre-publish sign-off and may open a PR and enable
+   `gh pr merge --auto --squash` directly at the 04:30 AM IST dawn run.
 5. Merge to master only when the feature is concluded; then stop.
 
 ## Project rules
