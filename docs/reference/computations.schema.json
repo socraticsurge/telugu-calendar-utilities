@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://panchangam.astrochaganti.com/docs/schemas/computations.schema.json",
+  "$id": "https://astrochaganti.com/docs/schemas/computations.schema.json",
   "title": "Telugu Calendar Utilities computation inventory",
   "type": "object",
   "required": [

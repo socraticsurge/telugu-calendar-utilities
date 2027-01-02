@@ -11,7 +11,7 @@ are built one at a time, as additions layered on the core — never by reworking
   here is **appending** a festival row to the rules tables in `base.py`, with a
   reference-verified test.
 - `telugu_panchangam/generators/ics.py` — the feed format subscribers depend on.
-- `.github/workflows/` — deploys carry `cname: panchangam.astrochaganti.com`;
+- `.github/workflows/` — deploys carry `cname: astrochaganti.com`;
   never remove it.
 - Existing tests are the contract. A new feature that requires changing an
   existing test assertion is touching the core — stop and ask.

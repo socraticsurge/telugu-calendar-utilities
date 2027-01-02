@@ -118,9 +118,9 @@ concurrency group so they queue cleanly if one runs long.
 **Smoke test after a cron run:**
 
 ```bash
-curl -sI https://panchangam.astrochaganti.com/feeds/hyderabad-drik.ics | head -1
-curl -s  https://panchangam.astrochaganti.com/gochara.json | jq '.computed_at'
-curl -s  https://panchangam.astrochaganti.com/feeds/hyderabad-lagna.json | jq '.[0]'
+curl -sI https://astrochaganti.com/feeds/hyderabad-drik.ics | head -1
+curl -s  https://astrochaganti.com/gochara.json | jq '.computed_at'
+curl -s  https://astrochaganti.com/feeds/hyderabad-lagna.json | jq '.[0]'
 ```
 
 Each should return 200 with content dated within the last few days.
@@ -343,10 +343,10 @@ The site hasn't loaded / the feeds are stale. Diagnostic order:
 
 | If... | Then... |
 |---|---|
-| The public site shows 404 / wrong CNAME | First check `tests/test_deploy_drift.py` locally. If the cname was dropped in a recent merge, revert that merge and let the next deploy republish. Worst case: manually create a `CNAME` file with `panchangam.astrochaganti.com` and push to gh-pages directly. |
+| The public site shows 404 / wrong CNAME | First check `tests/test_deploy_drift.py` locally. If the cname was dropped in a recent merge, revert that merge and let the next deploy republish. Worst case: manually create a `CNAME` file with `astrochaganti.com` and push to gh-pages directly. |
 | PyPI shows the wrong version | The publish workflow's version-sync gate prevents this if you tagged via the workflow. If somehow a bad version landed: yank the bad release on PyPI (`pip-keepers` allows yanking; not deleting), bump the version, re-release. |
 | A festival is reported on the wrong date | This is a real engine bug. Reproduce locally, cross-check DP, write a regression test pinning the correct date, fix the rule in `base.py`, ship a PATCH release. |
-| Subscriber webcal URLs stop resolving | Check DNS for `panchangam.astrochaganti.com`, then check gh-pages branch has the `CNAME` file. If CNAME file is missing, the `cname:` line in the deploy workflow regenerates it on next deploy. |
+| Subscriber webcal URLs stop resolving | Check DNS for `astrochaganti.com`, then check gh-pages branch has the `CNAME` file. If CNAME file is missing, the `cname:` line in the deploy workflow regenerates it on next deploy. |
 | The MCP server fails to start on `uvx mcp-server-panchangam` | Reproduce locally. Most common cause: a new transitive dep doesn't install on a fresh env. Fix and PATCH-release. |
 
 ---

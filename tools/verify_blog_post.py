@@ -23,7 +23,7 @@ from tools.blog_post_checks import (  # noqa: E402
 
 _UTF8 = 'utf-8'
 _DATE_FMT = '%Y-%m-%d'
-_SITE_ORIGIN = 'https://panchangam.astrochaganti.com'
+_SITE_ORIGIN = 'https://astrochaganti.com'
 _BLOG_URL_BASE = f'{_SITE_ORIGIN}/blog/'
 _DEFAULT_POSTS_DIR = ROOT / 'src' / 'blog' / 'posts'
 _DEFAULT_IMAGES_DIR = ROOT / 'src' / 'blog' / 'images'

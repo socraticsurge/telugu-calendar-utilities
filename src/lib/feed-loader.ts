@@ -4,6 +4,10 @@
 
 import { parseEvents } from './ics';
 
+/** The address calendar apps subscribe to. */
+const SUBSCRIBE_FEED_BASE_URL = 'webcal://astrochaganti.com/feeds/';
+// Local previews read live feeds from here. It stays on the previous domain
+// until the new one serves them; then both constants become one again.
 export const FEED_BASE_URL = 'https://panchangam.astrochaganti.com/feeds/';
 
 export function slug(name: string): string {
@@ -13,6 +17,11 @@ export function slug(name: string): string {
 export function feedFilename(city: string, system: string, variant = ''): string {
   const suffix = variant ? `-${variant}` : '';
   return `${slug(city)}-${system}${suffix}.ics`;
+}
+
+/** The link a calendar app opens to subscribe to one feed. */
+export function subscribeUrl(city: string, system: string, variant = ''): string {
+  return `${SUBSCRIBE_FEED_BASE_URL}${feedFilename(city, system, variant)}`;
 }
 
 const FEED_CACHE = new Map<string, Map<string, { summary: string; description: string }>>();

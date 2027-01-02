@@ -1047,7 +1047,7 @@ function muChartShareDetailLines(top, activity, chartEnrichment): string[] {
       activity, chartEnrichment, remainder, qualificationCapped, reviewGated,
     ),
     ...muChartCountShareLines(qualificationCapped, reviewGated, overlapping),
-    `Method: https://panchangam.astrochaganti.com${MU_CHART_METHOD_URL}`,
+    `Method: https://astrochaganti.com${MU_CHART_METHOD_URL}`,
   ];
 }
 
@@ -1078,7 +1078,7 @@ export function shareMuhurtaOnWhatsApp() {
   lines.push(
     '',
     'Every slot is clear of Rahu Kalam, Varjyam and all inauspicious windows.',
-    'Find your own: https://panchangam.astrochaganti.com/?src=share-slots#tarabalam',
+    'Find your own: https://astrochaganti.com/?src=share-slots#tarabalam',
   );
   gcEvent('share-slots');
   window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://panchangam.astrochaganti.com/sitemap.xml
+Sitemap: https://astrochaganti.com/sitemap.xml

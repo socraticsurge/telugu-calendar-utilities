@@ -198,8 +198,8 @@ def test_sync_sitemap_and_verify_generated_post(tmp_path: Path):
     post_path.write_text(_valid_post_markdown(), encoding='utf-8')
 
     xml = sync_sitemap(posts_dir=posts_dir, sitemap_path=sitemap_path)
-    assert 'https://panchangam.astrochaganti.com/blog/' in xml
-    assert 'https://panchangam.astrochaganti.com/blog/mukkoti-dwadashi-2026/' in xml
+    assert 'https://astrochaganti.com/blog/' in xml
+    assert 'https://astrochaganti.com/blog/mukkoti-dwadashi-2026/' in xml
 
     errors = verify_blog_post(post_path, images_dir=images_dir, sitemap_path=sitemap_path)
     assert errors == []

@@ -35,9 +35,9 @@ def test_shared_navigation_exposes_blog_under_resources():
 def test_sitemap_lists_blog_index_and_vaikuntha_ekadashi_article():
     sitemap = _read('public/sitemap.xml')
 
-    assert 'https://panchangam.astrochaganti.com/blog/' in sitemap
+    assert 'https://astrochaganti.com/blog/' in sitemap
     assert (
-        'https://panchangam.astrochaganti.com/blog/vaikuntha-ekadashi-2026/'
+        'https://astrochaganti.com/blog/vaikuntha-ekadashi-2026/'
         in sitemap
     )
 

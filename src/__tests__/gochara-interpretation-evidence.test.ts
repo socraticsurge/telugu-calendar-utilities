@@ -171,7 +171,7 @@ function assertMoonOnlyChartAndShare(panel: GocharaPanelModule): void {
   expect(shareText).toContain('📜 *Rasi Phalalu —');
   expect(shareText).toContain('Vrishabha Janma Rashi ·');
   expect(shareText.match(/^\u2022 /gm)).toHaveLength(10);
-  expect(shareText).toContain('https://panchangam.astrochaganti.com/?src=share-phalalu#gochara');
+  expect(shareText).toContain('https://astrochaganti.com/?src=share-phalalu#gochara');
   expect(shareText.toLowerCase()).not.toContain('from lagna');
   expect(shareText).not.toContain('Reference profile');
 }

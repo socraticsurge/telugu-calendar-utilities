@@ -37,7 +37,7 @@ jobs:
           done
 
           cname=$(gh api "repos/$REPO/contents/CNAME?ref=gh-pages" --jq '.content' | base64 --decode)
-          if [ "$cname" != "panchangam.astrochaganti.com" ]; then
+          if [ "$cname" != "astrochaganti.com" ]; then
             echo "::error::Unexpected CNAME: $cname"
             exit 1
           fi

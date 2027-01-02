@@ -4,7 +4,7 @@ Three surfaces, all built from the same engine output:
 
 1. **MCP server** — 17 tools (`mcp-server-panchangam` on PyPI)
 2. **ICS calendar feeds** — 23 cities × 3 systems, on GitHub Pages
-3. **Landing page** — `panchangam.astrochaganti.com`
+3. **Landing page** — `astrochaganti.com`
 
 ---
 
@@ -102,7 +102,7 @@ GitHub Pages (`webcal://` subscriptions, zero hosting cost).
 flowchart LR
     CRON["GitHub Actions<br/>(monthly cron)"] --> GEN["python -m telugu_panchangam.generate"]
     GEN -->|"23 cities × 3 systems"| ICS["69 × .ics"]
-    ICS --> PAGES["GitHub Pages<br/>panchangam.astrochaganti.com"]
+    ICS --> PAGES["GitHub Pages<br/>astrochaganti.com"]
     PAGES -->|"webcal://"| SUB["Google / Apple / Outlook"]
 ```
 
@@ -119,7 +119,7 @@ Vakya (Telugu/Tamil printed panchangams).
 ## 3. Landing page
 
 The Vite/TypeScript application under `src/`, built by `deploy-landing.yml`
-and served at `panchangam.astrochaganti.com`
+and served at `astrochaganti.com`
 (the `CNAME` is load-bearing — never drop it). Beyond letting devotees pick a
 city/system and copy a `webcal://` URL, it's a daily toolkit:
 

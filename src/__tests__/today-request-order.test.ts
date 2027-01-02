@@ -198,5 +198,5 @@ test('preserves the complete daily card and WhatsApp share contract', async () =
   expect(shareText).toContain('*Karana:* Bava 4:43am–4:07pm / Balava 4:07pm–3:43am (next day)');
   expect(shareText).toContain('⚠️ *Avoid:*');
   expect(shareText).toContain('• Gulika Kalam 5:50am–7:28am');
-  expect(shareText).toContain('https://panchangam.astrochaganti.com/?src=share-today');
+  expect(shareText).toContain('https://astrochaganti.com/?src=share-today');
 });

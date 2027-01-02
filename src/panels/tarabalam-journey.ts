@@ -371,7 +371,7 @@ export function shareTarabalamOnWhatsApp() {
   lines.push(
     '',
     'Check your own birth star:',
-    'https://panchangam.astrochaganti.com/?src=share-tarabalam#tarabalam',
+    'https://astrochaganti.com/?src=share-tarabalam#tarabalam',
   );
   gcEvent('share-tarabalam');
   window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');

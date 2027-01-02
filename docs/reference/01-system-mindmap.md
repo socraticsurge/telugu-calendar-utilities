@@ -99,7 +99,7 @@ mindmap
         Per-day / Range / Calendars
         Personal / Gochara / Intraday
       Landing page
-        panchangam.astrochaganti.com
+        astrochaganti.com
     Distribution
       GitHub Pages (landing + webcal)
       PyPI (mcp-server-panchangam)

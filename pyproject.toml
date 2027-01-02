@@ -59,7 +59,7 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://panchangam.astrochaganti.com"
+Homepage = "https://astrochaganti.com"
 Repository = "https://github.com/socraticsurge/telugu-calendar-utilities"
 Issues = "https://github.com/socraticsurge/telugu-calendar-utilities/issues"
 Changelog = "https://github.com/socraticsurge/telugu-calendar-utilities/releases"

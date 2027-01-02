@@ -1133,7 +1133,7 @@ function shareGocharaOnWhatsApp() {
     ...ph.lines.map(line => `• ${line}`),
     '',
     'Check your rashi:',
-    'https://panchangam.astrochaganti.com/?src=share-phalalu#gochara',
+    'https://astrochaganti.com/?src=share-phalalu#gochara',
   ];
   gcEvent('share-phalalu');
   window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');

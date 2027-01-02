@@ -72,7 +72,7 @@ def _keep_profile_smoke_offline(target):
         lambda route: route.fulfill(status=204, body=''),
     )
     target.route(
-        'https://panchangam.astrochaganti.com/**',
+        'https://astrochaganti.com/**',
         lambda route: route.fulfill(
             status=404,
             content_type='application/json',

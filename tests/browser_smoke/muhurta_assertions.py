@@ -77,7 +77,7 @@ def _assert_gold_share_text(share_text, result):
         assert (
             'All disclosed event chart clauses were evaluated and resolved'
         ) in share_text
-    assert 'Method: https://panchangam.astrochaganti.com/docs/' in share_text
+    assert 'Method: https://astrochaganti.com/docs/' in share_text
     assert (
         'Qualitative chart or ritual checks still require practitioner review'
     ) not in share_text
