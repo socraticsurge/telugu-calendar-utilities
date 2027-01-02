@@ -11,6 +11,9 @@ interface Place {
   keys: string[];
 }
 
+/** Folded words from the search box: a place name, then any district, state or country. */
+interface PlaceQuery { name: string; qualifiers: readonly string[] }
+
 export type PlaceIndex = readonly Place[];
 
 /** Unaccented lowercase letters and digits, matching tools/build_birth_places.py. */
@@ -56,23 +59,23 @@ function placeLabel({ name, region }: Place): string {
  * from largest to smallest, so Rajahmundry finds the city now officially named
  * Rajamahendravaram before a hamlet that is still listed as Rajahmundry.
  */
-function matchRank(place: Place, name: string): 0 | 1 | null {
+function matchRank(place: Place, { name }: PlaceQuery): 0 | 1 | null {
   if (place.keys.includes(name)) return 0;
   return place.keys.some(key => key.startsWith(name)) ? 1 : null;
 }
 
-function inRegion(place: Place, qualifiers: readonly string[]): boolean {
+function inRegion(place: Place, { qualifiers }: PlaceQuery): boolean {
   if (!qualifiers.length) return true;
   const { district, state, country } = place.region;
   const names = [district, state, countryName(country), country].map(fold);
   return qualifiers.every(qualifier => names.some(name => name.startsWith(qualifier)));
 }
 
-function search(places: PlaceIndex, name: string, qualifiers: readonly string[]): Place[] {
+function search(places: PlaceIndex, query: PlaceQuery): Place[] {
   const ranked: [Place[], Place[]] = [[], []];
   for (const place of places) {
-    const rank = matchRank(place, name);
-    if (rank !== null && inRegion(place, qualifiers)) ranked[rank].push(place);
+    const rank = matchRank(place, query);
+    if (rank !== null && inRegion(place, query)) ranked[rank].push(place);
   }
   return ranked.flat().slice(0, RESULT_LIMIT);
 }
@@ -81,7 +84,10 @@ function search(places: PlaceIndex, name: string, qualifiers: readonly string[])
 function searchUnpunctuated(places: PlaceIndex, query: string): Place[] {
   const words = query.split(/\s+/);
   for (let end = words.length - 1; end > 0; end -= 1) {
-    const found = search(places, fold(words.slice(0, end).join('')), [fold(words.slice(end).join(''))]);
+    const found = search(places, {
+      name: fold(words.slice(0, end).join('')),
+      qualifiers: [fold(words.slice(end).join(''))],
+    });
     if (found.length) return found;
   }
   return [];
@@ -90,7 +96,7 @@ function searchUnpunctuated(places: PlaceIndex, query: string): Place[] {
 function findPlaces(places: PlaceIndex, query: string): Place[] {
   const [name, ...qualifiers] = query.split(',').map(fold).filter(Boolean);
   if (!name) return [];
-  const found = search(places, name, qualifiers);
+  const found = search(places, { name, qualifiers });
   return found.length || qualifiers.length ? found : searchUnpunctuated(places, query.trim());
 }
 

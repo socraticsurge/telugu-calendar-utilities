@@ -52,15 +52,22 @@ def read_names(path: Path) -> dict[str, str]:
     return {row[0]: row[2] for row in read_rows(path)}
 
 
+def is_listed_city(row: list[str]) -> bool:
+    if row[7] in SKIPPED_FEATURES:
+        return False
+    return row[8] == 'IN' or int(row[14]) >= WORLD_MINIMUM_POPULATION
+
+
+def is_telugu_state_place(row: list[str]) -> bool:
+    if row[7] in SKIPPED_FEATURES:
+        return False
+    return row[6] == 'P' and row[10] in TELUGU_STATES
+
+
 def selected_rows(source: Path) -> list[list[str]]:
-    places = {
-        row[0]: row for row in read_rows(source / 'cities500.txt')
-        if row[7] not in SKIPPED_FEATURES
-        and (row[8] == 'IN' or int(row[14]) >= WORLD_MINIMUM_POPULATION)
-    }
-    for row in read_rows(source / 'IN.txt'):
-        if row[6] == 'P' and row[10] in TELUGU_STATES and row[7] not in SKIPPED_FEATURES:
-            places.setdefault(row[0], row)
+    places = {row[0]: row for row in filter(is_listed_city, read_rows(source / 'cities500.txt'))}
+    for row in filter(is_telugu_state_place, read_rows(source / 'IN.txt')):
+        places.setdefault(row[0], row)
     return sorted(places.values(), key=lambda row: (-int(row[14]), row[2], int(row[0])))
 
 
