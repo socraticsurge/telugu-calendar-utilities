@@ -4,6 +4,7 @@ import { subscribeUrl } from './lib/feed-loader';
 import { CITY_GROUPS } from './data/cities';
 import { SYSTEMS } from './data/systems';
 import {
+  GA_MEASUREMENT_ID,
   createVisitAnalytics,
   gcEvent,
   initAnalyticsNotice,
@@ -420,9 +421,8 @@ import {
   };
   const initialTool = HASH_TOOLS[location.hash];
   if (initialTool) switchTool(initialTool);
-  const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID;
-  if (measurementId) {
-    const visits = createVisitAnalytics(measurementId, browserStorage, initialTool ?? 'today');
+  if (import.meta.env.PROD) {
+    const visits = createVisitAnalytics(GA_MEASUREMENT_ID, browserStorage, initialTool ?? 'today');
     setVisitAnalytics(visits);
     initAnalyticsNotice(visits, document.getElementById('analytics-settings'));
   }

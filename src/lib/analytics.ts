@@ -33,6 +33,10 @@ export function trackLinkClick(event: Event): void {
 // see the whole page, so everything it is told is fixed text: a tool name or an
 // event name. It is switched off while Profiles is open.
 
+// The ID is public by design. In the tag's Google settings, keep automatic event
+// detection and user-provided data off: they would record outbound WhatsApp links,
+// which carry message text, and read names from the page.
+export const GA_MEASUREMENT_ID = 'G-TFZD0GS6GL';
 const CHOICE_KEY = 'pc-analytics-choice';
 const PRIVATE_TOOL = 'profiles';
 
@@ -53,6 +57,25 @@ export interface VisitAnalytics {
   choose(choice: AnalyticsChoice): void;
   openTool(tool: string): void;
   event(name: string): void;
+}
+
+/** The site a visitor came from, without the page address or its parameters. */
+function referringSite(): string {
+  try {
+    return new URL(document.referrer).origin;
+  } catch {
+    return '';
+  }
+}
+
+/** Removes the cookies Google Analytics set. */
+function forgetVisitor(): void {
+  for (const cookie of document.cookie.split(';')) {
+    const name = cookie.split('=')[0].trim();
+    if (!name.startsWith('_ga')) continue;
+    document.cookie = `${name}=; Max-Age=0; Path=/`;
+    document.cookie = `${name}=; Max-Age=0; Path=/; Domain=${location.hostname}`;
+  }
 }
 
 export function createVisitAnalytics(
@@ -77,20 +100,26 @@ export function createVisitAnalytics(
 
   const active = () => choice() === 'allowed' && tool !== PRIVATE_TOOL;
 
+  const currentPage = () => ({ page_location: `${location.origin}/${tool}`, page_title: tool });
+
   // The page defines Google's queueing stub; it sends nothing until the script loads.
   const gtag = (...args: unknown[]) => page.gtag?.(...args);
 
   function load(): void {
     if (loaded) return;
     loaded = true;
-    gtag('js', new Date());
-    gtag('config', measurementId, {
+    // Google's hosted tag can ignore a page's own config call, so the same limits
+    // are also set globally, before the script runs.
+    const limits = {
       send_page_view: false,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
-      page_location: `${location.origin}/`,
-      page_title: 'Panchangam',
-    });
+      ...currentPage(),
+      page_referrer: referringSite(),
+    };
+    gtag('set', limits);
+    gtag('js', new Date());
+    gtag('config', measurementId, limits);
     const script = document.createElement('script');
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
@@ -101,16 +130,7 @@ export function createVisitAnalytics(
     page[`ga-disable-${measurementId}`] = !active();
     if (!active()) return;
     load();
-    gtag('event', 'page_view', { page_location: `${location.origin}/${tool}`, page_title: tool });
-  }
-
-  function forget(): void {
-    for (const cookie of document.cookie.split(';')) {
-      const name = cookie.split('=')[0].trim();
-      if (!name.startsWith('_ga')) continue;
-      document.cookie = `${name}=; Max-Age=0; Path=/`;
-      document.cookie = `${name}=; Max-Age=0; Path=/; Domain=${location.hostname}`;
-    }
+    gtag('event', 'page_view', currentPage());
   }
 
   update();
@@ -119,7 +139,7 @@ export function createVisitAnalytics(
     choose(next) {
       sessionChoice = next;
       try { storage.setItem(CHOICE_KEY, next); } catch { /* this visit only */ }
-      if (next === 'declined') forget();
+      if (next === 'declined') forgetVisitor();
       update();
     },
     openTool(next) {
@@ -127,7 +147,7 @@ export function createVisitAnalytics(
       update();
     },
     event(name) {
-      if (active()) gtag('event', name.replaceAll('-', '_'));
+      if (active()) gtag('event', name.replaceAll('-', '_'), currentPage());
     },
   };
 }

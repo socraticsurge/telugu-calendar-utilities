@@ -78,5 +78,28 @@ test('still works for the visit when storage is blocked', () => {
   expect(visits.choice()).toBeNull();
   visits.choose('allowed');
   expect(visits.choice()).toBe('allowed');
+});
 
+test('limits the tag globally and never sends the address or the referring page', () => {
+  Object.defineProperty(document, 'referrer', {
+    configurable: true, value: 'https://example.org/private?text=secret',
+  });
+  history.replaceState(null, '', '/?q=secret#gochara');
+  localStorage.setItem('pc-analytics-choice', 'allowed');
+  start('gochara');
+  gcEvent('tab-about');
+  gcEvent('consult-click');
+  const [first] = page.dataLayer!;
+  expect(first).toEqual(['set', {
+    send_page_view: false,
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+    page_location: `${location.origin}/gochara`,
+    page_title: 'gochara',
+    page_referrer: 'https://example.org',
+  }]);
+  expect(page.dataLayer!.at(-1)).toEqual(['event', 'consult_click', {
+    page_location: `${location.origin}/about`, page_title: 'about',
+  }]);
+  expect(JSON.stringify(page.dataLayer)).not.toContain('secret');
 });
