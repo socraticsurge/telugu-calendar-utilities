@@ -10,7 +10,7 @@ from tests.browser_smoke.chart_gateway import _install_muhurta_routes
 from tests.browser_smoke.constants import DIST_DIR, MUHURTA_FIXTURE_DATE
 from tests.browser_smoke.profile_support import _capture_console, _wait_for_profile_app
 
-PUBLIC_SITE = 'https://astrochaganti.com'
+PUBLIC_SITE = 'https://panchangam.astrochaganti.com'
 
 
 def _serve_public_site(page):
