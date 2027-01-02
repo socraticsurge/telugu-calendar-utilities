@@ -57,4 +57,4 @@ jobs:
           publish_dir: ./dist
           publish_branch: gh-pages
           keep_files: true
-          cname: panchangam.astrochaganti.com
+          cname: astrochaganti.com

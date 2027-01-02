@@ -114,7 +114,7 @@ readable table, filter, or cross-link graph derived from it.
 Documentation explains a method; by itself, it does not verify the particular
 value a visitor sees. Every user-facing computation should therefore map to one
 stable computation identifier and one public reference route under
-`https://panchangam.astrochaganti.com/docs/`.
+`https://astrochaganti.com/docs/`.
 
 Product links should use explicit labels such as **How this is calculated** or
 **Verify this result**, not a generic “Learn more”. The first link explains the
@@ -187,7 +187,7 @@ projection decision is recorded in
 projection while keeping the source renderer-neutral.
 
 The generated documentation is published on the existing site at
-`https://panchangam.astrochaganti.com/docs/`. It is built into
+`https://astrochaganti.com/docs/`. It is built into
 `dist/docs/` as an atomic part of the landing-site build and published by the
 existing landing deployment. Do not add another independent `gh-pages` writer:
 that branch is already a layered product-data surface shared by several frozen

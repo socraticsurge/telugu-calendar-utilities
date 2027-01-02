@@ -4,6 +4,10 @@
 
 import { parseEvents } from './ics';
 
+/** The address calendar apps subscribe to. */
+export const SUBSCRIBE_FEED_BASE_URL = 'https://astrochaganti.com/feeds/';
+// Local previews read live feeds from here. It stays on the previous domain
+// until the new one serves them; then both constants become one again.
 export const FEED_BASE_URL = 'https://panchangam.astrochaganti.com/feeds/';
 
 export function slug(name: string): string {

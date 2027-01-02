@@ -17,7 +17,7 @@ def test_partial_pages_deploys_keep_the_complete_live_tree():
         workflow = (ROOT / '.github/workflows' / name).read_text()
         assert 'keep_files: true' in workflow
         assert 'force_orphan:' not in workflow
-        assert 'cname: panchangam.astrochaganti.com' in workflow
+        assert 'cname: astrochaganti.com' in workflow
 
 
 def test_pages_compactor_preserves_the_tree_in_a_parentless_commit():
@@ -30,7 +30,7 @@ def test_pages_compactor_preserves_the_tree_in_a_parentless_commit():
     assert 'published_tree' in workflow
     assert '-F force=true' in workflow
     assert 'gh-pages moved during compaction' in workflow
-    assert 'if [ "$cname" != "panchangam.astrochaganti.com" ]; then' in workflow_lines
+    assert 'if [ "$cname" != "astrochaganti.com" ]; then' in workflow_lines
 
 
 def test_retention_runbook_defines_backup_verification_and_rollback():

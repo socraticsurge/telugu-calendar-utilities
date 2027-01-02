@@ -24,7 +24,7 @@ def test_mukkoti_dwadashi_article_and_sitemap_contract():
     source = ARTICLE_SOURCE.read_text(encoding='utf-8')
     sitemap = (ROOT / 'public' / 'sitemap.xml').read_text(encoding='utf-8')
 
-    assert 'https://panchangam.astrochaganti.com/blog/mukkoti-dwadashi-2026/' in sitemap
+    assert 'https://astrochaganti.com/blog/mukkoti-dwadashi-2026/' in sitemap
     for expected in (
         'slug: mukkoti-dwadashi-2026',
         'date: 2026-12-21',

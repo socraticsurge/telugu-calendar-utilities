@@ -5,7 +5,7 @@
 | Component | Supported |
 |-----------|-----------|
 | `mcp-server-panchangam` on PyPI | latest release only |
-| Published calendar feeds (`panchangam.astrochaganti.com`) | always current (regenerated monthly) |
+| Published calendar feeds (`astrochaganti.com`) | always current (regenerated monthly) |
 
 ## Reporting a vulnerability
 

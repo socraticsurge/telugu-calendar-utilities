@@ -1,6 +1,6 @@
 import { getSelection, setSelection, initSelection, subscribeSelection } from './selection-store';
 import { selEl } from './lib/dom';
-import { FEED_BASE_URL, feedFilename } from './lib/feed-loader';
+import { SUBSCRIBE_FEED_BASE_URL, feedFilename } from './lib/feed-loader';
 import { CITY_GROUPS } from './data/cities';
 import { SYSTEMS } from './data/systems';
 import { gcEvent } from './lib/analytics';
@@ -71,7 +71,7 @@ import {
     const city = selEl('sub-city').value;
     const system = selEl('sub-system').value;
     const variant = (document.querySelector('input[name="sub-variant"]:checked') as HTMLInputElement)?.value ?? '';
-    const url = `webcal://${FEED_BASE_URL.replace('https://', '')}${feedFilename(city, system, variant)}`;
+    const url = `webcal://${SUBSCRIBE_FEED_BASE_URL.replace('https://', '')}${feedFilename(city, system, variant)}`;
     document.getElementById('sub-url').textContent = url;
   }
 
@@ -506,6 +506,6 @@ import {
     const t = e.target as Element;
     const a = t.closest?.('a');
     if (!a) return;
-    if (a.href.includes('astrochaganti.com') && !a.href.includes('panchangam.')) gcEvent('consult-click');
+    if (a.classList.contains('consult-link')) gcEvent('consult-click');
     if (a.href.includes('pypi.org')) gcEvent('pypi-click');
   });

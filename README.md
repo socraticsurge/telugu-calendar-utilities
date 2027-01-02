@@ -4,13 +4,13 @@ Subscribable Telugu Panchangam feeds for 23 cities — delivered as `.ics` files
 
 Every day appears as an all-day event (no calendar blocking) with full Panchangam details in the description. Festival days — Ugadi, Vinayaka Chavithi, Deepavali, Maha Shivaratri, the Sankranti cluster, and 30+ more — are marked with 🪔 in the title; other special days (Ekadashi, Amavasya, Pournami, Pradosham, Sankranti, Eclipses) with ⚡.
 
-![Today's Panchangam at panchangam.astrochaganti.com](docs/screenshots/01-panchangam.png)
+![Today's Panchangam at astrochaganti.com](docs/screenshots/01-panchangam.png)
 
 ## Subscribe
 
 Visit the landing page to pick your city and calculation system and copy your `webcal://` URL:
 
-**[panchangam.astrochaganti.com](https://panchangam.astrochaganti.com)**
+**[astrochaganti.com](https://astrochaganti.com)**
 
 The site is also a daily toolkit: **Today's Panchangam** (any date, any city), **Tarabalam · Muhurtam**
 (good days and ranked time slots for up to four people by birth star, with Chandrabalam), and the

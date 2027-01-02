@@ -27,12 +27,12 @@ DEPLOY_WORKFLOW = REPO_ROOT / '.github' / 'workflows' / 'deploy-landing.yml'
 BUILD_SCRIPT = REPO_ROOT / 'scripts' / 'build_landing_page.py'
 
 # Every workflow that publishes to gh-pages MUST pin this CNAME — the
-# custom domain panchangam.astrochaganti.com is load-bearing for
+# custom domain astrochaganti.com is load-bearing for
 # subscribers (their webcal:// URLs point at it) and for SEO continuity
 # from the old github.io URL. CLAUDE.md spells this out explicitly.
 # If any of these workflows drops the cname line, the next deploy
 # wipes the CNAME file from gh-pages and the domain stops resolving.
-CNAME_VALUE = 'panchangam.astrochaganti.com'
+CNAME_VALUE = 'astrochaganti.com'
 CNAME_PINNED_WORKFLOWS = [
     '.github/workflows/deploy-landing.yml',
     '.github/workflows/generate.yml',
@@ -128,7 +128,7 @@ def test_seo_asset_staged_in_build_landing_page_script(asset: str):
 @pytest.mark.parametrize('workflow_path', CNAME_PINNED_WORKFLOWS)
 def test_deploy_workflow_pins_cname(workflow_path: str):
     """Every workflow that publishes to gh-pages must include the
-    `cname: panchangam.astrochaganti.com` line. Dropping it would
+    `cname: astrochaganti.com` line. Dropping it would
     erase the CNAME file from gh-pages on the next deploy and the
     custom domain stops resolving — subscribers' webcal:// URLs
     break silently. CLAUDE.md forbids removing this line; this

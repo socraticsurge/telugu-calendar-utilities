@@ -162,7 +162,7 @@ export default defineConfig({
   cacheDir: './node_modules/.vitepress-cache',
   lastUpdated: true,
   sitemap: {
-    hostname: 'https://panchangam.astrochaganti.com/docs/',
+    hostname: 'https://astrochaganti.com/docs/',
   },
   head: [
     ['meta', { name: 'theme-color', content: '#F2ECDF' }],
@@ -182,7 +182,7 @@ export default defineConfig({
     nav: [
       { text: 'Reference home', link: '/' },
       { text: 'Browse computations', link: '/computations/' },
-      { text: 'Open Panchangam', link: 'https://panchangam.astrochaganti.com/' },
+      { text: 'Open Panchangam', link: 'https://astrochaganti.com/' },
     ],
     sidebar: [
       {

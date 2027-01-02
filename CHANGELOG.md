@@ -18,6 +18,7 @@ separate published releases.
 
 ### Changed
 
+- Move the public site from `panchangam.astrochaganti.com` to `astrochaganti.com`: canonical links, sitemap, share links, feed addresses and the Pages domain in every publishing workflow. The About page links to WhatsApp instead of the retired Astro Chaganti app.
 - Calculate guest birth charts and Muhurtam election charts in the visitor's browser with `swisseph-wasm`, and search birthplaces in a static GeoNames list. Public pages no longer call the Astro Chaganti gateway, and birth details stay in the page. Results match recorded gateway responses.
 - Uplift MCP handler/server cohesion (`telugu_panchangam/mcp/{tools,server,muhurta_request,calendar_response}.py`), `llm_phalalu.py`, `muhurta.py`, and frontend panel/scorer modules while preserving all MCP wire schemas, calculations, and feed contracts (`mcp-server-panchangam` `1.19.1`).
 

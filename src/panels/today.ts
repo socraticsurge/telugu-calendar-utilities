@@ -867,7 +867,7 @@ function buildShareText(event) {
       : []),
     '',
     '📅 Full panchangam & free calendar feeds:',
-    'https://panchangam.astrochaganti.com/?src=share-today',
+    'https://astrochaganti.com/?src=share-today',
   ];
   gcEvent('share-today');
   return lines.join('\n');

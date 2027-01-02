@@ -146,7 +146,7 @@ for (const source of (await filesUnder(docsOutput)).filter(
   for (const element of document.querySelectorAll('a[href], link[href]')) {
     const href = element.getAttribute('href')
     if (!href || (!href.startsWith('/docs/') && !href.startsWith('#'))) continue
-    const url = new URL(href, 'https://panchangam.astrochaganti.com/docs/')
+    const url = new URL(href, 'https://astrochaganti.com/docs/')
     const target = href.startsWith('#')
       ? source
       : await resolveDocumentationTarget(url.pathname)

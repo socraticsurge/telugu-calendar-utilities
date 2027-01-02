@@ -55,7 +55,7 @@ def test_documentation_publication_preserves_deployment_boundaries():
     }
     steps = workflow["jobs"]["deploy"]["steps"]
     publisher = next(step for step in steps if "publish_dir" in step.get("with", {}))
-    assert publisher["with"]["cname"] == "panchangam.astrochaganti.com"
+    assert publisher["with"]["cname"] == "astrochaganti.com"
     assert publisher["with"]["publish_dir"] == "./dist"
     assert publisher["with"]["keep_files"] == "true"
 

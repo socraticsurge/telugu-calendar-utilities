@@ -7,7 +7,7 @@
     "source": "github"
   },
   "version": "1.19.1",
-  "websiteUrl": "https://panchangam.astrochaganti.com",
+  "websiteUrl": "https://astrochaganti.com",
   "packages": [
     {
       "registryType": "pypi",
