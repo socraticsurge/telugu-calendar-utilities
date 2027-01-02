@@ -31,6 +31,8 @@ TELUGU_STATES = frozenset({'02', '40'})
 WORLD_MINIMUM_POPULATION = 15_000
 WORLD_ALIAS_POPULATION = 500_000
 MAXIMUM_ALIASES = 16
+# Unaccented, starting with a capital, and free of the output's alias separator.
+SEARCHABLE_NAME = re.compile(r'[A-Z][\x00-\x7b\x7d-\x7f]*')
 Region = tuple[str, str, str, str]
 # Historical, abandoned and destroyed places, and parts of a larger place.
 SKIPPED_FEATURES = frozenset({'PPLCH', 'PPLH', 'PPLQ', 'PPLW', 'PPLX'})
@@ -73,9 +75,9 @@ def selected_rows(source: Path) -> list[list[str]]:
 
 def is_searchable_name(alias: str) -> bool:
     """Lowercase and all-capital entries are machine transliterations and codes."""
-    if not alias.isascii() or '|' in alias or len(fold(alias)) < 4:
+    if alias.isupper() or len(fold(alias)) < 4:
         return False
-    return alias[0].isupper() and not alias.isupper()
+    return SEARCHABLE_NAME.fullmatch(alias) is not None
 
 
 def aliases(row: list[str]) -> list[str]:
