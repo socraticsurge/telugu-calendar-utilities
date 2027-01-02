@@ -37,5 +37,8 @@
     "vitepress": {
       "vite": "6.4.6"
     }
+  },
+  "dependencies": {
+    "swisseph-wasm": "1.1.0"
   }
 }

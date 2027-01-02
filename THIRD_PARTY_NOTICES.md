@@ -15,6 +15,22 @@ PySwissEph is licensed under the GNU Affero General Public License, version 3.
 This project uses and distributes its integration under an
 AGPL-3.0-or-later-compatible posture.
 
+## swisseph-wasm 1.1.0
+
+Source: <https://github.com/prolaxu/swisseph-wasm>
+
+The website runs this WebAssembly build of Swiss Ephemeris in the visitor's
+browser. It is licensed under the GNU Affero General Public License, version 3
+or later.
+
+## GeoNames
+
+Source: <https://www.geonames.org/>
+
+`src/data/birth-places.txt` is a reduced and reformatted extract of GeoNames
+data, licensed under the Creative Commons Attribution 4.0 License:
+<https://creativecommons.org/licenses/by/4.0/>.
+
 ## Swiss Ephemeris
 
 Source: <https://github.com/aloistr/swisseph>

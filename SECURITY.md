@@ -32,26 +32,14 @@ You will get an acknowledgement within 72 hours. Once a fix ships, the issue can
   Nakshatra, Padam, Janma Rashi, Lagna, D1 graha positions, and calculation
   provenance. This is sensitive user data even though it is not persisted by
   an application database.
-- Birth-profile calculation uses two stateless operations hosted by the Astro
-  Chaganti application. Place search sends only the submitted city/town query.
-  Calculation sends date, time, coordinates, and IANA timezone through the
-  gateway to an authenticated DashaFlow sidecar. The profile name is never part
-  of either request. These routes must not create sessions, database rows, or
-  application logs containing request bodies, and every response must use
-  `Cache-Control: private, no-store`.
-- Public browser builds keep those operations disabled unless
-  `VITE_BIRTH_PROFILE_API_ENABLED` is the exact string `true`; the flag is not
-  a secret or server authorization. Public pages route only to the canonical
-  `https://astrochaganti.com/api/guest` gateway and reject loopback or arbitrary
-  base overrides. The server-side routes must remain independently disabled
-  until the AGPL/source release is deployed and place-provider approval is
-  recorded.
-- Muhurtam election-chart projection has a separate public activation gate:
-  `VITE_ELECTION_CHART_API_ENABLED` must be the exact string `true`. An absent
-  flag permits only loopback development. Public requests use only the same
-  canonical HTTPS guest gateway and contain candidate coordinates, timezone,
-  and instants—never profile identity or birth data. This browser flag does
-  not activate or authorize the gateway or DashaFlow sidecar.
+- Birth-profile calculation, place search and Muhurtam chart screening run inside
+  the page on every public hostname. They download only this site's own
+  calculation library and place list. Birth details, place search text, candidate
+  times and profile names must not leave the browser. Any public-page request
+  that carries them is in scope.
+- `VITE_BIRTH_PROFILE_API_ENABLED` and `VITE_ELECTION_CHART_API_ENABLED` must each
+  be the exact string `true` in a public build, or that journey stays disabled.
+  Loopback development pages may call a gateway on `127.0.0.1:3000` instead.
 - A browser can keep at most four guest profiles. People using the same browser
   profile on the same site origin can see, edit, delete, or clear them. Profiles
   do not follow the guest to another browser, device, domain, protocol, or port.

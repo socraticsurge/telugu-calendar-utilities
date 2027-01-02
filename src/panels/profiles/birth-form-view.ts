@@ -24,7 +24,7 @@ export function buildBirthFormView(host: ProfilePanelHost, request: ProfileFormR
   form.noValidate = true;
 
   const { nameGroup, nameInput, nameError, duplicate } = buildNameField(
-    'This label stays local and is never included in the calculation request.', profile,
+    'This label stays in this browser.', profile,
   );
 
   const {
@@ -291,7 +291,7 @@ function buildIntroduction(request: ProfileFormRequest): DocumentFragment {
   const privacy = element(
     'p',
     'profiles-privacy',
-    'Your name always stays in this browser. Date, time, and the selected place coordinates are sent only when you choose Calculate; they are not used to create an account.',
+    'The chart is calculated on your device. Your name, birth date, time and place are not sent to us.',
   );
   fragment.append(heading, intro, privacy);
   return fragment;

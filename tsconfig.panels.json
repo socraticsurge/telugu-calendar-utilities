@@ -15,6 +15,6 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false
   },
-  "include": ["src/main.ts", "src/panels"],
+  "include": ["src/main.ts", "src/panels", "types"],
   "exclude": []
 }

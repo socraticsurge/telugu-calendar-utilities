@@ -56,6 +56,16 @@ flowchart LR
     LAGNA --> PROJECT
 ```
 
+### Where the calculation runs
+
+Since 2027-01-02, public pages calculate these charts in the visitor's browser
+with the library described in
+[Guest birth profiles](53-birth-profile-calculation.md). City coordinates and
+candidate times stay in the page, and no gateway or sidecar is called. The
+in-page calculation returns the same version `1.0` contract and passes the same
+validation. The gateway described below remains only for loopback development and
+as the record of how the contract was first verified.
+
 ### Activation and release boundary
 
 The browser implementation and deterministic rules can be reviewed without
@@ -76,24 +86,17 @@ remains unavailable in Preview by design. See the
 for exact deployment, perimeter and rollback evidence.
 
 When disabled, the browser does not create a request controller, register a
-timeout or call `fetch`. It retains the Panchangam shortlist, caps any
+timeout or start a calculation. It retains the Panchangam shortlist, caps any
 `Excellent` label at `Good`, marks the result for review, and states that exact
-chart screening is not active in that build. Public requests, when explicitly
-enabled, can use only the canonical
-`https://astrochaganti.com/api/guest` HTTPS base. Loopback, arbitrary-host,
-credential-bearing, query, fragment, port and path overrides are rejected.
-`VITE_ELECTION_CHART_API_BASE` therefore cannot point a deployed client at an
-Astro Preview today.
-The browser flag is not server authorization; the gateway and sidecar must be
-activated independently under their own release approval.
+chart screening is not active in that build.
 
-When explicitly active, the public browser calls
+When a loopback page is active, it calls
 `POST /api/guest/muhurta/election-charts`. The gateway
 forwards a narrow authenticated request to the sidecar's
 `POST /v1/election-chart/derive` contract. Both layers are stateless for this
 operation and responses use no-store caching directives.
 
-| Data category | Network treatment |
+| Data category | Gateway request (loopback pages only) |
 |---|---|
 | Contract version | Sent so an incompatible response fails closed. |
 | Candidate city | Latitude, longitude and IANA timezone are sent because Lagna is location-dependent. The free-form place label is not sent. |
@@ -232,6 +235,9 @@ recomputes all three interior cases in its contract suite without making a live
 network request. The two known boundary differences are locked separately as
 negative-equivalence fixtures: a future interior match cannot be reported as
 proof that the two Lagna conventions are identical at transitions.
+
+`src/__tests__/browser-chart.test.ts` repeats the five Lagna comparisons above
+with the in-page calculation, including both known boundary differences.
 
 ### Boundary-guard audit
 

@@ -5,13 +5,11 @@ for people checking what leaves the browser, how Nakshatra and the chart are
 derived, and what “verified” does and does not mean.
 
 > **Current assurance:** documented, traceable, and reproduced through a second
-> formula path. The three fixture cells are not an independent published-chart
-> comparison because both paths use Swiss Ephemeris. The exact Production
-> backend at public Astro revision `4106f097` passed governed Nominatim, birth,
-> election-chart and WAF-boundary probes before the owner approved paired public
-> activation. See the
-> [production activation runbook](../operations/guest-calculation-production-activation.md)
-> for exact deployment and rollback evidence.
+> formula path. Public pages calculate in the visitor's browser with the Swiss
+> Ephemeris compiled to WebAssembly. The browser result is pinned to recorded
+> responses of the earlier DashaFlow service and to the three fixture cells.
+> Neither is an independent published-chart comparison, because every path uses
+> Swiss Ephemeris.
 
 > **Activation state:** the production build sets
 > `VITE_BIRTH_PROFILE_API_ENABLED=true`, where `true` is the exact,
@@ -39,64 +37,35 @@ Yoga, compatibility, predictions, or interpretive claims from DashaFlow.
 
 | Input | Where it goes | Why |
 |---|---|---|
-| Profile name | Browser storage only | A local label for recognizing the person; it is rejected by the calculation gateway. |
-| Place search text | Astro Chaganti gateway, then the geocoder | Returns at most five selectable places. Use a city or town, not a street address. |
-| Selected latitude, longitude, and IANA timezone | Astro Chaganti gateway and DashaFlow sidecar | Resolves the birth instant and location-dependent ascendant. |
-| Local date and exact local time | Astro Chaganti gateway and DashaFlow sidecar | Resolves the UTC instant used by the ephemeris. |
-| Calculated result and original inputs | Origin-scoped browser `localStorage` | Reuses the profile without an account or repeated calculation. |
+| Profile name | Browser storage only | A local label for recognizing the person; it is never part of a calculation. |
+| Place search text | Stays in the page | Matched against this site's own place list; returns at most five selectable places. |
+| Selected latitude, longitude, and IANA timezone | Stays in the page | Resolves the birth instant and location-dependent ascendant. |
+| Local date and exact local time | Stays in the page | Resolves the UTC instant used by the ephemeris. |
+| Calculated result and original inputs | Origin-scoped browser `localStorage`, after **Save** | Reuses the profile without an account or repeated calculation. |
 
-When the capability is active, the browser calls the server only after
-**Find place** or **Calculate details**.
-Application code does not create an Astro Chaganti account, database row, or
-analytics event from these values. Network and hosting providers necessarily
-process requests in transit; do not interpret “browser-local profile” as “no
-network calculation.” The application does not load third-party executable
-analytics code on this profile-bearing origin, and built-in share text omits
-the saved profile name. There is no cloud sync or recovery.
+On a public page, **Find place** and **Calculate details** download static files
+from this site the first time they are used: the place list (about 1 MB
+compressed) and the calculation library (about 280 KB compressed). Those
+requests carry no birth details. The application does not load third-party
+executable analytics code on this profile-bearing origin, and built-in share
+text omits the saved profile name. There is no cloud sync or recovery.
 
 ```mermaid
 flowchart LR
-  UI["Panchangam static UI"] -->|"place text only"| PLACE["Astro guest place route"]
-  PLACE --> GEO["Public Nominatim<br/>(Production-only, governed)"]
-  PLACE --> TZ["offline coordinate-to-timezone lookup"]
-  UI -->|"date, time, coordinates, timezone; no name"| GATEWAY["Astro guest profile route"]
-  GATEWAY -->|"server bearer credential"| SIDE["DashaFlow sidecar v1 contract"]
-  SIDE --> CALC["DashaFlow 1.1.0 + PySwissEph"]
-  CALC -->|"narrow result; no raw input echo"| UI
+  UI["Panchangam static UI"] -->|"place text"| PLACE["GeoNames place list<br/>(static file)"]
+  PLACE -->|"coordinates, timezone"| UI
+  UI -->|"date, time, coordinates, timezone"| CALC["Swiss Ephemeris<br/>(WebAssembly in the page)"]
+  CALC --> CHECK["contract validation"]
+  CHECK --> UI
   UI --> STORE["browser profile storage"]
 ```
 
-The Astro gateway permits the Panchangam production origin and HTTP localhost
-origins, caps bodies at 4 KiB, rate-limits requests, and marks responses
-`private, no-store`. Its DashaFlow bearer token is server-only and must never be
-placed in browser code or a `VITE_*` variable. The reviewed gateway stack uses
-the existing Turso database for fail-closed shared client/fleet limits on all
-guest routes. The live public-Nominatim path also gives guest and signed-in
-lookups one aggregate provider row, a 1,000-attempt UTC-day cap, and one
-exclusive cross-instance send lease. Guest place search additionally applies a
-durable allowance of 50 valid managed-provider cache misses per client in an
-anchored 24-hour window, after its five-request-per-minute client guard. That
-allowance is nominally 5% of the configured 1,000-attempt pool and prevents one
-client identity from exhausting it, although an anchored-window reset can
-permit up to 100 upstream attempts inside one UTC day. Place queries and
-results are not written to that database; normalized results stay only in a
-bounded server-process cache.
-The governed controls and exact Production probes are recorded through
-[#446](https://github.com/socraticsurge/telugu-calendar-utilities/issues/446),
-[#448](https://github.com/socraticsurge/telugu-calendar-utilities/issues/448),
-and the activation runbook.
-
-The build flag is not authorization and contains no secret. A public page uses
-only the canonical `https://astrochaganti.com/api/guest` HTTPS gateway; a
-loopback or arbitrary configured base is rejected. Consequently,
-`VITE_BIRTH_PROFILE_API_BASE` cannot select a hosted Astro Preview today.
-Astro also rejects a hosted Panchangam Preview origin. This is now a deliberate
-isolation boundary: provider behavior is certified with fixtures, while the
-exact Production pair and public routes are verified separately. Public
-operation requires both the exact client flag and independently enabled
-server-side routes. Either side can still disable the capability without
-weakening the other boundary. A disabled browser adapter throws a typed
-`disabled` error before it creates a timeout or calls `fetch`.
+The browser calculation answers the same version `1.0` contract as the DashaFlow
+gateway, so one set of parsers validates both. `src/lib/calculation-transport.ts`
+chooses between them: every public hostname calculates in the page, and loopback
+pages call a gateway on `127.0.0.1:3000`, which the browser smoke tests replace
+with fixed charts. A public page never calls the gateway. A disabled browser
+adapter throws a typed `disabled` error before any download or calculation.
 
 ## Local storage transaction
 
@@ -128,7 +97,11 @@ pinned in
 ### Response and saved-record validation
 
 The browser accepts contract version `1.0`, engine name `DashaFlow`, a
-non-empty engine version, and `Lahiri` ayanamsha. It requires the canonical
+non-empty engine version, and `Lahiri` ayanamsha. The name identifies the
+contract; saved profiles depend on it. The version identifies what ran: the
+in-page calculation reports `browser-1 (swisseph-wasm 1.1.0)`.
+
+The browser also requires the canonical
 Rashi and Nakshatra spellings and exactly this ordered nine-graha tuple:
 
 ```text
@@ -159,7 +132,7 @@ not silently presented as a verified D1 result.
 ### 1. Resolve the birth instant
 
 The exact `YYYY-MM-DD` date and `HH:MM` time are interpreted as local civil time
-in the selected IANA timezone. DashaFlow converts that value to UTC and then to
+in the selected IANA timezone. The calculation converts that value to UTC and then to
 a Universal-Time Julian day:
 
 ```text
@@ -180,21 +153,19 @@ rejected in the form instead of being silently assigned an offset.
 
 ### 2. Select the astronomical convention
 
-DashaFlow explicitly selects Lahiri sidereal mode and uses:
+The calculation explicitly selects Lahiri sidereal mode and uses:
 
 ```text
-FLG_SIDEREAL | FLG_SPEED
+FLG_MOSEPH | FLG_SIDEREAL | FLG_SPEED
 ```
 
 for the graha positions. The positions are geocentric; this contract does not
 set the topocentric flag. Swiss Ephemeris documentation requires the sidereal
 flag and an explicit sidereal mode for a chosen ayanamsha.
 
-The returned `engine.ephemeris` is read from the actual Swiss Ephemeris return
-flags. It is `swiss`, `moshier`, or `unknown`. It is never inferred from the
-requested flags or package name. Swiss Ephemeris can fall back to Moshier when
-the requested data files are not present, which is why this disclosure is part
-of every saved profile.
+The calculation requests Moshier positions, which need no data files, and fails
+if the library's return flags show anything else. The DashaFlow service also
+returned Moshier positions. Every saved profile discloses the ephemeris used.
 
 Technical reference: [Swiss Ephemeris Programmer's Documentation](https://www.astro.com/swisseph/swephprg.htm),
 sections 3, 12, and 15.4.
@@ -213,9 +184,7 @@ pada            = floor(degree_in_star / pada_span) + 1
 janma_rashi     = floor(M / 30°)
 ```
 
-Indices select the canonical 27-Nakshatra and 12-Rashi name tables. The sidecar
-normalizes DashaFlow spellings such as `Ashwini` and `Dhanishta` to the existing
-Panchangam vocabulary `Ashvini` and `Dhanishtha`.
+Indices select the canonical 27-Nakshatra and 12-Rashi name tables.
 
 ### 4. Derive Lagna and Whole Sign houses
 
@@ -266,6 +235,11 @@ with PySwissEph without importing DashaFlow. That protects the time conversion,
 longitude partitions, Ketu rule, Whole Sign house rule, canonical names, and
 two-decimal projection against drift.
 
+`src/__tests__/browser-chart.test.ts` runs the in-page calculation on the same
+cells. It also pins four birth charts and 24 Muhurtam charts recorded from the
+DashaFlow service on 2027-01-02, and the Lagna values of five dated Drik Panchang
+pages listed in [Muhurtam election-chart screening](54-muhurtam-election-chart-screening.md).
+
 Run:
 
 ```bash
@@ -296,67 +270,23 @@ house, ephemeris, and timezone conventions rather than comparing labels alone.
    [#444](https://github.com/socraticsurge/telugu-calendar-utilities/issues/444),
    [#445](https://github.com/socraticsurge/telugu-calendar-utilities/issues/445),
    and [#449](https://github.com/socraticsurge/telugu-calendar-utilities/issues/449).
-2. **Actual ephemeris:** current local fixture calls and the bounded Production
-   birth/election probes report `Moshier` from DashaFlow 1.1.0. Every calculated
-   result discloses its actual return flags; the product must not promise Swiss
-   data-file output merely because PySwissEph is installed.
-3. **DST ambiguity:** DashaFlow 1.1.0 itself calls `pytz.localize` without the
-   fail-closed `is_dst=None` option. The authenticated sidecar contract therefore
-   validates the complete local civil time first and rejects repeated or skipped
-   wall times instead of letting the library choose a side. Guests with one of
-   these unusual recorded times must use manual profile entry until an explicit
-   first/second-occurrence choice is supported. The
-   [pytz documentation](https://pythonhosted.org/pytz/) describes this boundary.
+2. **Actual ephemeris:** the in-page calculation uses `Moshier` positions. The
+   product must not promise Swiss data-file output.
+3. **DST ambiguity:** the page validates the complete local civil time first and
+   rejects repeated or skipped wall times instead of choosing a side. Guests with
+   one of these unusual recorded times must use manual profile entry until an
+   explicit first/second-occurrence choice is supported.
 4. **Historical timezones:** the IANA database itself warns that many pre-1970
    records represent only part of a region and are not authoritative everywhere.
    See [IANA timezone theory and limitations](https://www.iana.org/time-zones/theory).
-5. **Place search policy and cache:** this UI uses an explicit submit action,
-   asks for city/town only, and warns against street addresses. Astro
-   [PR #169](https://github.com/socraticsurge/astro-unified-core/pull/169)
-   retains the existing public Nominatim service through a fixed,
-   Production-only `nominatim-public` adapter. It sends an identifying
-   application User-Agent, rejects redirects and oversized or malformed
-   responses, and returns at most five normalized rows. Public Nominatim is
-   disabled in real local development and Preview; those environments use
-   fixtures and cannot compete with Production. Every Production cache miss
-   uses the existing Turso database for one guest-and-authenticated provider
-   pool, a code-capped 1,000-attempt UTC-day budget, a 12,500 ms exclusive
-   crash-recovery lease, and an exact-fence completion update. Normal
-   completion establishes a 1,100 ms cooldown. If public Nominatim returns
-   `429`, its bounded numeric or HTTP-date `Retry-After` is instead persisted
-   fleet-wide through that same fenced update, up to 24 hours. A missing,
-   malformed, past, or zero-delay value uses 60 seconds and cannot shorten the
-   shared backoff.
-   Guest place search first applies its five-request-per-minute client guard,
-   then, after request validation, process-cache lookup, and duplicate
-   coalescing, a durable allowance of 50 valid managed-provider cache misses per
-   client and anchored 24-hour window. This second guard has its own bounded
-   two-second storage deadline. Malformed requests and reusable results do not
-   spend this durable allowance, though malformed requests may already spend
-   the earlier route capacity, fleet, and minute guards. Fifty is nominally 5%
-   of the configured 1,000-attempt pool and prevents one client identity from
-   exhausting it. Because this client window is anchored rather than
-   UTC-aligned, a reset can permit up to 100 upstream attempts inside one
-   provider UTC day.
-   Hashed cache keys and normalized result rows remain only in a bounded
-   24-hour server-process cache—not Turso or Redis. The browser validates an
-   allowlist of structured provider/OpenStreetMap attribution links and renders
-   them beside results. Provider transit includes only the deliberately
-   submitted city/town query, not a profile name or birth date/time. The
-   [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/)
-   is part of the release contract. Implementation certification is tracked in
-   [#233](https://github.com/socraticsurge/telugu-calendar-utilities/issues/233)
-   and [#446](https://github.com/socraticsurge/telugu-calendar-utilities/issues/446).
-   Existing Production signed-in profile creation/editing keeps its disclosed
-   legacy Nominatim path while `AUTH_PROFILE_MANAGED_GEOCODER_ENABLED` is absent
-   or false; Preview remains fixture-only. Exact `true` migrates Production to
-   the same governed adapter, adds a ten-call-per-user limit, and shares the
-   30-call fleet and provider-lease boundaries with guest search without
-   depending on guest feature flags. Guest public-Nominatim configuration
-   itself fails closed until this migration is also enabled. No LocationIQ,
-   Geoapify, Upstash, or Redis account is required. Regression evidence remains
-   under
-   [#447](https://github.com/socraticsurge/telugu-calendar-utilities/issues/447).
+5. **Place list coverage:** `src/data/birth-places.txt` holds Indian places from
+   the GeoNames 500-person list, every populated place GeoNames records in Andhra
+   Pradesh and Telangana, and other cities of at least 15,000 people. Search shows
+   at most five matches, so a common village name needs its district, for example
+   `Annavaram, Kakinada`. Smaller places elsewhere need a nearby town. Coordinates
+   are rounded to three decimals. Rebuild the list with
+   `tools/build_birth_places.py`. GeoNames data is licensed under CC BY 4.0 and
+   credited beside each set of results.
 6. **Birth-time sensitivity:** a small time difference can change Lagna near a
    boundary. The current calculated path accepts exact recorded time only. An
    unknown or approximate time must use manual entry; no precise Lagna is
@@ -370,12 +300,11 @@ house, ephemeris, and timezone conventions rather than comparing labels alone.
 | Layer | Owner | Tests |
 |---|---|---|
 | Browser API validation | `src/lib/birth-profile-api.ts` | `src/__tests__/birth-profile-api.test.ts` |
+| In-page calculation and place search | `src/lib/browser-chart/`, `src/lib/calculation-transport.ts` | `src/__tests__/browser-chart.test.ts`, browser smoke tests |
 | Public/local activation policy | `src/lib/remote-calculation-activation.ts` | `src/__tests__/remote-calculation-activation.test.ts` |
 | Commit-bound fail-closed local storage | `src/lib/guest-profile-store.ts` | `src/__tests__/guest-profile-store.test.ts` |
 | Profile form, review, and D1 chart | `src/panels/profiles.ts` | `src/__tests__/profiles-panel.test.ts`, browser smoke tests |
-| Public stateless gateway | `astro-unified-core` guest API routes | route, CORS, rate-limit, body-cap, and contract tests in that repository |
-| Authenticated calculation projection | `dashaflow-sidecar/api/profile.py` | sidecar profile-contract tests |
 
-Review this page when any contract version, DashaFlow/PySwissEph version,
+Review this page when any contract version, swisseph-wasm/PySwissEph version,
 ayanamsha, node choice, house method, timezone package/data, place provider,
 rounding rule, storage schema, actual ephemeris, or privacy boundary changes.

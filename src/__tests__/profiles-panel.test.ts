@@ -188,7 +188,7 @@ describe('birth-details profile journey', () => {
 
     expect(query('.profiles-title').textContent).toBe('Create profile from birth details');
     expect(buttonNamed('Use birth details').getAttribute('aria-pressed')).toBe('true');
-    expect(document.body.textContent).toContain('Your name always stays in this browser');
+    expect(document.body.textContent).toContain('The chart is calculated on your device');
     inputValue('#profile-name', 'Anu');
     inputValue('#profile-birth-date', '1990-05-12');
     inputValue('#profile-birth-time', '14:35');
