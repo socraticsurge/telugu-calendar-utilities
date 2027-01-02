@@ -51,8 +51,9 @@ You will get an acknowledgement within 72 hours. Once a fix ships, the issue can
   trusted first-party integration is deliberately supplied.
   Profile names, birth details, profile IDs, and stored selections must never be sent to
   GoatCounter or any other analytics service. Built-in share text also omits
-  profile names. Reports of profile content leaving either boundary are in
-  scope.
+  profile names. Consultation links carry birth details to WhatsApp only when the
+  visitor ticks the box beside the birth-chart link, and never the profile name.
+  Reports of profile content leaving either boundary are in scope.
 - The MCP server runs locally on the user's machine and makes no network calls at runtime; its inputs are date/city strings validated at the tool layer. Input-validation bypasses there are still welcome reports.
 
 ## Past findings

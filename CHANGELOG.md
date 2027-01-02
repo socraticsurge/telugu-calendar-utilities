@@ -12,6 +12,10 @@ separate published releases.
 
 ## [Unreleased]
 
+### Added
+
+- Small WhatsApp consultation links with Muhurtam results, in the Shani notice, below calculated birth charts and at the end of blog articles. Birth details are added to the message only when the visitor chooses.
+
 ### Changed
 
 - Calculate guest birth charts and Muhurtam election charts in the visitor's browser with `swisseph-wasm`, and search birthplaces in a static GeoNames list. Public pages no longer call the Astro Chaganti gateway, and birth details stay in the page. Results match recorded gateway responses.

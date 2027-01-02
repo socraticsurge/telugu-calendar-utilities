@@ -1,3 +1,4 @@
+import { consultationUrl } from '../../src/lib/consultation.ts';
 import { type BlogPost, type TocItem, escapeHtml } from './markdown.ts';
 
 export const SITE_ORIGIN = 'https://panchangam.astrochaganti.com';
@@ -1361,6 +1362,7 @@ function renderArticleMain(post: BlogPost, canonicalUrl: string): string {
   const humanDate = formatHumanDate(post.date);
   const tocHtml = renderTocList(post.toc);
   const whatsAppText = encodeURIComponent(`${post.title}: ${canonicalUrl}`);
+  const questionUrl = consultationUrl(`I read "${post.title}" and have a question.`, 'Blog');
   const subtitleHtml = post.subtitle
     ? `<p class="article-subtitle">${escapeHtml(post.subtitle)}</p>`
     : '';
@@ -1391,6 +1393,7 @@ function renderArticleMain(post: BlogPost, canonicalUrl: string): string {
       <footer class="article-footer-bar">
         <a class="blog-back-link" href="/blog/">← All articles</a>
         <a class="btn-link" href="https://wa.me/?text=${whatsAppText}" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+        <a class="blog-back-link" href="${escapeHtml(questionUrl)}" target="_blank" rel="noopener noreferrer">Have a question? Ask on WhatsApp</a>
       </footer>
     </article>
   </div>

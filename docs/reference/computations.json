@@ -65,6 +65,8 @@
     "exclusions": [
       {"path": "src/lib/chart-contracts.ts", "kind": "adapter", "reason": "Network-independent validation of externally calculated chart facts; no astronomical engine ownership."},
       {"path": "src/lib/local-chart-time.ts", "kind": "adapter", "reason": "Preserves the existing civil-time request conversion and rejects ambiguous or nonexistent local minutes."},
+      {"path": "src/lib/consultation.ts", "kind": "adapter", "reason": "Builds WhatsApp consultation links; no calculation."},
+      {"path": "src/panels/profiles/reading-prompt.ts", "kind": "ui-only", "reason": "Reading request link and its choice to add birth details; no calculation."},
       {"path": "src/lib/calculation-transport.ts", "kind": "orchestration", "reason": "Chooses the in-page calculation on public pages or the local gateway on loopback pages."},
       {"path": "src/lib/browser-chart/ephemeris.ts", "kind": "adapter", "reason": "Calls the third-party Swiss Ephemeris WebAssembly library with fixed Lahiri, Moshier and mean-node settings; it owns no astronomical formula. Method: docs/reference/53-birth-profile-calculation.md."},
       {"path": "src/lib/browser-chart/chart.ts", "kind": "adapter", "reason": "Projects library longitudes into the existing guest-calculation contract. Method: docs/reference/53-birth-profile-calculation.md."},
