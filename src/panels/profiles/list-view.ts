@@ -70,7 +70,7 @@ export const renderList = (
     'p',
     'profiles-privacy',
     birthCalculationActive
-      ? 'Profiles are saved only in this browser. Birth details leave the browser only when you ask us to calculate. No account, cloud sync, or recovery.'
+      ? 'Profiles are saved only in this browser, and charts are calculated on your device. No account, cloud sync, or recovery.'
       : 'Profiles are saved only in this browser. Remote birth-detail calculation is not active in this public build. No account, cloud sync, or recovery.',
   );
   fragment.append(heading, privacy);

@@ -102,6 +102,13 @@ afterEach(() => {
 });
 
 describe('Profiles panel CRUD', () => {
+  test('says on the profile list that charts are calculated on the device', () => {
+    installBirthApi();
+    const privacy = query<HTMLElement>('.profiles-privacy').textContent;
+    expect(privacy).toContain('charts are calculated on your device');
+    expect(privacy).not.toContain('leave the browser');
+  });
+
   test('creates and edits a reusable profile through labelled inline forms', () => {
     buttonNamed('Create profile').click();
     chooseManualEntry();

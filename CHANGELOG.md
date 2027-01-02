@@ -26,6 +26,7 @@ separate published releases.
 
 ### Fixed
 
+- Correct the privacy line on the Profiles list: charts are calculated on the visitor's device, so birth details do not leave the browser.
 - Harden the Today panel date picker for repeated selections and out-of-range recovery, validate Muhurtam search date spans (`<= 60` days), scan multi-year festival feeds across December year boundaries, and restore accessible contrast and focus handling.
 
 ## [1.19.0] — 2026-12-19
