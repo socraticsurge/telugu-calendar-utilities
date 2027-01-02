@@ -32,6 +32,18 @@ export interface BlogPluginOptions {
   readonly todayIst?: string;
 }
 
+export interface DailyBlogCatalogEntry {
+  readonly slug: string;
+  readonly date: string;
+  readonly title: string;
+  readonly subtitle?: string;
+  readonly category: string;
+  readonly readingTime: string;
+  readonly summary: string;
+  readonly heroImage?: string;
+  readonly heroAlt?: string;
+}
+
 interface BlogDirs {
   readonly postsDir: string;
   readonly imagesDir: string;
@@ -125,6 +137,21 @@ function copyBlogImages(options: BlogArtifactOptions, dueScheduled: readonly Blo
   }
 }
 
+export function renderBlogCatalogJson(posts: readonly BlogPost[]): string {
+  const entries: DailyBlogCatalogEntry[] = posts.map(post => ({
+    slug: post.slug,
+    date: post.date,
+    title: post.title,
+    ...(post.subtitle ? { subtitle: post.subtitle } : {}),
+    category: post.category,
+    readingTime: post.readingTime,
+    summary: post.summary,
+    ...(post.heroImage ? { heroImage: post.heroImage } : {}),
+    ...(post.heroAlt ? { heroAlt: post.heroAlt } : {}),
+  }));
+  return `${JSON.stringify(entries)}\n`;
+}
+
 export function buildBlogArtifacts(options: BlogArtifactOptions): BlogPost[] {
   const cutoffIst = options.todayIst ?? currentDateIst();
   const dueScheduled = loadDueScheduledPosts(options.scheduledDir, cutoffIst);
@@ -134,6 +161,7 @@ export function buildBlogArtifacts(options: BlogArtifactOptions): BlogPost[] {
 
   writeFileSync(join(blogRoot, 'index.html'), renderBlogIndex(posts), 'utf8');
   writeFileSync(join(blogRoot, 'feed.xml'), renderRssFeed(posts), 'utf8');
+  writeFileSync(join(blogRoot, 'posts.json'), renderBlogCatalogJson(posts), 'utf8');
 
   for (const post of posts) {
     const postDir = join(blogRoot, post.slug);
@@ -185,6 +213,11 @@ function serveBlogPageOrFeed(request: BlogRouteRequest, posts: readonly BlogPost
   if (request.pathname === '/blog/feed.xml') {
     request.res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
     request.res.end(renderRssFeed(posts));
+    return;
+  }
+  if (request.pathname === '/blog/posts.json') {
+    request.res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    request.res.end(renderBlogCatalogJson(posts));
     return;
   }
   const slug = request.pathname

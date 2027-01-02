@@ -330,6 +330,11 @@
         "reason": "Accessible browser-local profile management UI; it owns no Panchangam computation."
       },
       {
+        "path": "src/panels/today-daily-blog.ts",
+        "kind": "ui-only",
+        "reason": "Daily Sacred Almanac blog card paired below Today's Panchangam; owns no Panchangam computation."
+      },
+      {
         "path": "src/panels/profiles/birth-form.ts",
         "kind": "ui-only",
         "reason": "Birth profile request sequencing, review and save workflow; delegates calculation to the existing API."

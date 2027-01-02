@@ -143,6 +143,7 @@ def test_benefic_rasi_assessors_extend_architecture_additively():
 
 def test_profiles_panel_extends_architecture_additively():
     assert source_scope_class('src/panels/profiles.ts') == 'additive-feature'
+    assert source_scope_class('src/panels/today-daily-blog.ts') == 'additive-feature'
 
 
 def test_guest_profile_store_extends_architecture_additively():
