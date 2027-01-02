@@ -9,6 +9,519 @@ REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
 X-WR-TIMEZONE:America/Chicago
 BEGIN:VEVENT
+SUMMARY:⚡ Indira Ekadashi · Ashlesha · Sadhya
+DTSTART;VALUE=DATE:20261006
+DTEND;VALUE=DATE:20261007
+UID:2026-10-06-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Bhadrapada Maasam  ·  Krishna 
+ Paksham  ·  Mangalavaram\nAyanam: Dakshinayanam  ·  Rituvu: Sharad\nSunr
+ ise 07:24  ·  Sunset 19:05  ·  Moonrise 03:13  ·  Moonset 16:55\nSolar 
+ sign: Kanya  ·  Lunar sign: Karka\n\nTithi:     Indira Ekadashi    15:38 
+ (-1) – 14:05\nNakshatra: Ashlesha           12:39 (-1) – 11:47\nYoga: 
+      Sadhya             20:50 (-1) – 18:30\nKarana:    Balava 02:49–14
+ :05  /  Kaulava 14:05–01:24 (+1)\n\n─ Auspicious ─\n  Brahma Muhurta
+    05:48 – 06:36\n  Abhijit Muhurta  12:51 – 13:38\n  Amrita Kalam    
+  10:15 – 11:47\n\n─ Inauspicious ─\n  Rahu Kalam       16:10 – 17:
+ 37\n  Gulika Kalam     13:14 – 14:42\n  Yamagandam       10:19 – 11:47
+ \n  Varjyam          23:29 – 01:02 (+1)\n  Durmuhurtham     09:44 – 10
+ :31\n  Durmuhurtham     00:01 (+1) – 00:50 (+1)\n\n─ Choghadiya ─\n 
+  07:24 – 08:52  Rog\n  08:52 – 10:19  Udveg\n  10:19 – 11:47  Char\n
+   11:47 – 13:14  Labh\n  13:14 – 14:42  Amrit\n  14:42 – 16:10  Kaal
+ \n  16:10 – 17:37  Shubh\n  17:37 – 19:05  Rog\n\n─ Night Choghadiya
+  ─\n  19:05 – 20:37  Kaal\n  20:37 – 22:10  Labh\n  22:10 – 23:42 
+  Udveg\n  23:42 – 01:15 (+1)  Shubh\n  01:15 (+1) – 02:47 (+1)  Amrit\
+ n  02:47 (+1) – 04:20 (+1)  Char\n  04:20 (+1) – 05:53 (+1)  Rog\n  05
+ :53 (+1) – 07:25 (+1)  Kaal\n\n─ Special Yogas ─\n  Sarvartha Siddhi
+  Yoga\n\n⚡ Ganda Moola (Ashlesha)  ·  Indira Ekadashi — fasting day
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:⚡ Krishna Dwadashi · Magha · Shubha
+DTSTART;VALUE=DATE:20261007
+DTEND;VALUE=DATE:20261008
+UID:2026-10-07-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Bhadrapada Maasam  ·  Krishna 
+ Paksham  ·  Budhavaram\nAyanam: Dakshinayanam  ·  Rituvu: Sharad\nSunris
+ e 07:25  ·  Sunset 19:03  ·  Moonrise 04:19  ·  Moonset 17:25\nSolar si
+ gn: Kanya  ·  Lunar sign: Simha\n\nTithi:     Krishna Dwadashi   14:05 (-
+ 1) – 12:47\nNakshatra: Magha              11:47 (-1) – 11:10\nYoga:   
+    Shubha             18:30 (-1) – 16:22\nKarana:    Taitila 01:24–12:
+ 47  /  Garaja 12:47–00:14 (+1)\n\n─ Auspicious ─\n  Brahma Muhurta  
+  05:49 – 06:37\n  Amrita Kalam     08:50 – 10:23\n  Amrita Kalam     0
+ 4:31 (+1) – 06:06 (+1)\n\n─ Inauspicious ─\n  Rahu Kalam       13:14
+  – 14:41\n  Gulika Kalam     11:47 – 13:14\n  Yamagandam       08:52 
+ – 10:20\n  Varjyam          19:03 – 20:38\n  Durmuhurtham     12:51 
+ – 13:37\n\n─ Choghadiya ─\n  07:25 – 08:52  Labh\n  08:52 – 10:2
+ 0  Amrit\n  10:20 – 11:47  Kaal\n  11:47 – 13:14  Shubh\n  13:14 – 1
+ 4:41  Rog\n  14:41 – 16:09  Udveg\n  16:09 – 17:36  Char\n  17:36 – 
+ 19:03  Labh\n\n─ Night Choghadiya ─\n  19:03 – 20:36  Udveg\n  20:36
+  – 22:09  Shubh\n  22:09 – 23:42  Amrit\n  23:42 – 01:15 (+1)  Char\
+ n  01:15 (+1) – 02:47 (+1)  Rog\n  02:47 (+1) – 04:20 (+1)  Kaal\n  04
+ :20 (+1) – 05:53 (+1)  Labh\n  05:53 (+1) – 07:26 (+1)  Udveg\n\n─ S
+ pecial Yogas ─\n  Siddha Yoga\n\n⚡ Ganda Moola (Magha)  ·  Pradosham
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:🪔 Masa Shivaratri — Krishna Trayodashi · Purva Phalguni · S
+ hukla
+DTSTART;VALUE=DATE:20261008
+DTEND;VALUE=DATE:20261009
+UID:2026-10-08-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Bhadrapada Maasam  ·  Krishna 
+ Paksham  ·  Guruvaram\nAyanam: Dakshinayanam  ·  Rituvu: Sharad\nSunrise
+  07:26  ·  Sunset 19:02  ·  Moonrise 05:23  ·  Moonset 17:53\nSolar sig
+ n: Kanya  ·  Lunar sign: Simha\n\nTithi:     Krishna Trayodashi 12:47 (-1
+ ) – 11:46\nNakshatra: Purva Phalguni     11:10 (-1) – 10:50\nYoga:    
+   Shukla             16:22 (-1) – 14:28\nKarana:    Vanija 00:14–11:46
+   /  Vishti 11:46–23:23\n\n─ Auspicious ─\n  Brahma Muhurta   05:50 
+ – 06:38\n  Abhijit Muhurta  12:51 – 13:37\n  Amrita Kalam     03:38 (+
+ 1) – 05:14 (+1)\n\n─ Inauspicious ─\n  Rahu Kalam       14:41 – 16
+ :08\n  Gulika Kalam     10:20 – 11:47\n  Yamagandam       07:26 – 08:5
+ 3\n  Varjyam          18:02 – 19:38\n  Durmuhurtham     11:18 – 12:04\
+ n  Durmuhurtham     15:56 – 16:43\n\n─ Choghadiya ─\n  07:26 – 08:
+ 53  Shubh\n  08:53 – 10:20  Rog\n  10:20 – 11:47  Udveg\n  11:47 – 1
+ 3:14  Char\n  13:14 – 14:41  Labh\n  14:41 – 16:08  Amrit\n  16:08 –
+  17:35  Kaal\n  17:35 – 19:02  Shubh\n\n─ Night Choghadiya ─\n  19:0
+ 2 – 23:35  Amrit\n  23:35 – 04:08 (+1)  Char\n  04:08 (+1) – 08:41 (
+ +1)  Rog\n  08:41 (+1) – 13:15 (+1)  Kaal\n  13:15 (+1) – 17:48 (+1)  
+ Labh\n  17:48 (+1) – 22:21 (+1)  Udveg\n  22:21 (+1) – 02:54 (+1)  Shu
+ bh\n  02:54 (+1) – 07:27 (+1)  Amrit\n\n⚡ Masa Shivaratri  ·  Pradosh
+ am
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:🪔 Mahalaya Amavasya — Amavasya · Hasta · Indra
+DTSTART;VALUE=DATE:20261010
+DTEND;VALUE=DATE:20261011
+UID:2026-10-10-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Bhadrapada Maasam  ·  Krishna 
+ Paksham  ·  Shanivaram\nAyanam: Dakshinayanam  ·  Rituvu: Sharad\nSunris
+ e 07:27  ·  Sunset 19:00  ·  Moonrise 07:27  ·  Moonset 18:50\nSolar si
+ gn: Kanya  ·  Lunar sign: Kanya\n\nTithi:     Amavasya           11:06 (-
+ 1) – 10:50\nNakshatra: Hasta              10:49 (-1) – 11:12\nYoga:   
+    Indra              12:50 (-1) – 11:32\nKarana:    Naga 22:54 (-1)–1
+ 0:50  /  Kinstughna 10:50–22:52\n\n─ Auspicious ─\n  Brahma Muhurta 
+   05:51 – 06:39\n  Abhijit Muhurta  12:50 – 13:36\n  Amrita Kalam     
+ 05:25 (+1) – 07:04 (+1)\n\n─ Inauspicious ─\n  Rahu Kalam       10:2
+ 0 – 11:47\n  Gulika Kalam     07:27 – 08:54\n  Yamagandam       14:40 
+ – 16:06\n  Varjyam          19:29 – 21:08\n  Durmuhurtham     07:27 
+ – 08:13\n  Durmuhurtham     08:13 – 09:00\n\n─ Choghadiya ─\n  07:
+ 27 – 08:54  Kaal\n  08:54 – 10:20  Shubh\n  10:20 – 11:47  Rog\n  11
+ :47 – 13:13  Udveg\n  13:13 – 14:40  Char\n  14:40 – 16:06  Labh\n  
+ 16:06 – 17:33  Amrit\n  17:33 – 19:00  Kaal\n\n─ Night Choghadiya 
+ ─\n  19:00 – 02:34 (+1)  Labh\n  02:34 (+1) – 10:09 (+1)  Udveg\n  1
+ 0:09 (+1) – 17:43 (+1)  Shubh\n  17:43 (+1) – 01:18 (+1)  Amrit\n  01:
+ 18 (+1) – 08:52 (+1)  Char\n  08:52 (+1) – 16:27 (+1)  Rog\n  16:27 (+
+ 1) – 00:01 (+1)  Kaal\n  00:01 (+1) – 07:36 (+1)  Labh\n\n⚡ Mahalaya
+  Amavasya  ·  Amavasya
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:⚡ Papankusha Ekadashi · Dhanishtha · Ganda
+DTSTART;VALUE=DATE:20261021
+DTEND;VALUE=DATE:20261022
+UID:2026-10-21-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Ashvina Maasam  ·  Shukla Paks
+ ham  ·  Budhavaram\nAyanam: Dakshinayanam  ·  Rituvu: Sharad\nSunrise 07
+ :36  ·  Sunset 18:47  ·  Moonrise 16:15  ·  Moonset 02:54\nSolar sign: 
+ Tula  ·  Lunar sign: Kumbha\n\nTithi:     Papankusha Ekadashi 03:42 – 0
+ 4:18 (+1)\nNakshatra: Dhanishtha         07:32 (-1) – 09:18\nYoga:      
+ Ganda              14:20 (-1) – 14:03\nKarana:    Vanija 03:42–16:06  
+ /  Vishti 16:06–04:18 (+1)\n\n─ Auspicious ─\n  Brahma Muhurta   06:
+ 00 – 06:48\n  Amrita Kalam     02:48 (+1) – 04:29 (+1)\n\n─ Inauspic
+ ious ─\n  Rahu Kalam       13:11 – 14:35\n  Gulika Kalam     11:47 –
+  13:11\n  Yamagandam       08:59 – 10:23\n  Varjyam          16:48 – 1
+ 8:28\n  Durmuhurtham     12:49 – 13:33\n\n─ Choghadiya ─\n  07:36 
+ – 08:59  Labh\n  08:59 – 10:23  Amrit\n  10:23 – 11:47  Kaal\n  11:4
+ 7 – 13:11  Shubh\n  13:11 – 14:35  Rog\n  14:35 – 15:59  Udveg\n  15
+ :59 – 17:23  Char\n  17:23 – 18:47  Labh\n\n─ Night Choghadiya ─\n
+   18:47 – 23:23  Udveg\n  23:23 – 03:59 (+1)  Shubh\n  03:59 (+1) – 
+ 08:36 (+1)  Amrit\n  08:36 (+1) – 13:12 (+1)  Char\n  13:12 (+1) – 17:
+ 48 (+1)  Rog\n  17:48 (+1) – 22:24 (+1)  Kaal\n  22:24 (+1) – 03:01 (+
+ 1)  Labh\n  03:01 (+1) – 07:37 (+1)  Udveg\n\n⚡ Papankusha Ekadashi 
+ — fasting day
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:⚡ Shukla Trayodashi · Purva Bhadrapada · Dhruva
+DTSTART;VALUE=DATE:20261023
+DTEND;VALUE=DATE:20261024
+UID:2026-10-23-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Ashvina Maasam  ·  Shukla Paks
+ ham  ·  Shukravaram\nAyanam: Dakshinayanam  ·  Rituvu: Hemanta\nSunrise 
+ 07:37  ·  Sunset 18:44  ·  Moonrise 17:10  ·  Moonset 04:54\nSolar sign
+ : Tula  ·  Lunar sign: Meena\n\nTithi:     Shukla Trayodashi  04:06 – 0
+ 3:07 (+1)\nNakshatra: Purva Bhadrapada   10:19 (-1) – 10:33\nYoga:      
+ Dhruva             13:09 (-1) – 11:38\nKarana:    Kaulava 04:06–15:42 
+  /  Taitila 15:42–03:07 (+1)\n\n─ Auspicious ─\n  Brahma Muhurta   0
+ 6:01 – 06:49\n  Abhijit Muhurta  12:49 – 13:33\n  Amrita Kalam     05:
+ 20 (+1) – 06:54 (+1)\n\n─ Inauspicious ─\n  Rahu Kalam       11:47 
+ – 13:11\n  Gulika Kalam     09:01 – 10:24\n  Yamagandam       15:58 
+ – 17:21\n  Varjyam          19:56 – 21:30\n  Durmuhurtham     09:51 
+ – 10:35\n  Durmuhurtham     13:33 – 14:17\n\n─ Choghadiya ─\n  07:
+ 37 – 09:01  Char\n  09:01 – 10:24  Labh\n  10:24 – 11:47  Amrit\n  1
+ 1:47 – 13:11  Kaal\n  13:11 – 14:34  Shubh\n  14:34 – 15:58  Rog\n  
+ 15:58 – 17:21  Udveg\n  17:21 – 18:44  Char\n\n─ Night Choghadiya 
+ ─\n  18:44 – 23:21  Rog\n  23:21 – 03:58 (+1)  Kaal\n  03:58 (+1) 
+ – 08:35 (+1)  Labh\n  08:35 (+1) – 13:12 (+1)  Udveg\n  13:12 (+1) –
+  17:48 (+1)  Shubh\n  17:48 (+1) – 22:25 (+1)  Amrit\n  22:25 (+1) – 0
+ 3:02 (+1)  Char\n  03:02 (+1) – 07:39 (+1)  Rog\n\n⚡ Pradosham
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:⚡ Pournami · Revati · Vajra
+DTSTART;VALUE=DATE:20261025
+DTEND;VALUE=DATE:20261026
+UID:2026-10-25-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Ashvina Maasam  ·  Shukla Paks
+ ham  ·  Adivaram\nAyanam: Dakshinayanam  ·  Rituvu: Hemanta\nSunrise 07:
+ 39  ·  Sunset 18:42  ·  Moonrise 18:13  ·  Moonset 07:04\nSolar sign: T
+ ula  ·  Lunar sign: Meena\n\nTithi:     Pournami           01:26 – 23:1
+ 1\nNakshatra: Revati             10:02 (-1) – 08:52\nYoga:      Vajra   
+            06:52 – 03:47 (+1)\nKarana:    Vishti 01:26–12:22  /  Bava 
+ 12:22–23:11\n\n─ Auspicious ─\n  Brahma Muhurta   06:03 – 06:51\n 
+  Abhijit Muhurta  12:48 – 13:33\n  Amrita Kalam     00:29 (+1) – 01:58
+  (+1)\n\n─ Inauspicious ─\n  Rahu Kalam       17:19 – 18:42\n  Gulik
+ a Kalam     15:56 – 17:19\n  Yamagandam       13:11 – 14:33\n  Varjyam
+           03:28 (+1) – 04:57 (+1)\n  Durmuhurtham     17:14 – 17:58\n\
+ n─ Choghadiya ─\n  07:39 – 09:02  Udveg\n  09:02 – 10:25  Char\n  
+ 10:25 – 11:48  Labh\n  11:48 – 13:11  Amrit\n  13:11 – 14:33  Kaal\n
+   14:33 – 15:56  Shubh\n  15:56 – 17:19  Rog\n  17:19 – 18:42  Udveg
+ \n\n─ Night Choghadiya ─\n  18:42 – 23:20 (+1)  Shubh\n  23:20 (+1) 
+ – 03:59 (+1)  Amrit\n  03:59 (+1) – 08:37 (+1)  Char\n  08:37 (+1) –
+  13:15 (+1)  Rog\n  13:15 (+1) – 17:53 (+1)  Kaal\n  17:53 (+1) – 21:3
+ 1 (+1)  Labh\n  21:31 (+1) – 02:09 (+1)  Udveg\n  02:09 (+1) – 06:47 (
+ +1)  Shubh\n\n─ Special Yogas ─\n  Sarvartha Siddhi Yoga\n\n⚡ Ganda 
+ Moola (Revati)  ·  Pournami
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:⚡ Rama Ekadashi · Purva Phalguni · Indra
+DTSTART;VALUE=DATE:20261104
+DTEND;VALUE=DATE:20261105
+UID:2026-11-04-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Ashvina Maasam  ·  Krishna Pak
+ sham  ·  Budhavaram\nAyanam: Dakshinayanam  ·  Rituvu: Hemanta\nSunrise 
+ 06:47  ·  Sunset 17:33  ·  Moonrise 02:16  ·  Moonset 14:56\nSolar sign
+ : Tula  ·  Lunar sign: Simha\n\nTithi:     Rama Ekadashi      23:33 (-1) 
+ – 23:06\nNakshatra: Purva Phalguni     15:56 (-1) – 16:00\nYoga:      
+ Indra              20:31 (-1) – 18:56\nKarana:    Bava 23:33 (-1)–11:1
+ 7  /  Balava 11:17–23:06\n\n─ Auspicious ─\n  Brahma Muhurta   05:11
+  – 05:59\n  Amrita Kalam     09:35 – 11:11\n\n─ Inauspicious ─\n  
+ Rahu Kalam       12:10 – 13:31\n  Gulika Kalam     10:49 – 12:10\n  Ya
+ magandam       08:08 – 09:29\n  Varjyam          23:20 – 00:57 (+1)\n 
+  Durmuhurtham     11:49 – 12:32\n\n─ Choghadiya ─\n  06:47 – 08:08
+   Labh\n  08:08 – 09:29  Amrit\n  09:29 – 10:49  Kaal\n  10:49 – 12:
+ 10  Shubh\n  12:10 – 13:31  Rog\n  13:31 – 14:52  Udveg\n  14:52 – 1
+ 6:12  Char\n  16:12 – 17:33  Labh\n\n─ Night Choghadiya ─\n  17:33 
+ – 22:12  Udveg\n  22:12 – 02:52 (+1)  Shubh\n  02:52 (+1) – 07:31 (+
+ 1)  Amrit\n  07:31 (+1) – 12:11 (+1)  Char\n  12:11 (+1) – 16:50 (+1) 
+  Rog\n  16:50 (+1) – 21:30 (+1)  Kaal\n  21:30 (+1) – 02:09 (+1)  Labh
+ \n  02:09 (+1) – 06:49 (+1)  Udveg\n\n⚡ Rama Ekadashi — fasting day
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:🪔 Masa Shivaratri — Krishna Trayodashi · Hasta · Vishkambha
+DTSTART;VALUE=DATE:20261106
+DTEND;VALUE=DATE:20261107
+UID:2026-11-06-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Ashvina Maasam  ·  Krishna Pak
+ sham  ·  Shukravaram\nAyanam: Dakshinayanam  ·  Rituvu: Hemanta\nSunrise
+  06:49  ·  Sunset 17:31  ·  Moonrise 04:18  ·  Moonset 15:51\nSolar sig
+ n: Tula  ·  Lunar sign: Kanya\n\nTithi:     Krishna Trayodashi 23:01 (-1)
+  – 23:18\nNakshatra: Hasta              16:26 (-1) – 17:13\nYoga:     
+  Vishkambha         17:39 (-1) – 16:40\nKarana:    Garaja 23:01 (-1)–1
+ 1:06  /  Vanija 11:06–23:18\n\n─ Auspicious ─\n  Brahma Muhurta   05
+ :13 – 06:01\n  Abhijit Muhurta  11:49 – 12:32\n  Amrita Kalam     11:0
+ 1 – 12:40\n\n─ Inauspicious ─\n  Rahu Kalam       10:50 – 12:10\n 
+  Gulika Kalam     08:09 – 09:30\n  Yamagandam       14:51 – 16:11\n  V
+ arjyam          01:36 (+1) – 03:17 (+1)\n  Durmuhurtham     08:57 – 09
+ :40\n  Durmuhurtham     12:32 – 13:14\n\n─ Choghadiya ─\n  06:49 –
+  08:09  Char\n  08:09 – 09:30  Labh\n  09:30 – 10:50  Amrit\n  10:50 
+ – 12:10  Kaal\n  12:10 – 13:30  Shubh\n  13:30 – 14:51  Rog\n  14:51
+  – 16:11  Udveg\n  16:11 – 17:31  Char\n\n─ Night Choghadiya ─\n  
+ 17:31 – 22:11  Rog\n  22:11 – 02:51 (+1)  Kaal\n  02:51 (+1) – 07:31
+  (+1)  Labh\n  07:31 (+1) – 12:11 (+1)  Udveg\n  12:11 (+1) – 16:51 (+
+ 1)  Shubh\n  16:51 (+1) – 21:31 (+1)  Amrit\n  21:31 (+1) – 02:11 (+1)
+   Char\n  02:11 (+1) – 06:51 (+1)  Rog\n\n⚡ Masa Shivaratri  ·  Prado
+ sham
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:🪔 Deepavali — Amavasya · Swati · Ayushman
+DTSTART;VALUE=DATE:20261108
+DTEND;VALUE=DATE:20261109
+UID:2026-11-08-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Ashvina Maasam  ·  Krishna Pak
+ sham  ·  Adivaram\nAyanam: Dakshinayanam  ·  Rituvu: Hemanta\nSunrise 06
+ :51  ·  Sunset 17:30  ·  Moonrise 06:19  ·  Moonset 16:53\nSolar sign: 
+ Tula  ·  Lunar sign: Tula\n\nTithi:     Amavasya           23:58 (-1) –
+  01:02 (+1)\nNakshatra: Swati              18:22 (-1) – 19:54\nYoga:    
+   Ayushman           15:57 (-1) – 15:33\nKarana:    Chatushpada 23:58 (-
+ 1)–12:27  /  Naga 12:27–01:02 (+1)\n\n─ Auspicious ─\n  Brahma Muh
+ urta   05:15 – 06:03\n  Abhijit Muhurta  11:49 – 12:32\n  Amrita Kalam
+      10:32 – 12:14\n\n─ Inauspicious ─\n  Rahu Kalam       16:10 –
+  17:30\n  Gulika Kalam     14:50 – 16:10\n  Yamagandam       12:10 – 1
+ 3:30\n  Varjyam          01:57 (+1) – 03:40 (+1)\n  Durmuhurtham     16:
+ 05 – 16:47\n\n─ Choghadiya ─\n  06:51 – 08:11  Udveg\n  08:11 – 
+ 09:30  Char\n  09:30 – 10:50  Labh\n  10:50 – 12:10  Amrit\n  12:10 
+ – 13:30  Kaal\n  13:30 – 14:50  Shubh\n  14:50 – 16:10  Rog\n  16:10
+  – 17:30  Udveg\n\n─ Night Choghadiya ─\n  17:30 – 04:11 (+1)  Shu
+ bh\n  04:11 (+1) – 14:53 (+1)  Amrit\n  14:53 (+1) – 01:34 (+1)  Char\
+ n  01:34 (+1) – 12:16 (+1)  Rog\n  12:16 (+1) – 22:57 (+1)  Kaal\n  22
+ :57 (+1) – 09:39 (+1)  Labh\n  09:39 (+1) – 20:20 (+1)  Udveg\n  20:20
+  (+1) – 07:02 (+1)  Shubh\n\n⚡ Deepavali  ·  Amavasya
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:⚡ Prabodhini Ekadashi · Uttara Bhadrapada · Vajra
+DTSTART;VALUE=DATE:20261120
+DTEND;VALUE=DATE:20261121
+UID:2026-11-20-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Kartika Maasam  ·  Shukla Paks
+ ham  ·  Shukravaram\nAyanam: Dakshinayanam  ·  Rituvu: Hemanta\nSunrise 
+ 07:02  ·  Sunset 17:23  ·  Moonrise 14:36  ·  Moonset 02:38\nSolar sign
+ : Vrischika  ·  Lunar sign: Meena\n\nTithi:     Prabodhini Ekadashi 19:46
+  (-1) – 19:01\nNakshatra: Uttara Bhadrapada  19:26 (-1) – 19:20\nYoga:
+       Vajra              19:10 (-1) – 17:25\nKarana:    Vanija 19:46 (-1
+ )–07:30  /  Vishti 07:30–19:01\n\n─ Auspicious ─\n  Brahma Muhurta
+    05:26 – 06:14\n  Abhijit Muhurta  11:52 – 12:33\n  Amrita Kalam    
+  14:34 – 16:09\n\n─ Inauspicious ─\n  Rahu Kalam       10:55 – 12:
+ 12\n  Gulika Kalam     08:19 – 09:37\n  Yamagandam       14:48 – 16:05
+ \n  Varjyam          06:52 (+1) – 08:25 (+1)\n  Durmuhurtham     09:06 
+ – 09:47\n  Durmuhurtham     12:33 – 13:14\n\n─ Choghadiya ─\n  07:
+ 02 – 08:19  Char\n  08:19 – 09:37  Labh\n  09:37 – 10:55  Amrit\n  1
+ 0:55 – 12:12  Kaal\n  12:12 – 13:30  Shubh\n  13:30 – 14:48  Rog\n  
+ 14:48 – 16:05  Udveg\n  16:05 – 17:23  Char\n\n─ Night Choghadiya 
+ ─\n  17:23 – 22:05  Rog\n  22:05 – 02:48 (+1)  Kaal\n  02:48 (+1) 
+ – 07:31 (+1)  Labh\n  07:31 (+1) – 12:13 (+1)  Udveg\n  12:13 (+1) –
+  16:56 (+1)  Shubh\n  16:56 (+1) – 21:38 (+1)  Amrit\n  21:38 (+1) – 0
+ 2:21 (+1)  Char\n  02:21 (+1) – 07:03 (+1)  Rog\n\n─ Special Yogas ─
+ \n  Siddha Yoga\n\n⚡ Prabodhini Ekadashi — fasting day
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:⚡ Shukla Trayodashi · Ashvini · Vyatipata
+DTSTART;VALUE=DATE:20261122
+DTEND;VALUE=DATE:20261123
+UID:2026-11-22-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Kartika Maasam  ·  Shukla Paks
+ ham  ·  Adivaram\nAyanam: Dakshinayanam  ·  Rituvu: Hemanta\nSunrise 07:
+ 03  ·  Sunset 17:22  ·  Moonrise 15:43  ·  Moonset 04:49\nSolar sign: V
+ rischika  ·  Lunar sign: Mesha\n\nTithi:     Shukla Trayodashi  17:26 (-1
+ ) – 15:07\nNakshatra: Ashvini            18:25 (-1) – 16:45\nYoga:    
+   Vyatipata          15:00 (-1) – 11:59\nKarana:    Taitila 04:22–15:0
+ 7  /  Garaja 15:07–01:44 (+1)\n\n─ Auspicious ─\n  Brahma Muhurta   
+ 05:27 – 06:15\n  Abhijit Muhurta  11:52 – 12:33\n  Amrita Kalam     10
+ :03 – 11:33\n\n─ Inauspicious ─\n  Rahu Kalam       16:05 – 17:22\
+ n  Gulika Kalam     14:47 – 16:05\n  Yamagandam       12:13 – 13:30\n 
+  Varjyam          13:02 – 14:31\n  Varjyam          01:28 (+1) – 02:55
+  (+1)\n  Durmuhurtham     16:00 – 16:41\n\n─ Choghadiya ─\n  07:03 
+ – 08:21  Udveg\n  08:21 – 09:38  Char\n  09:38 – 10:55  Labh\n  10:5
+ 5 – 12:13  Amrit\n  12:13 – 13:30  Kaal\n  13:30 – 14:47  Shubh\n  1
+ 4:47 – 16:05  Rog\n  16:05 – 17:22  Udveg\n\n─ Night Choghadiya ─\
+ n  17:22 – 22:05  Shubh\n  22:05 – 02:48 (+1)  Amrit\n  02:48 (+1) –
+  07:31 (+1)  Char\n  07:31 (+1) – 12:14 (+1)  Rog\n  12:14 (+1) – 16:5
+ 6 (+1)  Kaal\n  16:56 (+1) – 21:39 (+1)  Labh\n  21:39 (+1) – 02:22 (+
+ 1)  Udveg\n  02:22 (+1) – 07:05 (+1)  Shubh\n\n─ Special Yogas ─\n  
+ Sarvartha Siddhi Yoga\n\n⚡ Ganda Moola (Ashvini)  ·  Pradosham
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:🪔 Karthika Pournami — Pournami · Krittika · Shiva
+DTSTART;VALUE=DATE:20261124
+DTEND;VALUE=DATE:20261125
+UID:2026-11-24-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Kartika Maasam  ·  Shukla Paks
+ ham  ·  Mangalavaram\nAyanam: Dakshinayanam  ·  Rituvu: Hemanta\nSunrise
+  07:05  ·  Sunset 17:22  ·  Moonrise 17:17  ·  Moonset 07:15\nSolar sig
+ n: Vrischika  ·  Lunar sign: Vrishabha\n\nTithi:     Pournami           1
+ 2:12 (-1) – 08:53\nNakshatra: Krittika           14:32 (-1) – 11:55\nY
+ oga:      Shiva              04:35 – 00:29 (+1)\nKarana:    Bava 22:35 (
+ -1)–08:53  /  Balava 08:53–19:08\n\n─ Auspicious ─\n  Brahma Muhur
+ ta   05:29 – 06:17\n  Abhijit Muhurta  11:53 – 12:34\n  Amrita Kalam  
+    09:47 – 11:12\n  Amrita Kalam     06:16 (+1) – 07:41 (+1)\n\n─ In
+ auspicious ─\n  Rahu Kalam       14:47 – 16:04\n  Gulika Kalam     12:
+ 13 – 13:30\n  Yamagandam       09:39 – 10:56\n  Varjyam          02:02
+  (+1) – 03:27 (+1)\n  Durmuhurtham     09:08 – 09:49\n  Durmuhurtham  
+    22:51 – 23:46\n\n─ Choghadiya ─\n  07:05 – 08:22  Rog\n  08:22 
+ – 09:39  Udveg\n  09:39 – 10:56  Char\n  10:56 – 12:13  Labh\n  12:1
+ 3 – 13:30  Amrit\n  13:30 – 14:47  Kaal\n  14:47 – 16:04  Shubh\n  1
+ 6:04 – 17:22  Rog\n\n─ Night Choghadiya ─\n  17:22 – 22:06 (+1)  K
+ aal\n  22:06 (+1) – 02:50 (+1)  Labh\n  02:50 (+1) – 07:34 (+1)  Udveg
+ \n  07:34 (+1) – 12:18 (+1)  Shubh\n  12:18 (+1) – 17:02 (+1)  Amrit\n
+   17:02 (+1) – 21:46 (+1)  Char\n  21:46 (+1) – 02:30 (+1)  Rog\n  02:
+ 30 (+1) – 07:14 (+1)  Kaal\n\n─ Special Yogas ─\n  Sarvartha Siddhi 
+ Yoga\n\n⚡ Karthika Pournami  ·  Pournami
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:⚡ Utpanna Ekadashi · Chitra · Saubhagya
+DTSTART;VALUE=DATE:20261204
+DTEND;VALUE=DATE:20261205
+UID:2026-12-04-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Kartika Maasam  ·  Krishna Pak
+ sham  ·  Shukravaram\nAyanam: Dakshinayanam  ·  Rituvu: Hemanta\nSunrise
+  07:14  ·  Sunset 17:20  ·  Moonrise 03:12  ·  Moonset 14:23\nSolar sig
+ n: Vrischika  ·  Lunar sign: Kanya\n\nTithi:     Utpanna Ekadashi   11:34
+  (-1) – 12:15\nNakshatra: Chitra             22:53 (-1) – 00:19 (+1)\n
+ Yoga:      Saubhagya          20:53 (-1) – 20:23\nKarana:    Balava 23:5
+ 1 (-1)–12:15  /  Kaulava 12:15–00:45 (+1)\n\n─ Auspicious ─\n  Bra
+ hma Muhurta   05:38 – 06:26\n  Abhijit Muhurta  11:57 – 12:37\n  Amrit
+ a Kalam     17:32 – 19:13\n\n─ Inauspicious ─\n  Rahu Kalam       11
+ :01 – 12:17\n  Gulika Kalam     08:29 – 09:45\n  Yamagandam       14:4
+ 8 – 16:04\n  Varjyam          07:21 – 09:03\n  Varjyam          06:20 
+ (+1) – 08:03 (+1)\n  Durmuhurtham     09:15 – 09:55\n  Durmuhurtham   
+   12:37 – 13:18\n\n─ Choghadiya ─\n  07:14 – 08:29  Char\n  08:29 
+ – 09:45  Labh\n  09:45 – 11:01  Amrit\n  11:01 – 12:17  Kaal\n  12:1
+ 7 – 13:33  Shubh\n  13:33 – 14:48  Rog\n  14:48 – 16:04  Udveg\n  16
+ :04 – 17:20  Char\n\n─ Night Choghadiya ─\n  17:20 – 19:04  Rog\n 
+  19:04 – 20:49  Kaal\n  20:49 – 22:33  Labh\n  22:33 – 00:17 (+1)  U
+ dveg\n  00:17 (+1) – 02:02 (+1)  Shubh\n  02:02 (+1) – 03:46 (+1)  Amr
+ it\n  03:46 (+1) – 05:30 (+1)  Char\n  05:30 (+1) – 07:14 (+1)  Rog\n\
+ n─ Special Yogas ─\n  Siddha Yoga\n\n⚡ Utpanna Ekadashi — fasting 
+ day
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:⚡ Krishna Dwadashi · Swati · Shobhana
+DTSTART;VALUE=DATE:20261205
+DTEND;VALUE=DATE:20261206
+UID:2026-12-05-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Kartika Maasam  ·  Krishna Pak
+ sham  ·  Shanivaram\nAyanam: Dakshinayanam  ·  Rituvu: Hemanta\nSunrise 
+ 07:14  ·  Sunset 17:20  ·  Moonrise 04:12  ·  Moonset 14:54\nSolar sign
+ : Vrischika  ·  Lunar sign: Tula\n\nTithi:     Krishna Dwadashi   12:15 (
+ -1) – 13:22\nNakshatra: Swati              00:19 – 02:08 (+1)\nYoga:  
+     Shobhana           20:23 (-1) – 20:11\nKarana:    Taitila 00:45–13
+ :22  /  Garaja 13:22–02:04 (+1)\n\n─ Auspicious ─\n  Brahma Muhurta 
+   05:38 – 06:26\n  Abhijit Muhurta  11:57 – 12:37\n  Amrita Kalam     
+ 16:40 – 18:23\n\n─ Inauspicious ─\n  Rahu Kalam       09:46 – 11:0
+ 2\n  Gulika Kalam     07:14 – 08:30\n  Yamagandam       13:33 – 14:49\
+ n  Durmuhurtham     07:14 – 07:55\n  Durmuhurtham     07:55 – 08:35\n\
+ n─ Choghadiya ─\n  07:14 – 08:30  Kaal\n  08:30 – 09:46  Shubh\n  
+ 09:46 – 11:02  Rog\n  11:02 – 12:17  Udveg\n  12:17 – 13:33  Char\n 
+  13:33 – 14:49  Labh\n  14:49 – 16:04  Amrit\n  16:04 – 17:20  Kaal\
+ n\n─ Night Choghadiya ─\n  17:20 – 19:05  Labh\n  19:05 – 20:49  U
+ dveg\n  20:49 – 22:33  Shubh\n  22:33 – 00:18 (+1)  Amrit\n  00:18 (+1
+ ) – 02:02 (+1)  Char\n  02:02 (+1) – 03:46 (+1)  Rog\n  03:46 (+1) –
+  05:31 (+1)  Kaal\n  05:31 (+1) – 07:15 (+1)  Labh\n\n─ Special Yogas 
+ ─\n  Sarvartha Siddhi Yoga\n\n⚡ Shani Pradosham
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:🪔 Masa Shivaratri — Krishna Trayodashi · Vishakha · Atigand
+ a
+DTSTART;VALUE=DATE:20261206
+DTEND;VALUE=DATE:20261207
+UID:2026-12-06-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Kartika Maasam  ·  Krishna Pak
+ sham  ·  Adivaram\nAyanam: Dakshinayanam  ·  Rituvu: Hemanta\nSunrise 07
+ :15  ·  Sunset 17:20  ·  Moonrise 05:12  ·  Moonset 15:29\nSolar sign: 
+ Vrischika  ·  Lunar sign: Tula\n\nTithi:     Krishna Trayodashi 13:22 (-1
+ ) – 14:52\nNakshatra: Vishakha           02:08 – 04:18 (+1)\nYoga:    
+   Atiganda           20:11 (-1) – 20:16\nKarana:    Vanija 02:04–14:52
+   /  Vishti 14:52–03:45 (+1)\n\n─ Auspicious ─\n  Brahma Muhurta   0
+ 5:39 – 06:27\n  Abhijit Muhurta  11:58 – 12:38\n  Amrita Kalam     18:
+ 42 – 20:27\n\n─ Inauspicious ─\n  Rahu Kalam       16:05 – 17:20\n
+   Gulika Kalam     14:49 – 16:05\n  Yamagandam       12:18 – 13:33\n  
+ Varjyam          08:14 – 09:59\n  Durmuhurtham     16:00 – 16:40\n\n
+ ─ Choghadiya ─\n  07:15 – 08:31  Udveg\n  08:31 – 09:47  Char\n  0
+ 9:47 – 11:02  Labh\n  11:02 – 12:18  Amrit\n  12:18 – 13:33  Kaal\n 
+  13:33 – 14:49  Shubh\n  14:49 – 16:05  Rog\n  16:05 – 17:20  Udveg\
+ n\n─ Night Choghadiya ─\n  17:20 – 22:05  Shubh\n  22:05 – 02:49 (
+ +1)  Amrit\n  02:49 (+1) – 07:34 (+1)  Char\n  07:34 (+1) – 12:18 (+1)
+   Rog\n  12:18 (+1) – 17:03 (+1)  Kaal\n  17:03 (+1) – 21:48 (+1)  Lab
+ h\n  21:48 (+1) – 02:32 (+1)  Udveg\n  02:32 (+1) – 07:17 (+1)  Shubh\
+ n\n⚡ Masa Shivaratri  ·  Pradosham
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:⚡ Amavasya · Jyeshtha · Dhriti
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
+UID:2026-12-08-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Kartika Maasam  ·  Krishna Pak
+ sham  ·  Mangalavaram\nAyanam: Dakshinayanam  ·  Rituvu: Hemanta\nSunris
+ e 07:17  ·  Sunset 17:20  ·  Moonrise 07:09  ·  Moonset 16:55\nSolar si
+ gn: Vrischika  ·  Lunar sign: Vrischika\n\nTithi:     Amavasya           
+ 16:43 (-1) – 18:51\nNakshatra: Jyeshtha           06:46 – 09:30 (+1)\n
+ Yoga:      Dhriti             20:36 (-1) – 21:09\nKarana:    Naga 05:45
+ –18:51\n\n─ Auspicious ─\n  Brahma Muhurta   05:41 – 06:29\n  Abhi
+ jit Muhurta  11:58 – 12:39\n  Amrita Kalam     23:42 – 01:29 (+1)\n\n
+ ─ Inauspicious ─\n  Rahu Kalam       14:50 – 16:05\n  Gulika Kalam  
+    12:19 – 13:34\n  Yamagandam       09:48 – 11:03\n  Varjyam         
+  13:00 – 14:47\n  Durmuhurtham     09:18 – 09:58\n  Durmuhurtham     2
+ 2:55 – 23:51\n\n─ Choghadiya ─\n  07:17 – 08:32  Rog\n  08:32 – 
+ 09:48  Udveg\n  09:48 – 11:03  Char\n  11:03 – 12:19  Labh\n  12:19 
+ – 13:34  Amrit\n  13:34 – 14:50  Kaal\n  14:50 – 16:05  Shubh\n  16:
+ 05 – 17:20  Rog\n\n─ Night Choghadiya ─\n  17:20 – 04:06 (+1)  Kaa
+ l\n  04:06 (+1) – 14:51 (+1)  Labh\n  14:51 (+1) – 01:37 (+1)  Udveg\n
+   01:37 (+1) – 12:23 (+1)  Shubh\n  12:23 (+1) – 23:08 (+1)  Amrit\n  
+ 23:08 (+1) – 09:54 (+1)  Char\n  09:54 (+1) – 20:39 (+1)  Rog\n  20:39
+  (+1) – 07:25 (+1)  Kaal\n\n⚡ Ganda Moola (Jyeshtha)  ·  Amavasya
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:⚡ Mokshada (Vaikunta) Ekadashi · Bharani · Shiva
+DTSTART;VALUE=DATE:20261220
+DTEND;VALUE=DATE:20261221
+UID:2026-12-20-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Margashira Maasam  ·  Shukla P
+ aksham  ·  Adivaram\nAyanam: Dakshinayanam  ·  Rituvu: Hemanta\nSunrise 
+ 07:25  ·  Sunset 17:24  ·  Moonrise 14:13  ·  Moonset 03:35\nSolar sign
+ : Dhanu  ·  Lunar sign: Mesha\n\nTithi:     Mokshada (Vaikunta) Ekadashi 
+ 10:39 (-1) – 08:45\nNakshatra: Bharani            03:25 – 01:39 (+1)\n
+ Yoga:      Shiva              20:40 (-1) – 17:37\nKarana:    Vishti 21:4
+ 8 (-1)–08:45  /  Bava 08:45–19:30\n\n─ Auspicious ─\n  Brahma Muhu
+ rta   05:49 – 06:37\n  Abhijit Muhurta  12:04 – 12:44\n  Amrita Kalam 
+     21:12 – 22:41\n\n─ Inauspicious ─\n  Rahu Kalam       16:09 – 
+ 17:24\n  Gulika Kalam     14:54 – 16:09\n  Yamagandam       12:24 – 13
+ :39\n  Varjyam          12:19 – 13:48\n  Durmuhurtham     16:04 – 16:4
+ 4\n\n─ Choghadiya ─\n  07:25 – 08:40  Udveg\n  08:40 – 09:55  Char
+ \n  09:55 – 11:09  Labh\n  11:09 – 12:24  Amrit\n  12:24 – 13:39  Ka
+ al\n  13:39 – 14:54  Shubh\n  14:54 – 16:09  Rog\n  16:09 – 17:24  U
+ dveg\n\n─ Night Choghadiya ─\n  17:24 – 19:09  Shubh\n  19:09 – 20
+ :54  Amrit\n  20:54 – 22:40  Char\n  22:40 – 00:25 (+1)  Rog\n  00:25 
+ (+1) – 02:10 (+1)  Kaal\n  02:10 (+1) – 03:55 (+1)  Labh\n  03:55 (+1)
+  – 05:40 (+1)  Udveg\n  05:40 (+1) – 07:25 (+1)  Shubh\n\n⚡ Mokshada
+  (Vaikunta) Ekadashi — fasting day
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:⚡ Shukla Trayodashi · Krittika · Siddha
+DTSTART;VALUE=DATE:20261221
+DTEND;VALUE=DATE:20261222
+UID:2026-12-21-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Margashira Maasam  ·  Shukla P
+ aksham  ·  Somavaram\nAyanam: Dakshinayanam  ·  Rituvu: Hemanta\nSunrise
+  07:25  ·  Sunset 17:25  ·  Moonrise 14:59  ·  Moonset 04:46\nSolar sig
+ n: Dhanu  ·  Lunar sign: Vrishabha\n\nTithi:     Shukla Trayodashi  06:06
+  – 02:54 (+1)\nNakshatra: Krittika           01:39 – 23:15\nYoga:     
+  Siddha             17:37 (-1) – 14:02\nKarana:    Kaulava 06:06–16:34
+   /  Taitila 16:34–02:54 (+1)\n\n─ Auspicious ─\n  Brahma Muhurta   
+ 05:49 – 06:37\n  Abhijit Muhurta  12:05 – 12:45\n  Amrita Kalam     21
+ :06 – 22:32\n\n─ Inauspicious ─\n  Rahu Kalam       08:40 – 09:55\
+ n  Gulika Kalam     13:40 – 14:55\n  Yamagandam       11:10 – 12:25\n 
+  Varjyam          12:27 – 13:53\n  Durmuhurtham     12:45 – 13:25\n  D
+ urmuhurtham     14:45 – 15:25\n\n─ Choghadiya ─\n  07:25 – 08:40  
+ Amrit\n  08:40 – 09:55  Kaal\n  09:55 – 11:10  Shubh\n  11:10 – 12:2
+ 5  Rog\n  12:25 – 13:40  Udveg\n  13:40 – 14:55  Char\n  14:55 – 16:
+ 10  Labh\n  16:10 – 17:25  Amrit\n\n─ Night Choghadiya ─\n  17:25 
+ – 22:10  Char\n  22:10 – 02:55 (+1)  Rog\n  02:55 (+1) – 07:40 (+1) 
+  Kaal\n  07:40 (+1) – 12:25 (+1)  Labh\n  12:25 (+1) – 17:11 (+1)  Udv
+ eg\n  17:11 (+1) – 21:56 (+1)  Shubh\n  21:56 (+1) – 02:41 (+1)  Amrit
+ \n  02:41 (+1) – 07:26 (+1)  Char\n\n⚡ Soma Pradosham
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:⚡ Pournami · Mrigashira · Shukla
+DTSTART;VALUE=DATE:20261223
+DTEND;VALUE=DATE:20261224
+UID:2026-12-23-dallas-drik@telugu-panchangam
+DESCRIPTION:Parabhava Nama Samvatsara  ·  Margashira Maasam  ·  Shukla P
+ aksham  ·  Budhavaram\nAyanam: Dakshinayanam  ·  Rituvu: Shishira\nSunri
+ se 07:26  ·  Sunset 17:26  ·  Moonrise 17:03  ·  Moonset 07:11\nSolar s
+ ign: Dhanu  ·  Lunar sign: Mithuna\n\nTithi:     Pournami           23:17
+  (-1) – 19:28\nNakshatra: Mrigashira         20:26 (-1) – 17:23\nYoga:
+       Shukla             05:45 – 01:21 (+1)\nKarana:    Vishti 23:17 (-1
+ )–09:23  /  Bava 09:23–19:28\n\n─ Auspicious ─\n  Brahma Muhurta  
+  05:50 – 06:38\n  Amrita Kalam     09:42 – 11:06\n  Amrita Kalam     0
+ 5:34 (+1) – 06:58 (+1)\n\n─ Inauspicious ─\n  Rahu Kalam       12:26
+  – 13:41\n  Gulika Kalam     11:11 – 12:26\n  Yamagandam       08:41 
+ – 09:56\n  Varjyam          00:42 (+1) – 02:05 (+1)\n  Durmuhurtham   
+   12:06 – 12:46\n\n─ Choghadiya ─\n  07:26 – 08:41  Labh\n  08:41 
+ – 09:56  Amrit\n  09:56 – 11:11  Kaal\n  11:11 – 12:26  Shubh\n  12:
+ 26 – 13:41  Rog\n  13:41 – 14:56  Udveg\n  14:56 – 16:11  Char\n  16
+ :11 – 17:26  Labh\n\n─ Night Choghadiya ─\n  17:26 – 22:11 (+1)  U
+ dveg\n  22:11 (+1) – 02:57 (+1)  Shubh\n  02:57 (+1) – 07:42 (+1)  Amr
+ it\n  07:42 (+1) – 12:27 (+1)  Char\n  12:27 (+1) – 17:13 (+1)  Rog\n 
+  17:13 (+1) – 21:58 (+1)  Kaal\n  21:58 (+1) – 02:44 (+1)  Labh\n  02:
+ 44 (+1) – 07:29 (+1)  Udveg\n\n─ Special Yogas ─\n  Sarvartha Siddhi
+  Yoga\n\n⚡ Pournami
+END:VEVENT
+BEGIN:VEVENT
 SUMMARY:⚡ Saphala Ekadashi · Swati · Dhriti
 DTSTART;VALUE=DATE:20270102
 DTEND;VALUE=DATE:20270103
@@ -2846,341 +3359,6 @@ DESCRIPTION:Kilaka Nama Samvatsara  ·  Chaitra Maasam  ·  Krishna Paksha
  n\n─ Choghadiya ─\n  06:46 – 08:26  Amrit\n  08:26 – 10:06  Kaal\n
    10:06 – 11:45  Shubh\n  11:45 – 13:25  Rog\n  13:25 – 15:05  Udveg
  \n  15:05 – 16:44  Char\n  16:44 – 18:24  Labh\n  18:24 – 20:04  Amr
- it\n\n─ Night Choghadiya ─\n  20:04 – 00:23 (+1)  Char\n  00:23 (+1)
-  – 04:42 (+1)  Rog\n  04:42 (+1) – 09:01 (+1)  Kaal\n  09:01 (+1) – 
- 13:20 (+1)  Labh\n  13:20 (+1) – 17:39 (+1)  Udveg\n  17:39 (+1) – 21:
- 58 (+1)  Shubh\n  21:58 (+1) – 02:17 (+1)  Amrit\n  02:17 (+1) – 06:36
-  (+1)  Char\n\n⚡ Ganda Moola (Ashvini)  ·  Amavasya
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:⚡ Mohini Ekadashi · Purva Phalguni · Vyaghata
-DTSTART;VALUE=DATE:20280504
-DTEND;VALUE=DATE:20280505
-UID:2028-05-04-dallas-drik@telugu-panchangam
-DESCRIPTION:Kilaka Nama Samvatsara  ·  Vaishakha Maasam  ·  Shukla Paksh
- am  ·  Guruvaram\nAyanam: Uttarayanam  ·  Rituvu: Grishma\nSunrise 06:36
-   ·  Sunset 20:11  ·  Moonrise 15:59  ·  Moonset 03:38\nSolar sign: Mes
- ha  ·  Lunar sign: Simha\n\nTithi:     Mohini Ekadashi    03:43 – 01:03
-  (+1)\nNakshatra: Purva Phalguni     16:19 (-1) – 14:31\nYoga:      Vyag
- hata           03:13 – 23:57\nKarana:    Vanija 03:43–14:24  /  Vishti
-  14:24–01:03 (+1)\n\n─ Auspicious ─\n  Brahma Muhurta   05:00 – 05
- :48\n  Abhijit Muhurta  12:56 – 13:51\n  Amrita Kalam     08:36 – 10:0
- 5\n  Amrita Kalam     05:58 (+1) – 07:27 (+1)\n\n─ Inauspicious ─\n 
-  Rahu Kalam       15:06 – 16:47\n  Gulika Kalam     10:00 – 11:42\n  Y
- amagandam       06:36 – 08:18\n  Varjyam          21:09 – 22:37\n  Dur
- muhurtham     11:08 – 12:02\n  Durmuhurtham     16:34 – 17:28\n\n─ C
- hoghadiya ─\n  06:36 – 08:18  Shubh\n  08:18 – 10:00  Rog\n  10:00 
- – 11:42  Udveg\n  11:42 – 13:24  Char\n  13:24 – 15:06  Labh\n  15:0
- 6 – 16:47  Amrit\n  16:47 – 18:29  Kaal\n  18:29 – 20:11  Shubh\n\n
- ─ Night Choghadiya ─\n  20:11 – 00:29 (+1)  Amrit\n  00:29 (+1) – 
- 04:47 (+1)  Char\n  04:47 (+1) – 09:05 (+1)  Rog\n  09:05 (+1) – 13:23
-  (+1)  Kaal\n  13:23 (+1) – 17:41 (+1)  Labh\n  17:41 (+1) – 21:59 (+1
- )  Udveg\n  21:59 (+1) – 02:16 (+1)  Shubh\n  02:16 (+1) – 06:34 (+1) 
-  Amrit\n\n⚡ Mohini Ekadashi — fasting day
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:⚡ Shukla Trayodashi · Hasta · Vajra
-DTSTART;VALUE=DATE:20280506
-DTEND;VALUE=DATE:20280507
-UID:2028-05-06-dallas-drik@telugu-panchangam
-DESCRIPTION:Kilaka Nama Samvatsara  ·  Vaishakha Maasam  ·  Shukla Paksh
- am  ·  Shanivaram\nAyanam: Uttarayanam  ·  Rituvu: Grishma\nSunrise 06:3
- 4  ·  Sunset 20:13  ·  Moonrise 18:16  ·  Moonset 04:44\nSolar sign: Me
- sha  ·  Lunar sign: Kanya\n\nTithi:     Shukla Trayodashi  22:18 (-1) –
-  19:35\nNakshatra: Hasta              12:36 (-1) – 10:38\nYoga:      Vaj
- ra              20:37 (-1) – 17:18\nKarana:    Kaulava 22:18 (-1)–08:5
- 6  /  Taitila 08:56–19:35\n\n─ Auspicious ─\n  Brahma Muhurta   04:5
- 8 – 05:46\n  Abhijit Muhurta  12:56 – 13:51\n  Amrita Kalam     02:53 
- (+1) – 04:22 (+1)\n\n─ Inauspicious ─\n  Rahu Kalam       09:59 – 
- 11:41\n  Gulika Kalam     06:34 – 08:17\n  Yamagandam       15:06 – 16
- :48\n  Varjyam          18:01 – 19:30\n  Durmuhurtham     06:34 – 07:2
- 9\n  Durmuhurtham     07:29 – 08:23\n\n─ Choghadiya ─\n  06:34 – 0
- 8:17  Kaal\n  08:17 – 09:59  Shubh\n  09:59 – 11:41  Rog\n  11:41 – 
- 13:23  Udveg\n  13:23 – 15:06  Char\n  15:06 – 16:48  Labh\n  16:48 
- – 18:30  Amrit\n  18:30 – 20:13  Kaal\n\n─ Night Choghadiya ─\n  2
- 0:13 – 00:30 (+1)  Labh\n  00:30 (+1) – 04:48 (+1)  Udveg\n  04:48 (+1
- ) – 09:05 (+1)  Shubh\n  09:05 (+1) – 13:23 (+1)  Amrit\n  13:23 (+1) 
- – 17:40 (+1)  Char\n  17:40 (+1) – 21:58 (+1)  Rog\n  21:58 (+1) – 0
- 2:15 (+1)  Kaal\n  02:15 (+1) – 06:33 (+1)  Labh\n\n⚡ Shani Pradosham
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:⚡ Pournami · Swati · Vyatipata
-DTSTART;VALUE=DATE:20280508
-DTEND;VALUE=DATE:20280509
-UID:2028-05-08-dallas-drik@telugu-panchangam
-DESCRIPTION:Kilaka Nama Samvatsara  ·  Vaishakha Maasam  ·  Shukla Paksh
- am  ·  Somavaram\nAyanam: Uttarayanam  ·  Rituvu: Grishma\nSunrise 06:33
-   ·  Sunset 20:14  ·  Moonrise 20:34  ·  Moonset 06:01\nSolar sign: Mes
- ha  ·  Lunar sign: Tula\n\nTithi:     Pournami           17:03 (-1) – 1
- 4:48\nNakshatra: Swati              08:47 (-1) – 07:12\nYoga:      Vyati
- pata          14:07 (-1) – 11:10\nKarana:    Bava 03:53–14:48  /  Bala
- va 14:48–01:51 (+1)\n\n─ Auspicious ─\n  Brahma Muhurta   04:57 – 
- 05:45\n  Abhijit Muhurta  12:56 – 13:51\n  Amrita Kalam     21:39 – 23
- :10\n\n─ Inauspicious ─\n  Rahu Kalam       08:15 – 09:58\n  Gulika 
- Kalam     15:06 – 16:49\n  Yamagandam       11:41 – 13:23\n  Varjyam  
-         12:31 – 14:03\n  Durmuhurtham     13:51 – 14:46\n  Durmuhurtha
- m     16:35 – 17:30\n\n─ Choghadiya ─\n  06:33 – 08:15  Amrit\n  0
- 8:15 – 09:58  Kaal\n  09:58 – 11:41  Shubh\n  11:41 – 13:23  Rog\n  
- 13:23 – 15:06  Udveg\n  15:06 – 16:49  Char\n  16:49 – 18:31  Labh\n
-   18:31 – 20:14  Amrit\n\n─ Night Choghadiya ─\n  20:14 – 03:30 (+
- 1)  Char\n  03:30 (+1) – 10:47 (+1)  Rog\n  10:47 (+1) – 18:03 (+1)  K
- aal\n  18:03 (+1) – 01:19 (+1)  Labh\n  01:19 (+1) – 08:36 (+1)  Udveg
- \n  08:36 (+1) – 15:52 (+1)  Shubh\n  15:52 (+1) – 23:09 (+1)  Amrit\n
-   23:09 (+1) – 06:25 (+1)  Char\n\n⚡ Pournami
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:⚡ Apara Ekadashi · Uttara Bhadrapada · Vishkambha
-DTSTART;VALUE=DATE:20280519
-DTEND;VALUE=DATE:20280520
-UID:2028-05-19-dallas-drik@telugu-panchangam
-DESCRIPTION:Kilaka Nama Samvatsara  ·  Vaishakha Maasam  ·  Krishna Paks
- ham  ·  Shukravaram\nAyanam: Uttarayanam  ·  Rituvu: Grishma\nSunrise 06
- :25  ·  Sunset 20:22  ·  Moonrise 03:20  ·  Moonset 16:11\nSolar sign: 
- Vrishabha  ·  Lunar sign: Meena\n\nTithi:     Apara Ekadashi     23:41 (-
- 1) – 01:31 (+1)\nNakshatra: Uttara Bhadrapada  21:23 (-1) – 23:51\nYog
- a:      Vishkambha         07:02 (-1) – 07:45\nKarana:    Bava 23:41 (-1
- )–12:40  /  Balava 12:40–01:31 (+1)\n\n─ Auspicious ─\n  Brahma Mu
- hurta   04:49 – 05:37\n  Abhijit Muhurta  12:55 – 13:51\n  Amrita Kala
- m     18:33 – 20:19\n\n─ Inauspicious ─\n  Rahu Kalam       11:39 
- – 13:23\n  Gulika Kalam     08:10 – 09:54\n  Yamagandam       16:53 
- – 18:37\n  Varjyam          07:58 – 09:44\n  Durmuhurtham     09:12 
- – 10:08\n  Durmuhurtham     13:51 – 14:47\n\n─ Choghadiya ─\n  06:
- 25 – 08:10  Char\n  08:10 – 09:54  Labh\n  09:54 – 11:39  Amrit\n  1
- 1:39 – 13:23  Kaal\n  13:23 – 15:08  Shubh\n  15:08 – 16:53  Rog\n  
- 16:53 – 18:37  Udveg\n  18:37 – 20:22  Char\n\n─ Night Choghadiya 
- ─\n  20:22 – 00:37 (+1)  Rog\n  00:37 (+1) – 04:52 (+1)  Kaal\n  04:
- 52 (+1) – 09:08 (+1)  Labh\n  09:08 (+1) – 13:23 (+1)  Udveg\n  13:23 
- (+1) – 17:38 (+1)  Shubh\n  17:38 (+1) – 21:53 (+1)  Amrit\n  21:53 (+
- 1) – 02:09 (+1)  Char\n  02:09 (+1) – 06:24 (+1)  Rog\n\n─ Special Y
- ogas ─\n  Siddha Yoga\n\n⚡ Apara Ekadashi — fasting day
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:⚡ Krishna Trayodashi · Ashvini · Ayushman
-DTSTART;VALUE=DATE:20280521
-DTEND;VALUE=DATE:20280522
-UID:2028-05-21-dallas-drik@telugu-panchangam
-DESCRIPTION:Kilaka Nama Samvatsara  ·  Vaishakha Maasam  ·  Krishna Paks
- ham  ·  Adivaram\nAyanam: Uttarayanam  ·  Rituvu: Grishma\nSunrise 06:24
-   ·  Sunset 20:23  ·  Moonrise 04:17  ·  Moonset 18:07\nSolar sign: Vri
- shabha  ·  Lunar sign: Mesha\n\nTithi:     Krishna Trayodashi 02:49 – 0
- 3:32 (+1)\nNakshatra: Ashvini            01:48 – 03:11 (+1)\nYoga:      
- Ayushman           08:07 (-1) – 08:03\nKarana:    Garaja 02:49–15:15  
- /  Vanija 15:15–03:32 (+1)\n\n─ Auspicious ─\n  Brahma Muhurta   04:
- 48 – 05:36\n  Abhijit Muhurta  12:56 – 13:52\n  Amrita Kalam     19:34
-  – 21:15\n\n─ Inauspicious ─\n  Rahu Kalam       18:38 – 20:23\n  
- Gulika Kalam     16:53 – 18:38\n  Yamagandam       13:24 – 15:08\n  Va
- rjyam          22:57 – 00:38 (+1)\n  Durmuhurtham     18:31 – 19:27\n\
- n─ Choghadiya ─\n  06:24 – 08:09  Udveg\n  08:09 – 09:54  Char\n  
- 09:54 – 11:39  Labh\n  11:39 – 13:24  Amrit\n  13:24 – 15:08  Kaal\n
-   15:08 – 16:53  Shubh\n  16:53 – 18:38  Rog\n  18:38 – 20:23  Udveg
- \n\n─ Night Choghadiya ─\n  20:23 – 00:38 (+1)  Shubh\n  00:38 (+1) 
- – 04:53 (+1)  Amrit\n  04:53 (+1) – 09:08 (+1)  Char\n  09:08 (+1) –
-  13:23 (+1)  Rog\n  13:23 (+1) – 17:38 (+1)  Kaal\n  17:38 (+1) – 21:5
- 3 (+1)  Labh\n  21:53 (+1) – 02:08 (+1)  Udveg\n  02:08 (+1) – 06:23 (
- +1)  Shubh\n\n─ Special Yogas ─\n  Sarvartha Siddhi Yoga\n\n⚡ Ganda 
- Moola (Ashvini)  ·  Pradosham
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:⚡ Amavasya · Krittika · Shobhana
-DTSTART;VALUE=DATE:20280523
-DTEND;VALUE=DATE:20280524
-UID:2028-05-23-dallas-drik@telugu-panchangam
-DESCRIPTION:Kilaka Nama Samvatsara  ·  Vaishakha Maasam  ·  Krishna Paks
- ham  ·  Mangalavaram\nAyanam: Uttarayanam  ·  Rituvu: Grishma\nSunrise 0
- 6:23  ·  Sunset 20:25  ·  Moonrise 05:31  ·  Moonset 20:11\nSolar sign:
-  Vrishabha  ·  Lunar sign: Mesha\n\nTithi:     Amavasya           03:40 
- – 03:16 (+1)\nNakshatra: Krittika           04:00 – 04:17 (+1)\nYoga: 
-      Shobhana           07:32 (-1) – 06:33\nKarana:    Chatushpada 03:40
- –15:32  /  Naga 15:32–03:16 (+1)\n\n─ Auspicious ─\n  Brahma Muhur
- ta   04:47 – 05:35\n  Abhijit Muhurta  12:56 – 13:52\n  Amrita Kalam  
-    01:51 (+1) – 03:29 (+1)\n\n─ Inauspicious ─\n  Rahu Kalam       1
- 6:54 – 18:39\n  Gulika Kalam     13:24 – 15:09\n  Yamagandam       09:
- 53 – 11:38\n  Varjyam          16:08 – 17:45\n  Durmuhurtham     09:11
-  – 10:07\n  Durmuhurtham     00:24 (+1) – 01:04 (+1)\n\n─ Choghadiya
-  ─\n  06:23 – 08:08  Rog\n  08:08 – 09:53  Udveg\n  09:53 – 11:38 
-  Char\n  11:38 – 13:24  Labh\n  13:24 – 15:09  Amrit\n  15:09 – 16:5
- 4  Kaal\n  16:54 – 18:39  Shubh\n  18:39 – 20:25  Rog\n\n─ Night Cho
- ghadiya ─\n  20:25 – 03:39 (+1)  Kaal\n  03:39 (+1) – 10:53 (+1)  La
- bh\n  10:53 (+1) – 18:07 (+1)  Udveg\n  18:07 (+1) – 01:22 (+1)  Shubh
- \n  01:22 (+1) – 08:36 (+1)  Amrit\n  08:36 (+1) – 15:50 (+1)  Char\n 
-  15:50 (+1) – 23:05 (+1)  Rog\n  23:05 (+1) – 06:19 (+1)  Kaal\n\n─ 
- Special Yogas ─\n  Sarvartha Siddhi Yoga\n\n⚡ Amavasya
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:⚡ Nirjala Ekadashi · Chitra · Variyan
-DTSTART;VALUE=DATE:20280603
-DTEND;VALUE=DATE:20280604
-UID:2028-06-03-dallas-drik@telugu-panchangam
-DESCRIPTION:Kilaka Nama Samvatsara  ·  Jyeshtha Maasam  ·  Shukla Paksha
- m  ·  Shanivaram\nAyanam: Uttarayanam  ·  Rituvu: Grishma\nSunrise 06:19
-   ·  Sunset 20:31  ·  Moonrise 17:10  ·  Moonset 03:19\nSolar sign: Vri
- shabha  ·  Lunar sign: Tula\n\nTithi:     Nirjala Ekadashi   09:02 (-1) 
- – 06:56\nNakshatra: Chitra             17:35 (-1) – 16:19\nYoga:      
- Variyan            01:03 – 22:23\nKarana:    Vishti 19:58 (-1)–06:56  
- /  Bava 06:56–17:56\n\n─ Auspicious ─\n  Brahma Muhurta   04:43 – 
- 05:31\n  Abhijit Muhurta  12:57 – 13:54\n  Amrita Kalam     10:15 – 11
- :46\n\n─ Inauspicious ─\n  Rahu Kalam       09:52 – 11:39\n  Gulika 
- Kalam     06:19 – 08:06\n  Yamagandam       15:12 – 16:58\n  Varjyam  
-         21:40 – 23:12\n  Durmuhurtham     06:19 – 07:16\n  Durmuhurtha
- m     07:16 – 08:13\n\n─ Choghadiya ─\n  06:19 – 08:06  Kaal\n  08
- :06 – 09:52  Shubh\n  09:52 – 11:39  Rog\n  11:39 – 13:25  Udveg\n  
- 13:25 – 15:12  Char\n  15:12 – 16:58  Labh\n  16:58 – 18:45  Amrit\n
-   18:45 – 20:31  Kaal\n\n─ Night Choghadiya ─\n  20:31 – 21:45  La
- bh\n  21:45 – 22:58  Udveg\n  22:58 – 00:12 (+1)  Shubh\n  00:12 (+1) 
- – 01:25 (+1)  Amrit\n  01:25 (+1) – 02:38 (+1)  Char\n  02:38 (+1) –
-  03:52 (+1)  Rog\n  03:52 (+1) – 05:05 (+1)  Kaal\n  05:05 (+1) – 06:1
- 9 (+1)  Labh\n\n─ Special Yogas ─\n  Visha Yoga\n\n⚡ Nirjala Ekadash
- i — fasting day
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:⚡ Shukla Trayodashi · Swati · Parigha
-DTSTART;VALUE=DATE:20280604
-DTEND;VALUE=DATE:20280605
-UID:2028-06-04-dallas-drik@telugu-panchangam
-DESCRIPTION:Kilaka Nama Samvatsara  ·  Jyeshtha Maasam  ·  Shukla Paksha
- m  ·  Adivaram\nAyanam: Uttarayanam  ·  Rituvu: Grishma\nSunrise 06:19  
- ·  Sunset 20:32  ·  Moonrise 18:18  ·  Moonset 03:56\nSolar sign: Vrish
- abha  ·  Lunar sign: Tula\n\nTithi:     Shukla Trayodashi  04:59 – 03:1
- 9 (+1)\nNakshatra: Swati              16:19 (-1) – 15:15\nYoga:      Par
- igha            22:23 (-1) – 19:54\nKarana:    Kaulava 04:59–16:07  / 
-  Taitila 16:07–03:19 (+1)\n\n─ Auspicious ─\n  Brahma Muhurta   04:4
- 3 – 05:31\n  Abhijit Muhurta  12:57 – 13:54\n  Amrita Kalam     06:50 
- – 08:22\n  Amrita Kalam     05:58 (+1) – 07:31 (+1)\n\n─ Inauspiciou
- s ─\n  Rahu Kalam       18:45 – 20:32\n  Gulika Kalam     16:59 – 18
- :45\n  Yamagandam       13:25 – 15:12\n  Varjyam          20:40 – 22:1
- 3\n  Durmuhurtham     18:38 – 19:35\n\n─ Choghadiya ─\n  06:19 – 0
- 8:05  Udveg\n  08:05 – 09:52  Char\n  09:52 – 11:39  Labh\n  11:39 –
-  13:25  Amrit\n  13:25 – 15:12  Kaal\n  15:12 – 16:59  Shubh\n  16:59 
- – 18:45  Rog\n  18:45 – 20:32  Udveg\n\n─ Night Choghadiya ─\n  20
- :32 – 00:45 (+1)  Shubh\n  00:45 (+1) – 04:58 (+1)  Amrit\n  04:58 (+1
- ) – 09:12 (+1)  Char\n  09:12 (+1) – 13:25 (+1)  Rog\n  13:25 (+1) –
-  17:38 (+1)  Kaal\n  17:38 (+1) – 21:52 (+1)  Labh\n  21:52 (+1) – 02:
- 05 (+1)  Udveg\n  02:05 (+1) – 06:18 (+1)  Shubh\n\n⚡ Pradosham
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:⚡ Pournami · Anuradha · Siddha
-DTSTART;VALUE=DATE:20280606
-DTEND;VALUE=DATE:20280607
-UID:2028-06-06-dallas-drik@telugu-panchangam
-DESCRIPTION:Kilaka Nama Samvatsara  ·  Jyeshtha Maasam  ·  Shukla Paksha
- m  ·  Mangalavaram\nAyanam: Uttarayanam  ·  Rituvu: Grishma\nSunrise 06:
- 18  ·  Sunset 20:33  ·  Moonrise 20:27  ·  Moonset 05:28\nSolar sign: V
- rishabha  ·  Lunar sign: Vrischika\n\nTithi:     Pournami           02:00
-  – 01:08 (+1)\nNakshatra: Anuradha           14:30 (-1) – 14:09\nYoga:
-       Siddha             17:42 (-1) – 15:50\nKarana:    Vishti 02:00–1
- 3:30  /  Bava 13:30–01:08 (+1)\n\n─ Auspicious ─\n  Brahma Muhurta  
-  04:42 – 05:30\n  Abhijit Muhurta  12:57 – 13:54\n  Amrita Kalam     0
- 5:27 (+1) – 07:03 (+1)\n\n─ Inauspicious ─\n  Rahu Kalam       16:59
-  – 18:46\n  Gulika Kalam     13:26 – 15:12\n  Yamagandam       09:52 
- – 11:39\n  Varjyam          19:47 – 21:24\n  Durmuhurtham     09:09 
- – 10:06\n  Durmuhurtham     00:27 (+1) – 01:06 (+1)\n\n─ Choghadiya 
- ─\n  06:18 – 08:05  Rog\n  08:05 – 09:52  Udveg\n  09:52 – 11:39  
- Char\n  11:39 – 13:26  Labh\n  13:26 – 15:12  Amrit\n  15:12 – 16:59
-   Kaal\n  16:59 – 18:46  Shubh\n  18:46 – 20:33  Rog\n\n─ Night Chog
- hadiya ─\n  20:33 – 06:46 (+1)  Kaal\n  06:46 (+1) – 16:59 (+1)  Lab
- h\n  16:59 (+1) – 03:13 (+1)  Udveg\n  03:13 (+1) – 13:26 (+1)  Shubh\
- n  13:26 (+1) – 23:39 (+1)  Amrit\n  23:39 (+1) – 09:52 (+1)  Char\n  
- 09:52 (+1) – 20:05 (+1)  Rog\n  20:05 (+1) – 06:19 (+1)  Kaal\n\n⚡ P
- ournami
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:⚡ Yogini Ekadashi · Ashvini · Atiganda
-DTSTART;VALUE=DATE:20280618
-DTEND;VALUE=DATE:20280619
-UID:2028-06-18-dallas-drik@telugu-panchangam
-DESCRIPTION:Kilaka Nama Samvatsara  ·  Jyeshtha Maasam  ·  Krishna Paksh
- am  ·  Adivaram\nAyanam: Uttarayanam  ·  Rituvu: Grishma\nSunrise 06:19 
-  ·  Sunset 20:37  ·  Moonrise 02:48  ·  Moonset 16:53\nSolar sign: Mith
- una  ·  Lunar sign: Mesha\n\nTithi:     Yogini Ekadashi    15:57 (-1) –
-  16:45\nNakshatra: Ashvini            10:19 (-1) – 11:54\nYoga:      Ati
- ganda           17:28 (-1) – 17:06\nKarana:    Balava 04:26–16:45  /  
- Kaulava 16:45–04:53 (+1)\n\n─ Auspicious ─\n  Brahma Muhurta   04:43
-  – 05:31\n  Abhijit Muhurta  12:59 – 13:57\n\n─ Inauspicious ─\n  
- Rahu Kalam       18:50 – 20:37\n  Gulika Kalam     17:03 – 18:50\n  Ya
- magandam       13:28 – 15:15\n  Varjyam          07:38 – 09:20\n  Varj
- yam          21:52 – 23:32\n  Durmuhurtham     18:43 – 19:40\n\n─ Ch
- oghadiya ─\n  06:19 – 08:06  Udveg\n  08:06 – 09:53  Char\n  09:53 
- – 11:41  Labh\n  11:41 – 13:28  Amrit\n  13:28 – 15:15  Kaal\n  15:1
- 5 – 17:03  Shubh\n  17:03 – 18:50  Rog\n  18:50 – 20:37  Udveg\n\n
- ─ Night Choghadiya ─\n  20:37 – 21:50  Shubh\n  21:50 – 23:03  Amr
- it\n  23:03 – 00:15 (+1)  Char\n  00:15 (+1) – 01:28 (+1)  Rog\n  01:2
- 8 (+1) – 02:41 (+1)  Kaal\n  02:41 (+1) – 03:54 (+1)  Labh\n  03:54 (+
- 1) – 05:06 (+1)  Udveg\n  05:06 (+1) – 06:19 (+1)  Shubh\n\n─ Specia
- l Yogas ─\n  Sarvartha Siddhi Yoga\n\n⚡ Ganda Moola (Ashvini)  ·  Yog
- ini Ekadashi — fasting day
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:⚡ Krishna Dwadashi · Bharani · Sukarma
-DTSTART;VALUE=DATE:20280619
-DTEND;VALUE=DATE:20280620
-UID:2028-06-19-dallas-drik@telugu-panchangam
-DESCRIPTION:Kilaka Nama Samvatsara  ·  Jyeshtha Maasam  ·  Krishna Paksh
- am  ·  Somavaram\nAyanam: Uttarayanam  ·  Rituvu: Grishma\nSunrise 06:19
-   ·  Sunset 20:38  ·  Moonrise 03:25  ·  Moonset 17:55\nSolar sign: Mit
- huna  ·  Lunar sign: Mesha\n\nTithi:     Krishna Dwadashi   16:45 (-1) 
- – 16:51\nNakshatra: Bharani            11:54 (-1) – 12:49\nYoga:      
- Sukarma            17:06 (-1) – 16:12\nKarana:    Taitila 04:53–16:51 
-  /  Garaja 16:51–04:40 (+1)\n\n─ Auspicious ─\n  Brahma Muhurta   04
- :43 – 05:31\n  Abhijit Muhurta  13:00 – 13:57\n  Amrita Kalam     07:5
- 0 – 09:30\n\n─ Inauspicious ─\n  Rahu Kalam       08:06 – 09:54\n 
-  Gulika Kalam     15:16 – 17:03\n  Yamagandam       11:41 – 13:28\n  V
- arjyam          00:57 (+1) – 02:34 (+1)\n  Durmuhurtham     13:57 – 14
- :54\n  Durmuhurtham     16:49 – 17:46\n\n─ Choghadiya ─\n  06:19 –
-  08:06  Amrit\n  08:06 – 09:54  Kaal\n  09:54 – 11:41  Shubh\n  11:41 
- – 13:28  Rog\n  13:28 – 15:16  Udveg\n  15:16 – 17:03  Char\n  17:03
-  – 18:50  Labh\n  18:50 – 20:38  Amrit\n\n─ Night Choghadiya ─\n  
- 20:38 – 21:50  Char\n  21:50 – 23:03  Rog\n  23:03 – 00:16 (+1)  Kaa
- l\n  00:16 (+1) – 01:28 (+1)  Labh\n  01:28 (+1) – 02:41 (+1)  Udveg\n
-   02:41 (+1) – 03:54 (+1)  Shubh\n  03:54 (+1) – 05:06 (+1)  Amrit\n  
- 05:06 (+1) – 06:19 (+1)  Char\n\n⚡ Soma Pradosham
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:🪔 Masa Shivaratri — Krishna Trayodashi · Krittika · Dhriti
-DTSTART;VALUE=DATE:20280620
-DTEND;VALUE=DATE:20280621
-UID:2028-06-20-dallas-drik@telugu-panchangam
-DESCRIPTION:Kilaka Nama Samvatsara  ·  Jyeshtha Maasam  ·  Krishna Paksh
- am  ·  Mangalavaram\nAyanam: Uttarayanam  ·  Rituvu: Grishma\nSunrise 06
- :19  ·  Sunset 20:38  ·  Moonrise 04:08  ·  Moonset 18:58\nSolar sign: 
- Mithuna  ·  Lunar sign: Vrishabha\n\nTithi:     Krishna Trayodashi 16:51 
- (-1) – 16:18\nNakshatra: Krittika           12:49 (-1) – 13:05\nYoga: 
-      Dhriti             16:12 (-1) – 14:46\nKarana:    Vanija 04:40–16
- :18  /  Vishti 16:18–03:47 (+1)\n\n─ Auspicious ─\n  Brahma Muhurta 
-   04:43 – 05:31\n  Abhijit Muhurta  13:00 – 13:57\n  Amrita Kalam     
- 10:40 – 12:17\n\n─ Inauspicious ─\n  Rahu Kalam       17:03 – 18:5
- 0\n  Gulika Kalam     13:28 – 15:16\n  Yamagandam       09:54 – 11:41\
- n  Varjyam          04:51 (+1) – 06:26 (+1)\n  Durmuhurtham     09:11 
- – 10:08\n  Durmuhurtham     00:30 (+1) – 01:09 (+1)\n\n─ Choghadiya 
- ─\n  06:19 – 08:06  Rog\n  08:06 – 09:54  Udveg\n  09:54 – 11:41  
- Char\n  11:41 – 13:28  Labh\n  13:28 – 15:16  Amrit\n  15:16 – 17:03
-   Kaal\n  17:03 – 18:50  Shubh\n  18:50 – 20:38  Rog\n\n─ Night Chog
- hadiya ─\n  20:38 – 00:51 (+1)  Kaal\n  00:51 (+1) – 05:03 (+1)  Lab
- h\n  05:03 (+1) – 09:16 (+1)  Udveg\n  09:16 (+1) – 13:29 (+1)  Shubh\
- n  13:29 (+1) – 17:41 (+1)  Amrit\n  17:41 (+1) – 21:54 (+1)  Char\n  
- 21:54 (+1) – 02:07 (+1)  Rog\n  02:07 (+1) – 06:20 (+1)  Kaal\n\n─ S
- pecial Yogas ─\n  Sarvartha Siddhi Yoga\n  Siddha Yoga\n\n⚡ Masa Shiva
- ratri  ·  Pradosham
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:⚡ Amavasya · Mrigashira · Ganda
-DTSTART;VALUE=DATE:20280622
-DTEND;VALUE=DATE:20280623
-UID:2028-06-22-dallas-drik@telugu-panchangam
-DESCRIPTION:Kilaka Nama Samvatsara  ·  Jyeshtha Maasam  ·  Krishna Paksh
- am  ·  Guruvaram\nAyanam: Uttarayanam  ·  Rituvu: Varsha\nSunrise 06:20 
-  ·  Sunset 20:38  ·  Moonrise 06:00  ·  Moonset 20:55\nSolar sign: Mith
- una  ·  Lunar sign: Mithuna\n\nTithi:     Amavasya           15:08 (-1) 
- – 13:27\nNakshatra: Mrigashira         12:44 (-1) – 11:52\nYoga:      
- Ganda              12:50 (-1) – 10:29\nKarana:    Naga 02:21–13:27  / 
-  Kinstughna 13:27–00:27 (+1)\n\n─ Auspicious ─\n  Brahma Muhurta   0
- 4:44 – 05:32\n  Abhijit Muhurta  13:00 – 13:57\n  Amrita Kalam     01:
- 07 (+1) – 02:38 (+1)\n\n─ Inauspicious ─\n  Rahu Kalam       15:16 
- – 17:04\n  Gulika Kalam     09:54 – 11:42\n  Yamagandam       06:20 
- – 08:07\n  Varjyam          19:49 – 21:20\n  Durmuhurtham     11:06 
- – 12:03\n  Durmuhurtham     16:49 – 17:46\n\n─ Choghadiya ─\n  06:
- 20 – 08:07  Shubh\n  08:07 – 09:54  Rog\n  09:54 – 11:42  Udveg\n  1
- 1:42 – 13:29  Char\n  13:29 – 15:16  Labh\n  15:16 – 17:04  Amrit\n 
-  17:04 – 18:51  Kaal\n  18:51 – 20:38  Shubh\n\n─ Special Yogas ─\
- n  Siddha Yoga\n\n⚡ Amavasya
+ it\n\n⚡ Ganda Moola (Ashvini)  ·  Amavasya
 END:VEVENT
 END:VCALENDAR
