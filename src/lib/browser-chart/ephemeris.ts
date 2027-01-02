@@ -5,10 +5,11 @@ const MOSHIER = 4;
 const SPEED = 256;
 const SIDEREAL = 65_536;
 const LAHIRI = 1;
-const WHOLE_SIGN = 'W'.charCodeAt(0);
+/** ASCII "W", the library's code for Whole Sign houses. */
+const WHOLE_SIGN = 87;
 const MEAN_NODE = 10;
-/** Surya, Chandra, Kuja, Budha, Guru, Shukra, Shani, mean Rahu. */
-const BODIES = [0, 1, 4, 2, 5, 3, 6, MEAN_NODE] as const;
+/** Surya, Chandra, Kuja, Budha, Guru, Shukra, Shani. */
+const BODIES = [0, 1, 4, 2, 5, 3, 6] as const;
 
 const DOUBLE = 8;
 const POSITION_VALUES = 6;
@@ -66,9 +67,9 @@ export async function createEphemeris(wasm: BufferSource): Promise<Ephemeris> {
   return {
     chartAt(epochMs, latitude, longitude) {
       const julianDay = epochMs / DAY_MS + UNIX_EPOCH_JULIAN_DAY;
-      const grahas = BODIES.map(body => grahaAt(julianDay, body));
-      const rahu = grahas[grahas.length - 1];
-      grahas.push({ longitude: (rahu.longitude + 180) % 360, speed: rahu.speed });
+      const rahu = grahaAt(julianDay, MEAN_NODE);
+      const ketu = { longitude: (rahu.longitude + 180) % 360, speed: rahu.speed };
+      const grahas = [...BODIES.map(body => grahaAt(julianDay, body)), rahu, ketu];
       const status = library._swe_houses_ex(
         julianDay, SIDEREAL, latitude, longitude, WHOLE_SIGN, cusps, angles,
       );

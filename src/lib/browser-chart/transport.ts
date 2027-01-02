@@ -73,7 +73,7 @@ export const browserCalculation: typeof fetch = async (input, init) => {
   const url = input instanceof Request ? input.url : String(input);
   const path = Object.keys(OPERATIONS).find(operation => url.endsWith(operation));
   if (!path) throw new Error('Unknown calculation.');
-  const request = JSON.parse(String(init?.body)) as never;
+  const request = await new Response(init?.body).json() as never;
   const payload = await Promise.race([OPERATIONS[path](request), rejectOnAbort(init?.signal)]);
   // Response.json() is missing in Safari before version 17.
   return new Response(JSON.stringify(payload));
