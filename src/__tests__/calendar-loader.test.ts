@@ -41,7 +41,7 @@ it('uses the production structured feed when a local preview lacks data', async 
   vi.stubGlobal('fetch', fetcher);
   const { loadCalendarFeed } = await import('../lib/calendar-loader');
   expect((await loadCalendarFeed(fixture.city, fixture.system, true)).size).toBe(2);
-  expect(fetcher.mock.calls[1][0]).toContain('https://panchangam.astrochaganti.com/feeds/');
+  expect(fetcher.mock.calls[1][0]).toContain('https://astrochaganti.com/feeds/');
 });
 
 it('falls back to the existing feed when structured files are unavailable or invalid', async () => {

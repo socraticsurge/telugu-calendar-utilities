@@ -4,11 +4,8 @@
 
 import { parseEvents } from './ics';
 
-/** The address calendar apps subscribe to. */
-const SUBSCRIBE_FEED_BASE_URL = 'webcal://astrochaganti.com/feeds/';
-// Local previews read live feeds from here. It stays on the previous domain
-// until the new one serves them; then both constants become one again.
-export const FEED_BASE_URL = 'https://panchangam.astrochaganti.com/feeds/';
+/** The public address of every feed, for calendar apps and local previews. */
+export const FEED_BASE_URL = 'https://astrochaganti.com/feeds/';
 
 export function slug(name: string): string {
   return name.toLowerCase().replaceAll(/\s+/g, '-').replaceAll(',', '');
@@ -21,7 +18,7 @@ export function feedFilename(city: string, system: string, variant = ''): string
 
 /** The link a calendar app opens to subscribe to one feed. */
 export function subscribeUrl(city: string, system: string, variant = ''): string {
-  return `${SUBSCRIBE_FEED_BASE_URL}${feedFilename(city, system, variant)}`;
+  return `${FEED_BASE_URL.replace('https:', 'webcal:')}${feedFilename(city, system, variant)}`;
 }
 
 const FEED_CACHE = new Map<string, Map<string, { summary: string; description: string }>>();

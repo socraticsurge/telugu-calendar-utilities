@@ -90,7 +90,7 @@ def test_gochara_rasi_view_renders_verdicts_and_phalalu(docs_server, vite_build,
     if not dst.exists():
         try:
             with urllib.request.urlopen(
-                    'https://panchangam.astrochaganti.com/gochara.json',
+                    'https://astrochaganti.com/gochara.json',
                     timeout=15) as r:
                 dst.write_bytes(r.read())
         except OSError:
