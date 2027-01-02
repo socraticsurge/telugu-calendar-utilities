@@ -13,6 +13,7 @@ import os
 from datetime import date, timedelta
 
 from telugu_panchangam.engines.utils import get_sunrise, local_midnight_jd
+from telugu_panchangam.generate import default_feed_span
 from telugu_panchangam.gochara.positions import GRAHA_NAMES, graha_positions
 from telugu_panchangam.panchangam_names import RASHI_NAMES
 
@@ -47,7 +48,7 @@ def build(start: date, days: int) -> dict:
 if __name__ == '__main__':
     out_dir = os.environ.get('GOCHARA_OUT', 'public')
     os.makedirs(out_dir, exist_ok=True)
-    data = build(date.today().replace(day=1), DAYS_AHEAD)
+    data = build(*default_feed_span(date.today()))
     path = os.path.join(out_dir, 'gochara.json')
     with open(path, 'w') as f:
         json.dump(data, f, separators=(',', ':'))

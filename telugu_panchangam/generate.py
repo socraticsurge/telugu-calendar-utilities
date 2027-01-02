@@ -1,5 +1,6 @@
 # src/generate.py
 """Entry point: generate all Panchangam ICS feeds."""
+import calendar
 import json
 import os
 import sys
@@ -89,14 +90,49 @@ def generate_feeds(
                 f.write(generate_tithi_observances_feed(days, system))
 
 
+FEED_LOOKBACK_MONTHS = 3
+FEED_FORWARD_MONTHS = 15
+DEFAULT_OVERRIDE_SPAN_DAYS = 550
+
+
+def _shift_year_month(year: int, month: int, delta_months: int) -> tuple[int, int]:
+    """Shift a 1-indexed (year, month) pair by delta_months across year boundaries."""
+    if not 1 <= month <= 12:
+        raise ValueError(f'month must be between 1 and 12, got {month}')
+    total_months = year * 12 + (month - 1) + delta_months
+    shifted_year, zero_based_month = divmod(total_months, 12)
+    return shifted_year, zero_based_month + 1
+
+
+def _last_day_of_month(year: int, month: int) -> date:
+    """Return the final calendar date of a 1-indexed (year, month)."""
+    _, last_day = calendar.monthrange(year, month)
+    return date(year, month, last_day)
+
+
 def default_feed_window(today: date) -> tuple[date, date]:
-    """Feed window: 1st of the current month through the last day of month +17."""
-    import calendar
-    start = date(today.year, today.month, 1)
-    months_from_epoch = today.year * 12 + (today.month - 1) + 17
-    end_year, end_month = months_from_epoch // 12, months_from_epoch % 12 + 1
-    end = date(end_year, end_month, calendar.monthrange(end_year, end_month)[1])
+    """Feed window: 1st of month -3 through the last day of month +15 (19 months)."""
+    start_year, start_month = _shift_year_month(today.year, today.month, -FEED_LOOKBACK_MONTHS)
+    end_year, end_month = _shift_year_month(today.year, today.month, FEED_FORWARD_MONTHS)
+    start = date(start_year, start_month, 1)
+    end = _last_day_of_month(end_year, end_month)
     return start, end
+
+
+def default_feed_span(
+    today: date,
+    start_override: str | None = None,
+    override_days: int = DEFAULT_OVERRIDE_SPAN_DAYS,
+) -> tuple[date, int]:
+    """Return (start_date, day_count) aligned with default_feed_window or an ISO start override."""
+    if override_days <= 0:
+        raise ValueError(f'override_days must be positive, got {override_days}')
+    cleaned_override = start_override.strip() if start_override else ''
+    if cleaned_override:
+        return date.fromisoformat(cleaned_override), override_days
+    start, end = default_feed_window(today)
+    span_days = (end - start).days + 1
+    return start, span_days
 
 
 if __name__ == '__main__':
