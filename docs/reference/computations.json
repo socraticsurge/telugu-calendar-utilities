@@ -70,7 +70,6 @@
       {"path": "src/lib/browser-chart/chart.ts", "kind": "adapter", "reason": "Projects library longitudes into the existing guest-calculation contract. Method: docs/reference/53-birth-profile-calculation.md."},
       {"path": "src/lib/browser-chart/transport.ts", "kind": "orchestration", "reason": "Loads the calculation library and place list, then answers the guest-calculation contract in the page."},
       {"path": "src/lib/browser-chart/places.ts", "kind": "lookup-data", "reason": "Name search over the static GeoNames place list; no astronomical calculation."},
-      {"path": "src/lib/browser-chart/swisseph-glue.d.ts", "kind": "data-model", "reason": "Type declarations for the swisseph-wasm module."},
       {"path": "src/lib/remote-api/contracts.ts", "kind": "data-model", "reason": "Guest gateway request and response types and stable endpoint error identities."},
       {"path": "src/lib/remote-api/base.ts", "kind": "adapter", "reason": "Restricts guest gateway URLs to the existing trusted production and loopback policy."},
       {"path": "src/lib/remote-api/http.ts", "kind": "adapter", "reason": "Shared privacy-safe JSON request options and bounded HTTP error metadata."},

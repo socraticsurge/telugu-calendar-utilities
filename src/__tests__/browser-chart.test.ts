@@ -73,26 +73,33 @@ describe('charts calculated in the browser match the service', () => {
   });
 });
 
+const HYDERABAD = { latitude: 17.38405, longitude: 78.45636, timezone: 'UTC' };
+const WASHINGTON = { latitude: 38.89511, longitude: -77.03637, timezone: 'UTC' };
+const SYDNEY = { latitude: -33.86785, longitude: 151.20732, timezone: 'UTC' };
+
+async function lagnaAt(location: typeof HYDERABAD, instant: string) {
+  const { charts: [{ lagna }] } = await deriveElectionCharts({ location, instants: [instant] }, publicPage);
+  return lagna;
+}
+
 // Values from the dated pages linked in docs/reference/54-muhurtam-election-chart-screening.md.
 // Lagna may differ by 0.30 degrees, the tolerance set when the service was verified.
 test.each([
-  ['Hyderabad', '2026-08-27T08:18:00.000Z', 17.38405, 78.45636, 'Vrischika', 27 + 32 / 60],
-  ['Hyderabad', '2026-08-27T22:09:00.000Z', 17.38405, 78.45636, 'Karka', 7 + 5 / 60],
-  ['Washington, D.C.', '2026-07-14T07:30:00.000Z', 38.89511, -77.03637, 'Vrishabha', 24 + 10 / 60],
-])('%s Lagna at %s agrees with Drik Panchang', async (_city, instant, latitude, longitude, rashi, degree) => {
-  const location = { latitude, longitude, timezone: 'UTC' };
-  const { charts: [{ lagna }] } = await deriveElectionCharts({ location, instants: [instant] }, publicPage);
+  { city: 'Hyderabad', location: HYDERABAD, instant: '2026-08-27T08:18:00.000Z', rashi: 'Vrischika', degree: 27 + 32 / 60 },
+  { city: 'Hyderabad', location: HYDERABAD, instant: '2026-08-27T22:09:00.000Z', rashi: 'Karka', degree: 7 + 5 / 60 },
+  { city: 'Washington, D.C.', location: WASHINGTON, instant: '2026-07-14T07:30:00.000Z', rashi: 'Vrishabha', degree: 24 + 10 / 60 },
+])('$city Lagna at $instant agrees with Drik Panchang', async ({ location, instant, rashi, degree }) => {
+  const lagna = await lagnaAt(location, instant);
   expect(lagna.rashi).toBe(rashi);
   expect(Math.abs(lagna.degree - degree)).toBeLessThanOrEqual(0.3);
 });
 
 // Drik Panchang shows the next sign at these minutes; screening guards such boundaries.
 test.each([
-  ['Hyderabad', '2026-01-15T04:49:00.000Z', 17.38405, 78.45636, 'Kumbha', 29.98],
-  ['Sydney', '2026-05-28T04:35:00.000Z', -33.86785, 151.20732, 'Kanya', 29.48],
-])('%s Lagna at %s keeps the known boundary difference', async (_city, instant, latitude, longitude, rashi, degree) => {
-  const location = { latitude, longitude, timezone: 'UTC' };
-  const { charts: [{ lagna }] } = await deriveElectionCharts({ location, instants: [instant] }, publicPage);
+  { city: 'Hyderabad', location: HYDERABAD, instant: '2026-01-15T04:49:00.000Z', rashi: 'Kumbha', degree: 29.98 },
+  { city: 'Sydney', location: SYDNEY, instant: '2026-05-28T04:35:00.000Z', rashi: 'Kanya', degree: 29.48 },
+])('$city Lagna at $instant keeps the known boundary difference', async ({ location, instant, rashi, degree }) => {
+  const lagna = await lagnaAt(location, instant);
   expect(lagna.rashi).toBe(rashi);
   expect(lagna.degree).toBeCloseTo(degree, 1);
 });

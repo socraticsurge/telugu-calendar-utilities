@@ -18,27 +18,26 @@ function fold(text: string): string {
   return text.normalize('NFD').toLowerCase().replaceAll(/[^a-z0-9]/g, '');
 }
 
+function parseRegion([, district, state, country, timezone]: string[]): Region {
+  return { district, state, country, timezone };
+}
+
+function parsePlace(fields: string[], regions: readonly Region[]): Place {
+  const [, region, latitude, longitude, name, aliases = ''] = fields;
+  return {
+    region: regions[Number(region)],
+    latitude: Number(latitude),
+    longitude: Number(longitude),
+    name,
+    keys: [name, ...aliases.split('|')].map(fold).filter(Boolean),
+  };
+}
+
 /** Read the list written by tools/build_birth_places.py, largest places first. */
 export function parsePlaces(text: string): PlaceIndex {
-  const regions: Region[] = [];
-  const places: Place[] = [];
-  for (const line of text.split('\n')) {
-    const [kind, ...fields] = line.split('\t');
-    if (kind === 'R') {
-      const [district, state, country, timezone] = fields;
-      regions.push({ district, state, country, timezone });
-    } else if (kind === 'P') {
-      const [region, latitude, longitude, name, aliases] = fields;
-      places.push({
-        region: regions[Number(region)],
-        latitude: Number(latitude),
-        longitude: Number(longitude),
-        name,
-        keys: [name, ...(aliases?.split('|') ?? [])].map(fold),
-      });
-    }
-  }
-  return places;
+  const records = text.split('\n').map(line => line.split('\t'));
+  const regions = records.filter(([kind]) => kind === 'R').map(parseRegion);
+  return records.filter(([kind]) => kind === 'P').map(fields => parsePlace(fields, regions));
 }
 
 const COUNTRY_NAMES = new Intl.DisplayNames(['en'], { type: 'region' });
@@ -73,9 +72,7 @@ function search(places: PlaceIndex, name: string, qualifiers: readonly string[])
   const ranked: [Place[], Place[]] = [[], []];
   for (const place of places) {
     const rank = matchRank(place, name);
-    if (rank !== null && ranked[rank].length < RESULT_LIMIT && inRegion(place, qualifiers)) {
-      ranked[rank].push(place);
-    }
+    if (rank !== null && inRegion(place, qualifiers)) ranked[rank].push(place);
   }
   return ranked.flat().slice(0, RESULT_LIMIT);
 }

@@ -31,6 +31,7 @@ TELUGU_STATES = frozenset({'02', '40'})
 WORLD_MINIMUM_POPULATION = 15_000
 WORLD_ALIAS_POPULATION = 500_000
 MAXIMUM_ALIASES = 16
+Region = tuple[str, str, str, str]
 # Historical, abandoned and destroyed places, and parts of a larger place.
 SKIPPED_FEATURES = frozenset({'PPLCH', 'PPLH', 'PPLQ', 'PPLW', 'PPLX'})
 
@@ -63,39 +64,47 @@ def selected_rows(source: Path) -> list[list[str]]:
     return sorted(places.values(), key=lambda row: (-int(row[14]), row[2], int(row[0])))
 
 
+def is_searchable_name(alias: str) -> bool:
+    """Lowercase and all-capital entries are machine transliterations and codes."""
+    if not alias.isascii() or '|' in alias or len(fold(alias)) < 4:
+        return False
+    return alias[0].isupper() and not alias.isupper()
+
+
 def aliases(row: list[str]) -> list[str]:
     if row[8] != 'IN' and int(row[14]) < WORLD_ALIAS_POPULATION:
         return []
-    seen = {fold(row[2])}
-    result = []
-    for alias in row[3].split(','):
-        key = fold(alias)
-        # Lowercase and all-capital entries are machine transliterations and codes.
-        is_name = alias.isascii() and alias[:1].isupper() and not alias.isupper()
-        if not is_name or '|' in alias or len(key) < 4 or key in seen:
-            continue
-        seen.add(key)
-        result.append(alias)
-    return result[:MAXIMUM_ALIASES]
+    by_key: dict[str, str] = {}
+    for alias in filter(is_searchable_name, row[3].split(',')):
+        by_key.setdefault(fold(alias), alias)
+    by_key.pop(fold(row[2]), None)
+    return list(by_key.values())[:MAXIMUM_ALIASES]
+
+
+def region_of(row: list[str], states: dict[str, str], districts: dict[str, str]) -> Region:
+    country, state = row[8], f'{row[8]}.{row[10]}'
+    # Districts separate the many villages that share a name; only Indian
+    # records need them, and they would double the size of the world list.
+    district = districts.get(f'{state}.{row[11]}', '') if country == 'IN' else ''
+    return district, states.get(state, ''), country, row[17]
+
+
+def place_record(row: list[str], region_number: int) -> str:
+    name = row[2] or row[1]
+    record = ['P', str(region_number), f'{float(row[4]):.3f}', f'{float(row[5]):.3f}', name]
+    if extra := aliases(row):
+        record.append('|'.join(extra))
+    return '\t'.join(record)
 
 
 def build(source: Path) -> str:
     states = read_names(source / 'admin1CodesASCII.txt')
     districts = read_names(source / 'admin2Codes.txt')
-    regions: dict[tuple[str, str, str, str], int] = {}
+    regions: dict[Region, int] = {}
     places = []
     for row in selected_rows(source):
-        country, state = row[8], f'{row[8]}.{row[10]}'
-        name = row[2] or row[1]
-        # Districts separate the many villages that share a name; only Indian
-        # records need them, and they would double the size of the world list.
-        district = districts.get(f'{state}.{row[11]}', '') if country == 'IN' else ''
-        region = (district, states.get(state, ''), country, row[17])
-        number = regions.setdefault(region, len(regions))
-        record = ['P', str(number), f'{float(row[4]):.3f}', f'{float(row[5]):.3f}', name]
-        if extra := aliases(row):
-            record.append('|'.join(extra))
-        places.append('\t'.join(record))
+        number = regions.setdefault(region_of(row, states, districts), len(regions))
+        places.append(place_record(row, number))
     header = ['\t'.join(('R', *region)) for region in regions]
     return '\n'.join([*header, *places]) + '\n'
 
