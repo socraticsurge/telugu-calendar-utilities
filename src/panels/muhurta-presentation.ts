@@ -1,4 +1,5 @@
 import { muScoreTier } from '../muhurta-scorer';
+import { consultationLink } from '../lib/consultation';
 import { htmlEsc } from '../lib/html';
 import { gcEvent } from '../lib/analytics';
 import activityContract from '../data/activity-rules.generated.json';
@@ -842,6 +843,20 @@ const MU_PREVIEW_NOTE_HTML = `<p class="preview-note" style="margin-top:0.5rem;"
        Lagna frame as the shortlist. A window touching the five-minute transition-convention guard at either edge remains
        review-gated.</p>`;
 
+function muConsultationLink({ activity, context }): HTMLAnchorElement {
+  return consultationLink(
+    'Need help choosing? Ask on WhatsApp',
+    [
+      'I would like help choosing a muhurtam.',
+      '',
+      `For: ${MU_ACT_LABEL[activity]}`,
+      `Place: ${context.cityLabel}`,
+      `Dates: ${context.fromIso} to ${context.toIso}`,
+    ].join('\n'),
+    'Muhurtam',
+  );
+}
+
 export function renderMuhurta() {
   const result = getMuhurtaResult();
   if (!result) return;
@@ -869,6 +884,7 @@ export function renderMuhurta() {
       droppedHtml: sections.droppedHtml,
     });
     box.innerHTML = noSlots.html;
+    box.append(muConsultationLink(result));
     const announcement = document.getElementById('mu-result-announcement');
     if (announcement) announcement.textContent = noSlots.message;
     return;
@@ -884,6 +900,7 @@ export function renderMuhurta() {
     + top.map(muRenderSlotCard).join('')
     + sections.droppedHtml
     + MU_PREVIEW_NOTE_HTML;
+  box.querySelector('.tb-summary').after(muConsultationLink(result));
   muAnnounceResult(top, chartEnrichment, sections.chartStatus);
 }
 

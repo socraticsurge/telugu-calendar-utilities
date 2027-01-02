@@ -4,6 +4,7 @@ import { element, button } from './elements';
 import { restoreFocus, replacementFocusResolver } from './navigation';
 import { displayName } from './form-view';
 import { savedNatalDetails } from './natal-view';
+import { readingPrompt } from './reading-prompt';
 import {
   profileFactsSection, savedAstrologySection, journeyReadinessSection,
   natalChartSection, renderReadiness,
@@ -124,6 +125,9 @@ function buildDetailContent(host: ProfilePanelHost, profile: GuestProfile, conte
     journeyReadinessSection(profile, renderReadiness, options),
     natalChartSection(natalDetails),
   );
+  if (natalDetails && profile.birthDetails) {
+    detail.append(readingPrompt(profile.birthDetails, natalDetails));
+  }
 
   return { detail, heading };
 }

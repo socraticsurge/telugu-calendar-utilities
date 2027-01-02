@@ -23,6 +23,8 @@ _ADDITIVE_FEATURE_SOURCES = frozenset({
     'src/lib/birth-profile-api.ts',
     'src/lib/election-chart-api.ts',
     'src/lib/calculation-transport.ts',
+    'src/lib/consultation.ts',
+    'src/panels/profiles/reading-prompt.ts',
     'src/lib/browser-chart/chart.ts',
     'src/lib/browser-chart/ephemeris.ts',
     'src/lib/browser-chart/places.ts',

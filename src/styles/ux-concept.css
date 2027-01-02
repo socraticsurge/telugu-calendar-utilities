@@ -1100,6 +1100,29 @@ h2.panel-heading { display: none !important; }
   line-height: 1.55;
 }
 
+.consult-link {
+  display: inline-flex;
+  min-height: var(--ux-touch-target);
+  align-items: center;
+  color: var(--ux-action);
+  font-size: var(--ux-text-sm);
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.consult-prompt {
+  margin-top: var(--ux-space-3);
+}
+
+.consult-prompt__choice {
+  display: flex;
+  min-height: var(--ux-touch-target);
+  align-items: center;
+  gap: var(--ux-space-2);
+  color: var(--ux-muted);
+  font-size: var(--ux-text-sm);
+}
+
 .profiles-birth-review__reference {
   display: inline-flex;
   min-height: var(--ux-touch-target);

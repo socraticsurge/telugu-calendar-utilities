@@ -162,6 +162,12 @@ city/system and copy a `webcal://` URL, it's a daily toolkit:
 
 Everything is shareable to WhatsApp.
 
+A small link also opens a WhatsApp chat with the astrologer, with a message the
+visitor can edit first. It appears with Muhurtam results, in the Shani notice
+of the Daily Horoscope, below a calculated birth chart and at the end of each
+blog article. Birth details and chart facts are added only when the visitor
+ticks a box beside the birth-chart link; the profile name is never added.
+
 ### Guest profiles and local data
 
 Guests can save up to **four profiles** for reuse in Daily Horoscope and

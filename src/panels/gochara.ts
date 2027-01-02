@@ -8,6 +8,7 @@ import { gcEvent } from '../lib/analytics';
 import { RASI_NAMES, rasiFromStar } from '../data/rasis';
 import { MU_CHANDRA_GOOD, MU_CHANDRA_PUJA } from '../muhurta-scorer';
 import { selEl } from '../lib/dom';
+import { consultationLink } from '../lib/consultation';
 import { shaniConditionFromMoonHouse, shaniConditionLine } from '../shani-conditions';
 import {
   canonicalLegacyGuestProfileLagna,
@@ -757,8 +758,12 @@ function renderShaniCondition(row, janmaRasi) {
   const conditionLabel = `${condition} — from Moon sign`;
   const runningLabel = conditionLabel.split(' — ')[0].split(' (')[0];
   conditionRoot.innerHTML = `<div class="go-cond"><span class="chip">⚠️ ${htmlEsc(conditionLabel)}</span>
-       <div class="tb-sub" style="margin-top:0.25rem;">Running ${runningLabel}? Personalised guidance:
-       <a href="https://astrochaganti.com" target="_blank" rel="noopener" style="color:var(--indigo);font-weight:600;">astrochaganti.com</a></div></div>`;
+       </div>`;
+  conditionRoot.firstElementChild.append(consultationLink(
+    `Ask about ${runningLabel} on WhatsApp`,
+    `I would like guidance on my current Shani period (${condition}).`,
+    'Daily Horoscope',
+  ));
 }
 
 function grahasByRasi(row) {

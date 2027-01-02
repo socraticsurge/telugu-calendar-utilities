@@ -8,6 +8,7 @@ import {
   birthApiMessage, birthDraft,
 } from './birth-validation';
 import { renderNatalReview } from './natal-view';
+import { readingPrompt } from './reading-prompt';
 import {
   deriveBirthProfile, searchBirthPlaces, type BirthPlaceAttribution,
   type BirthPlaceCandidate, type BirthProfileDerivation,
@@ -79,7 +80,13 @@ export const renderBirthForm = (
   };
   const updateReview = (): void => {
     reviewHost.replaceChildren();
-    if (calculated) reviewHost.append(renderNatalReview(calculated));
+    if (calculated && selectedPlace) {
+      reviewHost.append(renderNatalReview(calculated), readingPrompt({
+        dateOfBirth: dateInput.value,
+        timeOfBirth: timeInput.value,
+        placeLabel: selectedPlace.label,
+      }, calculated));
+    }
     save.disabled = !calculated;
     saveHelp.textContent = calculated
       ? 'Review complete. Saving keeps these details only in this browser.'
