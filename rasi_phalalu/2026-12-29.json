@@ -1,0 +1,408 @@
+{
+  "date": "2026-12-29",
+  "model_used": "gemini-helium",
+  "provenance": {
+    "claim_id": "daily_horoscope.llm_interpretation",
+    "engine_verified": [
+      "transits_cited.graha",
+      "transits_cited.position",
+      "transits_cited.verdict"
+    ],
+    "model_interpretation": [
+      "paragraphs",
+      "text",
+      "guidance",
+      "advice"
+    ]
+  },
+  "rashis": {
+    "Mesha": {
+      "text": "Your mind wants to jump ahead toward creative ideas and lively plans today, yet an underlying heaviness keeps reminding you to pace yourself. With Chandra stirring restless feelings in your fifth house and Shani moving through your twelfth house during rising Sade Sati, emotional urgency can easily outrun your actual reserves. Stepping back from unnecessary obligations gives you far better clarity than pushing through fatigue.\n\nLong-range perspective around learning, mentoring, or creative direction benefits from Guru lending quiet goodwill beneath the tension, while Rahu keeps practical traction alive in your career and public standing. Elsewhere, household chores, partnership expectations, and broad plans carry extra friction, so forcing quick conclusions tends to backfire. Let routine teamwork stay simple and give others room to find their own rhythm.",
+      "advice": "Write down one rough sketch, outline, or career idea you want to refine later without forcing a final decision today. Avoid turning a playful debate or minor difference with a partner or child into a test of who is right.",
+      "transits_cited": [
+        {
+          "graha": "Chandra",
+          "position": 5,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Shani",
+          "position": 12,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Guru",
+          "position": 5,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Rahu",
+          "position": 10,
+          "verdict": "favourable"
+        }
+      ],
+      "paragraphs": [
+        "Your mind wants to jump ahead toward creative ideas and lively plans today, yet an underlying heaviness keeps reminding you to pace yourself. With Chandra stirring restless feelings in your fifth house and Shani moving through your twelfth house during rising Sade Sati, emotional urgency can easily outrun your actual reserves. Stepping back from unnecessary obligations gives you far better clarity than pushing through fatigue.",
+        "Long-range perspective around learning, mentoring, or creative direction benefits from Guru lending quiet goodwill beneath the tension, while Rahu keeps practical traction alive in your career and public standing. Elsewhere, household chores, partnership expectations, and broad plans carry extra friction, so forcing quick conclusions tends to backfire. Let routine teamwork stay simple and give others room to find their own rhythm."
+      ],
+      "guidance": {
+        "lean_into": "Write down one rough sketch, outline, or career idea you want to refine later without forcing a final decision today.",
+        "mindful_of": "Avoid turning a playful debate or minor difference with a partner or child into a test of who is right."
+      }
+    },
+    "Vrishabha": {
+      "text": "Home life and personal comfort feel slightly unsettled today, making it harder to switch off mentally when chores or family moods shift around you. With Chandra moving through your fourth house alongside impatient domestic energy, small disruptions can seem louder than they really are. Relying on steady, proven routines keeps your footing calm even if bigger plans feel paused.\n\nBehind the scenes, you have real talent today for sorting out tangled details and tackling awkward backlog problems, aided by Budha sharpening your troubleshooting instincts. Longer-term gains and supportive social ties stay well anchored by Shani, helping quiet persistence pay off more than flashy effort. Watch for friction in daily errands, routine rivalries, or stubborn disagreements at home when everyone is tired.",
+      "advice": "Tackle one stubborn administrative chore, filing pile, or cluttered drawer that you have been meaning to sort out. Do not take shifting moods at home personally or rush to fix feelings that just need a little breathing room.",
+      "transits_cited": [
+        {
+          "graha": "Chandra",
+          "position": 4,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Budha",
+          "position": 8,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Shani",
+          "position": 11,
+          "verdict": "favourable"
+        }
+      ],
+      "paragraphs": [
+        "Home life and personal comfort feel slightly unsettled today, making it harder to switch off mentally when chores or family moods shift around you. With Chandra moving through your fourth house alongside impatient domestic energy, small disruptions can seem louder than they really are. Relying on steady, proven routines keeps your footing calm even if bigger plans feel paused.",
+        "Behind the scenes, you have real talent today for sorting out tangled details and tackling awkward backlog problems, aided by Budha sharpening your troubleshooting instincts. Longer-term gains and supportive social ties stay well anchored by Shani, helping quiet persistence pay off more than flashy effort. Watch for friction in daily errands, routine rivalries, or stubborn disagreements at home when everyone is tired."
+      ],
+      "guidance": {
+        "lean_into": "Tackle one stubborn administrative chore, filing pile, or cluttered drawer that you have been meaning to sort out.",
+        "mindful_of": "Do not take shifting moods at home personally or rush to fix feelings that just need a little breathing room."
+      }
+    },
+    "Mithuna": {
+      "text": "You carry a brisk, resourceful mood today that makes small initiatives feel genuinely rewarding. With Chandra and Kuja teaming up warmly in your third house, you have crisp momentum to send overdue messages, coordinate errands, and handle hands-on tasks without overthinking them. At the same time, Shani in your tenth house asks you to keep your broader work ambitions realistic and structured.\n\nCreative brainstorming, lighthearted exchanges, and time spent learning something enjoyable flow easily under Shukra brightening your fifth house. Conversations with partners or close collaborators need a softer touch, however, as mixed signals can make direct remarks land sharper than intended. Keep family money chatter practical and avoid reading too much into brief delays.",
+      "advice": "Send those quick follow-up messages or clear a short list of practical errands while your energy is brisk. Hold back from sharp or overly blunt wording during one-on-one discussions with a partner or coworker.",
+      "transits_cited": [
+        {
+          "graha": "Chandra",
+          "position": 3,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Kuja",
+          "position": 3,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Shani",
+          "position": 10,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Shukra",
+          "position": 5,
+          "verdict": "favourable"
+        }
+      ],
+      "paragraphs": [
+        "You carry a brisk, resourceful mood today that makes small initiatives feel genuinely rewarding. With Chandra and Kuja teaming up warmly in your third house, you have crisp momentum to send overdue messages, coordinate errands, and handle hands-on tasks without overthinking them. At the same time, Shani in your tenth house asks you to keep your broader work ambitions realistic and structured.",
+        "Creative brainstorming, lighthearted exchanges, and time spent learning something enjoyable flow easily under Shukra brightening your fifth house. Conversations with partners or close collaborators need a softer touch, however, as mixed signals can make direct remarks land sharper than intended. Keep family money chatter practical and avoid reading too much into brief delays."
+      ],
+      "guidance": {
+        "lean_into": "Send those quick follow-up messages or clear a short list of practical errands while your energy is brisk.",
+        "mindful_of": "Hold back from sharp or overly blunt wording during one-on-one discussions with a partner or coworker."
+      }
+    },
+    "Karka": {
+      "text": "Attention naturally turns toward household security, spending habits, and the tone you strike with people closest to you. Chandra in your second house can stir quick sensitivity around money or family expectations, yet Guru in the same space adds genuine warmth and goodwill underneath. Taking a measured breath before answering keeps the atmosphere cooperative rather than reactive.\n\nSteady grit works well for ordinary duties and finishing lingering tasks, supported by Surya bringing clear focus to practical routines. Home feels like an easy refuge thanks to Shukra softening your fourth house, making simple domestic upkeep unusually comforting. Where things stall around detailed scheduling, partnerships, or bigger plans, accept minor pauses instead of forcing instant answers.",
+      "advice": "Cook a comforting meal, tidy your favourite corner at home, or organize your routine household spending list. Avoid replying defensively when family members question a plan or express a quick opinion about shared expenses.",
+      "transits_cited": [
+        {
+          "graha": "Chandra",
+          "position": 2,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Guru",
+          "position": 2,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Surya",
+          "position": 6,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Shukra",
+          "position": 4,
+          "verdict": "favourable"
+        }
+      ],
+      "paragraphs": [
+        "Attention naturally turns toward household security, spending habits, and the tone you strike with people closest to you. Chandra in your second house can stir quick sensitivity around money or family expectations, yet Guru in the same space adds genuine warmth and goodwill underneath. Taking a measured breath before answering keeps the atmosphere cooperative rather than reactive.",
+        "Steady grit works well for ordinary duties and finishing lingering tasks, supported by Surya bringing clear focus to practical routines. Home feels like an easy refuge thanks to Shukra softening your fourth house, making simple domestic upkeep unusually comforting. Where things stall around detailed scheduling, partnerships, or bigger plans, accept minor pauses instead of forcing instant answers."
+      ],
+      "guidance": {
+        "lean_into": "Cook a comforting meal, tidy your favourite corner at home, or organize your routine household spending list.",
+        "mindful_of": "Avoid replying defensively when family members question a plan or express a quick opinion about shared expenses."
+      }
+    },
+    "Simha": {
+      "text": "You may feel oddly conspicuous yet slightly out of sync with your own tempo today, as if outer demands ask for confidence while your nerves want simplicity. With Chandra in your sign under vedha cross-currents and Shani weighing on your eighth house during Ashtama Shani, pacing your stamina matters far more than impressing anyone. Treat today as a steady maintenance stretch rather than a stage for big pushes.\n\nQuiet resilience shows up clearly whenever you deal with messy back-end work, practical problems, or persistent chores, backed by Rahu strengthening your sixth house. Creative projects, playful banter, and quick outreach meet minor stop-start friction, so double-check details before assuming everyone agrees on the same timeline. Guard your energy by letting small annoyances roll off instead of reacting on the spot.",
+      "advice": "Focus on one concrete problem-solving task or practical tidy-up where steady effort gives you a clear result. Pace your physical energy and resist pushing yourself into unnecessary arguments just to prove a point.",
+      "transits_cited": [
+        {
+          "graha": "Chandra",
+          "position": 1,
+          "verdict": "blocked"
+        },
+        {
+          "graha": "Shani",
+          "position": 8,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Rahu",
+          "position": 6,
+          "verdict": "favourable"
+        }
+      ],
+      "paragraphs": [
+        "You may feel oddly conspicuous yet slightly out of sync with your own tempo today, as if outer demands ask for confidence while your nerves want simplicity. With Chandra in your sign under vedha cross-currents and Shani weighing on your eighth house during Ashtama Shani, pacing your stamina matters far more than impressing anyone. Treat today as a steady maintenance stretch rather than a stage for big pushes.",
+        "Quiet resilience shows up clearly whenever you deal with messy back-end work, practical problems, or persistent chores, backed by Rahu strengthening your sixth house. Creative projects, playful banter, and quick outreach meet minor stop-start friction, so double-check details before assuming everyone agrees on the same timeline. Guard your energy by letting small annoyances roll off instead of reacting on the spot."
+      ],
+      "guidance": {
+        "lean_into": "Focus on one concrete problem-solving task or practical tidy-up where steady effort gives you a clear result.",
+        "mindful_of": "Pace your physical energy and resist pushing yourself into unnecessary arguments just to prove a point."
+      }
+    },
+    "Kanya": {
+      "text": "A quieter, lower-key mood serves you best today as background fatigue or wandering thoughts make crowded schedules feel draining. Chandra in your twelfth house encourages stepping back from noise and letting half-finished mental loops rest for a while. Keeping your commitments light gives you space to recharge without losing track of what actually matters.\n\nPractical organization inside your home moves smoothly, with Budha lending crisp clarity for sorting plans, household lists, or family logistics. Friendly ties and steady long-term goals continue to offer quiet support through Ketu in your eleventh house. Expect slight drag in partnership conversations or family money discussions, so leave sensitive topics for a calmer moment rather than pushing for immediate polish.",
+      "advice": "Rearrange a shelf, refresh a home checklist, or handle quiet desk planning from a calm spot. Avoid overcommitting socially or spending impulsively when you are simply tired and looking for comfort.",
+      "transits_cited": [
+        {
+          "graha": "Chandra",
+          "position": 12,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Budha",
+          "position": 4,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Ketu",
+          "position": 11,
+          "verdict": "favourable"
+        }
+      ],
+      "paragraphs": [
+        "A quieter, lower-key mood serves you best today as background fatigue or wandering thoughts make crowded schedules feel draining. Chandra in your twelfth house encourages stepping back from noise and letting half-finished mental loops rest for a while. Keeping your commitments light gives you space to recharge without losing track of what actually matters.",
+        "Practical organization inside your home moves smoothly, with Budha lending crisp clarity for sorting plans, household lists, or family logistics. Friendly ties and steady long-term goals continue to offer quiet support through Ketu in your eleventh house. Expect slight drag in partnership conversations or family money discussions, so leave sensitive topics for a calmer moment rather than pushing for immediate polish."
+      ],
+      "guidance": {
+        "lean_into": "Rearrange a shelf, refresh a home checklist, or handle quiet desk planning from a calm spot.",
+        "mindful_of": "Avoid overcommitting socially or spending impulsively when you are simply tired and looking for comfort."
+      }
+    },
+    "Tula": {
+      "text": "Momentum sits comfortably on your side today, bringing an upbeat blend of social ease and practical progress. With Chandra and Guru rallying warmly in your eleventh house, teamwork, friendly check-ins, and shared goals feel encouraging rather than forced. You move through the day with natural poise as Shukra graces your sign, making it easier to smooth over small wrinkles with grace.\n\nRoutine duties, health habits, and stubborn chores fall into place reliably thanks to Shani supporting steady discipline in your sixth house. You can speak up clearly on work goals or group plans and find people genuinely receptive to constructive ideas. Only minor static shows up in hurried messages or domestic restlessness, so keep replies unhurried and leave home clutter from stealing your good mood.",
+      "advice": "Reach out to a helpful friend, mentor, or colleague to share an update or move a group plan forward. Double-check quick messages before hitting send so minor phrasing slips do not create needless confusion.",
+      "transits_cited": [
+        {
+          "graha": "Chandra",
+          "position": 11,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Guru",
+          "position": 11,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Shukra",
+          "position": 1,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Shani",
+          "position": 6,
+          "verdict": "favourable"
+        }
+      ],
+      "paragraphs": [
+        "Momentum sits comfortably on your side today, bringing an upbeat blend of social ease and practical progress. With Chandra and Guru rallying warmly in your eleventh house, teamwork, friendly check-ins, and shared goals feel encouraging rather than forced. You move through the day with natural poise as Shukra graces your sign, making it easier to smooth over small wrinkles with grace.",
+        "Routine duties, health habits, and stubborn chores fall into place reliably thanks to Shani supporting steady discipline in your sixth house. You can speak up clearly on work goals or group plans and find people genuinely receptive to constructive ideas. Only minor static shows up in hurried messages or domestic restlessness, so keep replies unhurried and leave home clutter from stealing your good mood."
+      ],
+      "guidance": {
+        "lean_into": "Reach out to a helpful friend, mentor, or colleague to share an update or move a group plan forward.",
+        "mindful_of": "Double-check quick messages before hitting send so minor phrasing slips do not create needless confusion."
+      }
+    },
+    "Vrischika": {
+      "text": "Your focus tilts naturally toward visible responsibilities, work priorities, and making tangible headway on what sits in front of you. Chandra in your tenth house keeps you alert and engaged with public duties, though competing demands can tempt you to juggle too much at once. Staying calm and methodical lets your reliability shine brighter than sheer speed.\n\nDirect personal initiative earns encouraging traction under Rahu energizing your third house, while Shukra offers a gentle buffer for quiet enjoyment and unwinding behind the scenes. Meanwhile, Shani in your fifth house asks for patience with creative projects, children, or learning curves that refuse to move quickly. Keep family and money phrasing straightforward so minor cross-currents do not stall simple conversations.",
+      "advice": "Finish one visible work deliverable cleanly and tie up a quick follow-up call or note right after. Skip rushing creative tasks or correcting others sharply when your schedule at work feels tightly packed.",
+      "transits_cited": [
+        {
+          "graha": "Chandra",
+          "position": 10,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Rahu",
+          "position": 3,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Shukra",
+          "position": 12,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Shani",
+          "position": 5,
+          "verdict": "adverse"
+        }
+      ],
+      "paragraphs": [
+        "Your focus tilts naturally toward visible responsibilities, work priorities, and making tangible headway on what sits in front of you. Chandra in your tenth house keeps you alert and engaged with public duties, though competing demands can tempt you to juggle too much at once. Staying calm and methodical lets your reliability shine brighter than sheer speed.",
+        "Direct personal initiative earns encouraging traction under Rahu energizing your third house, while Shukra offers a gentle buffer for quiet enjoyment and unwinding behind the scenes. Meanwhile, Shani in your fifth house asks for patience with creative projects, children, or learning curves that refuse to move quickly. Keep family and money phrasing straightforward so minor cross-currents do not stall simple conversations."
+      ],
+      "guidance": {
+        "lean_into": "Finish one visible work deliverable cleanly and tie up a quick follow-up call or note right after.",
+        "mindful_of": "Skip rushing creative tasks or correcting others sharply when your schedule at work feels tightly packed."
+      }
+    },
+    "Dhanu": {
+      "text": "Big-picture thoughts run briskly through your mind today, yet everyday responsibilities keep pulling you back to the ground. With Chandra stirring restlessness in your ninth house and Shani sitting heavily in your fourth house during Ardhastama Shani, domestic duties or family moods may feel slightly weightier than usual. Keeping expectations modest lets you handle practical obligations without losing your natural optimism.\n\nEven with surface restlessness, Guru adds quiet perspective and fair-minded wisdom when you pause before reacting. Warmth comes most easily through friends, community ties, and light social exchanges supported by Shukra in your eleventh house. Watch for bluntness or overexertion when personal plans hit small delays, and treat sticky household chores as steps to pace rather than battles to win.",
+      "advice": "Share a lighthearted chat with a supportive friend or revisit one inspiring book, article, or hobby idea. Notice when impatience makes you speak too bluntly about family duties or push yourself past normal fatigue.",
+      "transits_cited": [
+        {
+          "graha": "Chandra",
+          "position": 9,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Shani",
+          "position": 4,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Guru",
+          "position": 9,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Shukra",
+          "position": 11,
+          "verdict": "favourable"
+        }
+      ],
+      "paragraphs": [
+        "Big-picture thoughts run briskly through your mind today, yet everyday responsibilities keep pulling you back to the ground. With Chandra stirring restlessness in your ninth house and Shani sitting heavily in your fourth house during Ardhastama Shani, domestic duties or family moods may feel slightly weightier than usual. Keeping expectations modest lets you handle practical obligations without losing your natural optimism.",
+        "Even with surface restlessness, Guru adds quiet perspective and fair-minded wisdom when you pause before reacting. Warmth comes most easily through friends, community ties, and light social exchanges supported by Shukra in your eleventh house. Watch for bluntness or overexertion when personal plans hit small delays, and treat sticky household chores as steps to pace rather than battles to win."
+      ],
+      "guidance": {
+        "lean_into": "Share a lighthearted chat with a supportive friend or revisit one inspiring book, article, or hobby idea.",
+        "mindful_of": "Notice when impatience makes you speak too bluntly about family duties or push yourself past normal fatigue."
+      }
+    },
+    "Makara": {
+      "text": "Energy runs deeper and quieter today, inviting you to handle routine upkeep without forcing major breakthroughs. With Chandra passing through your eighth house and Rahu amplifying restless self-focus in your first house, minor uncertainties can feel amplified if you overanalyze them. Slowing your pace and keeping choices low-stakes protects your clarity far better than chasing quick certainty.\n\nEveryday initiative and follow-through meet subtle delays under Shani facing vedha cross-currents in your third house, so leave extra cushion around errands and replies. Workplace visibility and partnership expectations both reward patience and plain listening instead of firm declarations. Behind-the-scenes tidying, quiet rest, and trimming unnecessary clutter give you the cleanest sense of relief right now.",
+      "advice": "Clear a small pile of quiet background tasks, backup files, or overdue personal notes without adding new goals. Resist overthinking a vague remark or forcing a quick resolution to a tension that just needs time to cool.",
+      "transits_cited": [
+        {
+          "graha": "Chandra",
+          "position": 8,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Rahu",
+          "position": 1,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Shani",
+          "position": 3,
+          "verdict": "blocked"
+        }
+      ],
+      "paragraphs": [
+        "Energy runs deeper and quieter today, inviting you to handle routine upkeep without forcing major breakthroughs. With Chandra passing through your eighth house and Rahu amplifying restless self-focus in your first house, minor uncertainties can feel amplified if you overanalyze them. Slowing your pace and keeping choices low-stakes protects your clarity far better than chasing quick certainty.",
+        "Everyday initiative and follow-through meet subtle delays under Shani facing vedha cross-currents in your third house, so leave extra cushion around errands and replies. Workplace visibility and partnership expectations both reward patience and plain listening instead of firm declarations. Behind-the-scenes tidying, quiet rest, and trimming unnecessary clutter give you the cleanest sense of relief right now."
+      ],
+      "guidance": {
+        "lean_into": "Clear a small pile of quiet background tasks, backup files, or overdue personal notes without adding new goals.",
+        "mindful_of": "Resist overthinking a vague remark or forcing a quick resolution to a tension that just needs time to cool."
+      }
+    },
+    "Kumbha": {
+      "text": "One-on-one interactions draw most of your attention today, mixing genuine warmth with occasional pauses or stubbornness. Chandra in your seventh house sits under vedha cross-currents while Shani moves through your second house during setting Sade Sati, so money or family tone can easily colour how partners hear you. Listening first keeps shared plans steady and avoids needless defensiveness.\n\nBeneath the minor friction, Guru encourages goodwill and fair compromise in close partnerships, while Surya energizes group goals and practical follow-ups in your eleventh house. Everyday routines stay manageable as long as you do not overstuff your schedule or carry other people's urgency on your shoulders. Choose clear, uncomplicated words rather than reading hidden motives into brief delays.",
+      "advice": "Follow up with a friend, team member, or partner on one practical shared plan using clear, friendly language. Keep a soft tone around family finances and avoid letting small scheduling hiccups spark stubbornness.",
+      "transits_cited": [
+        {
+          "graha": "Chandra",
+          "position": 7,
+          "verdict": "blocked"
+        },
+        {
+          "graha": "Shani",
+          "position": 2,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Guru",
+          "position": 7,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Surya",
+          "position": 11,
+          "verdict": "favourable"
+        }
+      ],
+      "paragraphs": [
+        "One-on-one interactions draw most of your attention today, mixing genuine warmth with occasional pauses or stubbornness. Chandra in your seventh house sits under vedha cross-currents while Shani moves through your second house during setting Sade Sati, so money or family tone can easily colour how partners hear you. Listening first keeps shared plans steady and avoids needless defensiveness.",
+        "Beneath the minor friction, Guru encourages goodwill and fair compromise in close partnerships, while Surya energizes group goals and practical follow-ups in your eleventh house. Everyday routines stay manageable as long as you do not overstuff your schedule or carry other people's urgency on your shoulders. Choose clear, uncomplicated words rather than reading hidden motives into brief delays."
+      ],
+      "guidance": {
+        "lean_into": "Follow up with a friend, team member, or partner on one practical shared plan using clear, friendly language.",
+        "mindful_of": "Keep a soft tone around family finances and avoid letting small scheduling hiccups spark stubbornness."
+      }
+    },
+    "Meena": {
+      "text": "Personal responsibility sits solidly on your shoulders during peak Sade Sati, with Shani in your sign asking for patience, structure, and realistic pacing. Even so, you carry surprising grit today for tackling ordinary obstacles and crossing off nagging chores. Chandra and Kuja teaming up favourably in your sixth house help you turn restless energy into clean, satisfying progress.\n\nWork visibility and steady leadership draw encouraging notice thanks to Surya brightening your tenth house, even if minor messaging snags ask you to confirm details twice. Social and long-range goals stay quietly supported in the background, giving practical effort a reliable payoff. Keep expectations light around creative projects or children so small detours do not sap your good momentum.",
+      "advice": "Knock out one overdue practical chore or workplace backlog item while your determination is crisp and steady. Do not take on extra duties out of habit or push past your limits while carrying heavier daily responsibilities.",
+      "transits_cited": [
+        {
+          "graha": "Shani",
+          "position": 1,
+          "verdict": "adverse"
+        },
+        {
+          "graha": "Chandra",
+          "position": 6,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Kuja",
+          "position": 6,
+          "verdict": "favourable"
+        },
+        {
+          "graha": "Surya",
+          "position": 10,
+          "verdict": "favourable"
+        }
+      ],
+      "paragraphs": [
+        "Personal responsibility sits solidly on your shoulders during peak Sade Sati, with Shani in your sign asking for patience, structure, and realistic pacing. Even so, you carry surprising grit today for tackling ordinary obstacles and crossing off nagging chores. Chandra and Kuja teaming up favourably in your sixth house help you turn restless energy into clean, satisfying progress.",
+        "Work visibility and steady leadership draw encouraging notice thanks to Surya brightening your tenth house, even if minor messaging snags ask you to confirm details twice. Social and long-range goals stay quietly supported in the background, giving practical effort a reliable payoff. Keep expectations light around creative projects or children so small detours do not sap your good momentum."
+      ],
+      "guidance": {
+        "lean_into": "Knock out one overdue practical chore or workplace backlog item while your determination is crisp and steady.",
+        "mindful_of": "Do not take on extra duties out of habit or push past your limits while carrying heavier daily responsibilities."
+      }
+    }
+  }
+}
