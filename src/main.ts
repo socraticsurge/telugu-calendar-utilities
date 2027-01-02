@@ -3,7 +3,14 @@ import { selEl } from './lib/dom';
 import { subscribeUrl } from './lib/feed-loader';
 import { CITY_GROUPS } from './data/cities';
 import { SYSTEMS } from './data/systems';
-import { gcEvent, trackLinkClick } from './lib/analytics';
+import {
+  GA_MEASUREMENT_ID,
+  createVisitAnalytics,
+  gcEvent,
+  initAnalyticsNotice,
+  setVisitAnalytics,
+  trackLinkClick,
+} from './lib/analytics';
 import {
   initGocharaProfiles,
   loadGochara,
@@ -414,6 +421,11 @@ import {
   };
   const initialTool = HASH_TOOLS[location.hash];
   if (initialTool) switchTool(initialTool);
+  if (import.meta.env.PROD) {
+    const visits = createVisitAnalytics(GA_MEASUREMENT_ID, browserStorage, initialTool ?? 'today');
+    setVisitAnalytics(visits);
+    initAnalyticsNotice(visits, document.getElementById('analytics-settings'));
+  }
   updateSubscribeUrl();
   void loadPreview();
 

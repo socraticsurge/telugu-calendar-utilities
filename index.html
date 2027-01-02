@@ -1554,11 +1554,22 @@
       For a consultation or a personal birth chart reading,
       <a class="consult-link" href="https://wa.me/919052415913?text=Namaste.%20I%20would%20like%20a%20consultation.%0A%0ARef%3A%20About" target="_blank" rel="noopener noreferrer">ask on WhatsApp</a>.
     </p>
+    <div id="analytics-settings" hidden>
+      <h3 class="sub">Visit counting</h3>
+      <p>If you allow it, Google Analytics counts which pages you open, using cookies. It is off while Profiles is open, and we never send it your profiles or birth details.</p>
+      <button type="button" class="analytics-notice__button">Change my choice</button>
+    </div>
   </div>
 
 </main>
 
 <!-- App entry: Vite module graph (src/main.ts imports the panels and libs). -->
+<script>
+  // Google's documented queue. It makes no request; src/lib/analytics.ts loads
+  // Google's script only after the visitor allows it.
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+</script>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

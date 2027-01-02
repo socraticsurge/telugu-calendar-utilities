@@ -45,12 +45,15 @@ You will get an acknowledgement within 72 hours. Once a fix ships, the issue can
   do not follow the guest to another browser, device, domain, protocol, or port.
   Clearing site data removes them, private-browsing storage may disappear when
   the private session ends, and there is no account, cloud sync, or recovery.
-- The profile-bearing page and documentation shell do not load third-party
-  scripts, stylesheets, or font files. The application's optional analytics
-  hook accepts only fixed, content-free identifiers and is inert unless a
-  trusted first-party integration is deliberately supplied.
+- The documentation shell does not load third-party scripts, stylesheets, or
+  font files. The main page loads one third-party script, Google Analytics, and
+  only after the visitor allows it. It is never loaded for a visitor who
+  declines or has not answered. Once loaded, the script runs in the same page as
+  saved profiles, so the boundary depends on what this site sends: fixed page
+  and event names only. Sending is switched off while Profiles is open, and
+  Google's automatic form and outbound-link tracking must stay off.
   Profile names, birth details, profile IDs, and stored selections must never be sent to
-  GoatCounter or any other analytics service. Built-in share text also omits
+  Google Analytics, GoatCounter or any other analytics service. Built-in share text also omits
   profile names. Consultation links carry birth details to WhatsApp only when the
   visitor ticks the box beside the birth-chart link, and never the profile name.
   Reports of profile content leaving either boundary are in scope.

@@ -218,7 +218,8 @@ or deleting a profile is permanent, and private-browsing storage may disappear
 when the private session ends. There is no account, cloud sync, cross-device
 transfer, or recovery.
 
-GoatCounter may receive fixed, content-free interface events. Analytics must
+After the visitor allows it, Google Analytics may receive fixed, content-free
+page and interface events. It is switched off while Profiles is open. Analytics must
 never receive profile names, birth details, coordinates, Nakshatra, Padam,
 Lagna, chart data, profile IDs, or stored journey selections.
 
