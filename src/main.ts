@@ -1,9 +1,9 @@
 import { getSelection, setSelection, initSelection, subscribeSelection } from './selection-store';
 import { selEl } from './lib/dom';
-import { SUBSCRIBE_FEED_BASE_URL, feedFilename } from './lib/feed-loader';
+import { subscribeUrl } from './lib/feed-loader';
 import { CITY_GROUPS } from './data/cities';
 import { SYSTEMS } from './data/systems';
-import { gcEvent } from './lib/analytics';
+import { gcEvent, trackLinkClick } from './lib/analytics';
 import {
   initGocharaProfiles,
   loadGochara,
@@ -71,8 +71,7 @@ import {
     const city = selEl('sub-city').value;
     const system = selEl('sub-system').value;
     const variant = (document.querySelector('input[name="sub-variant"]:checked') as HTMLInputElement)?.value ?? '';
-    const url = `webcal://${SUBSCRIBE_FEED_BASE_URL.replace('https://', '')}${feedFilename(city, system, variant)}`;
-    document.getElementById('sub-url').textContent = url;
+    document.getElementById('sub-url').textContent = subscribeUrl(city, system, variant);
   }
 
   function copyUrl() {
@@ -502,10 +501,4 @@ import {
       shareTarabalamOnWhatsApp, shareMuhurtaOnWhatsApp,
     });
   })();
-  document.addEventListener('click', function (e) {
-    const t = e.target as Element;
-    const a = t.closest?.('a');
-    if (!a) return;
-    if (a.classList.contains('consult-link')) gcEvent('consult-click');
-    if (a.href.includes('pypi.org')) gcEvent('pypi-click');
-  });
+  document.addEventListener('click', trackLinkClick);

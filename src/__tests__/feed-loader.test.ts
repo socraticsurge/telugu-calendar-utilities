@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
-import { FEED_BASE_URL, feedFilename, loadFeed } from '../lib/feed-loader';
+import { FEED_BASE_URL, feedFilename, loadFeed, subscribeUrl } from '../lib/feed-loader';
 
 const ONE_DAY_FEED = [
   'BEGIN:VCALENDAR',
@@ -49,4 +49,10 @@ describe('feed loader local preview fallback', () => {
     expect(events.has('20260829')).toBe(true);
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
+});
+
+test('calendar apps subscribe at the main address', () => {
+  expect(subscribeUrl('Hyderabad', 'drik')).toBe('webcal://astrochaganti.com/feeds/hyderabad-drik.ics');
+  expect(subscribeUrl('New York', 'surya', 'festivals'))
+    .toBe('webcal://astrochaganti.com/feeds/new-york-surya-festivals.ics');
 });
