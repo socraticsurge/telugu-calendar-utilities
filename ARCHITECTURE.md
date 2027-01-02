@@ -184,24 +184,24 @@ re-enforces this at release time.
 
 ## Test architecture
 
-### Browser remote API boundary
+### Browser chart calculation boundary
 
 Browser journeys call the existing `birth-profile-api.ts` and
 `election-chart-api.ts` facades; those import endpoint parsers and shared
-HTTP primitives from `src/lib/remote-api/`.
+request primitives from `src/lib/remote-api/`.
+`src/lib/calculation-transport.ts` decides who answers: `src/lib/browser-chart/`
+on public pages, or a local gateway on loopback pages.
 Chart invariants belong to `src/lib/chart-contracts.ts`, which persistence
 and both parsers consume without importing a network client.
 Civil-time conversion belongs to `src/lib/local-chart-time.ts`.
 
 ```text
-Profiles / Muhurta -> API facades -> trusted HTTP -> existing DashaFlow server
-                           |
+Profiles / Muhurta -> API facades -> transport -> browser-chart (public pages)
+                           |                  \-> local gateway (loopback)
                      response parsers -> chart contracts <- persistence
 Profiles validation -> local civil-time conversion
 ```
 
-Astronomical computations remain on the existing server; validation and
-civil-time conversion remain in the browser.
 Public exports, payloads, activation, trusted hosts, timeouts, error identities,
 and intentionally different cancellation policies remain compatible.
 No storage migration, deployment topology change, or frozen-engine change is

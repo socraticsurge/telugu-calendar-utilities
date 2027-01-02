@@ -38,6 +38,7 @@ import pytest
 
 from tests.browser_smoke import (
     birth_profile_cases,
+    browser_chart_cases,
     contextual_profile_cases,
     fixture_cases,
     gochara_cases,
@@ -181,3 +182,5 @@ test_muhurta_contextual_profile_preserves_task_and_other_journey = contextual_pr
 test_gochara_unavailable_state_spans_the_chart = gochara_cases.test_gochara_unavailable_state_spans_the_chart
 test_documentation_diagrams_and_tables_do_not_overflow_page = gochara_cases.test_documentation_diagrams_and_tables_do_not_overflow_page
 test_gochara_rasi_view_renders_verdicts_and_phalalu = gochara_cases.test_gochara_rasi_view_renders_verdicts_and_phalalu
+test_public_page_calculates_a_birth_chart_without_a_server = browser_chart_cases.test_public_page_calculates_a_birth_chart_without_a_server
+test_public_page_screens_muhurtam_charts_without_a_server = browser_chart_cases.test_public_page_screens_muhurtam_charts_without_a_server

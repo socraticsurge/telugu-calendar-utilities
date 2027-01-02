@@ -6,6 +6,7 @@ import {
   ElectionChartApiError, ELECTION_CHART_CONTRACT_VERSION, type ElectionChartApiOptions,
   type ElectionChartRequest, type ElectionChartDerivation,
 } from './remote-api/contracts';
+import { calculationTransport } from './calculation-transport';
 import { trustedApiBase } from './remote-api/base';
 import { apiErrorMessage, retryAfterSeconds, jsonPost } from './remote-api/http';
 import { validateRequest, parseElectionChartDerivation } from './remote-api/election-response';
@@ -60,7 +61,7 @@ export async function deriveElectionCharts(
     );
   }
   const baseUrl = electionChartApiBase(options.baseUrl, locationLike);
-  const fetcher = options.fetcher || globalThis.fetch;
+  const fetcher = options.fetcher || calculationTransport(locationLike);
   const controller = new AbortController();
   const onExternalAbort = (): void => controller.abort();
   options.signal?.addEventListener('abort', onExternalAbort, { once: true });

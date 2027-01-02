@@ -65,6 +65,12 @@
     "exclusions": [
       {"path": "src/lib/chart-contracts.ts", "kind": "adapter", "reason": "Network-independent validation of externally calculated chart facts; no astronomical engine ownership."},
       {"path": "src/lib/local-chart-time.ts", "kind": "adapter", "reason": "Preserves the existing civil-time request conversion and rejects ambiguous or nonexistent local minutes."},
+      {"path": "src/lib/calculation-transport.ts", "kind": "orchestration", "reason": "Chooses the in-page calculation on public pages or the local gateway on loopback pages."},
+      {"path": "src/lib/browser-chart/ephemeris.ts", "kind": "adapter", "reason": "Calls the third-party Swiss Ephemeris WebAssembly library with fixed Lahiri, Moshier and mean-node settings; it owns no astronomical formula. Method: docs/reference/53-birth-profile-calculation.md."},
+      {"path": "src/lib/browser-chart/chart.ts", "kind": "adapter", "reason": "Projects library longitudes into the existing guest-calculation contract. Method: docs/reference/53-birth-profile-calculation.md."},
+      {"path": "src/lib/browser-chart/transport.ts", "kind": "orchestration", "reason": "Loads the calculation library and place list, then answers the guest-calculation contract in the page."},
+      {"path": "src/lib/browser-chart/places.ts", "kind": "lookup-data", "reason": "Name search over the static GeoNames place list; no astronomical calculation."},
+      {"path": "src/lib/browser-chart/swisseph-glue.d.ts", "kind": "data-model", "reason": "Type declarations for the swisseph-wasm module."},
       {"path": "src/lib/remote-api/contracts.ts", "kind": "data-model", "reason": "Guest gateway request and response types and stable endpoint error identities."},
       {"path": "src/lib/remote-api/base.ts", "kind": "adapter", "reason": "Restricts guest gateway URLs to the existing trusted production and loopback policy."},
       {"path": "src/lib/remote-api/http.ts", "kind": "adapter", "reason": "Shared privacy-safe JSON request options and bounded HTTP error metadata."},

@@ -1,5 +1,10 @@
 # Guest calculation production activation
 
+> **Superseded for public pages (2027-01-02):** charts and place search now run in
+> the visitor's browser. See [Guest birth profiles](../reference/53-birth-profile-calculation.md).
+> This runbook remains as the record of the gateway activation. To return to the
+> gateway, revert the change that added `src/lib/calculation-transport.ts`.
+
 Status: **Production backend verified; paired public client activation approved**
 Assessment timestamp: `2026-09-04T15:50:00+05:30` (`Asia/Kolkata`)
 Release refresh: `2026-09-04` (`Asia/Kolkata`)

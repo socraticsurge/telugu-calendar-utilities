@@ -16,6 +16,7 @@ function parsePlace(value: unknown): BirthPlaceCandidate {
 }
 
 const TRUSTED_ATTRIBUTION_URLS = new Set([
+  'https://www.geonames.org/',
   'https://locationiq.com/',
   'https://www.geoapify.com/',
   'https://www.openstreetmap.org/copyright',

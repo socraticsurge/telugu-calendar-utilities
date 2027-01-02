@@ -133,8 +133,8 @@ city/system and copy a `webcal://` URL, it's a daily toolkit:
   are absent, affected browser searches fail closed instead of returning
   unscreened dates. Travel, Gruhapravesha, Seemantha and Surgery name a primary
   participant for source-specific local checks. Drik activities with one of 32
-  deterministic chart predicates receive a privacy-minimal DashaFlow
-  candidate-time planetary-position post-screen. The browser uses its validated
+  deterministic chart predicates receive a candidate-time planetary-position
+  post-screen, calculated in the page. The browser uses its validated
   local Drik/Lahiri Lagna at each sampled minute to recompute Whole Sign houses;
   a partial five-minute transition guard is retained for review instead of
   receiving a false pass or rejection. Preferences are tie-breaks, not score
@@ -151,9 +151,7 @@ city/system and copy a `webcal://` URL, it's a daily toolkit:
   This post-screen is independently disabled in public builds unless
   `VITE_ELECTION_CHART_API_ENABLED` is the exact string `true`; an absent flag
   enables it only on loopback. Disabled searches keep the Panchangam shortlist,
-  cap any `Excellent` label at `Good`, require review, and make no chart request.
-  Public requests can use only the canonical Astro Chaganti HTTPS guest gateway;
-  browser activation does not activate the gateway or sidecar. Karnavedha
+  cap any `Excellent` label at `Good`, require review, and calculate no chart. Karnavedha
   first verifies that one Tithi and one Nakshatra rule throughout the
   half-open local daylight interval; a failed or uncertain day is removed
   before any chart request. Surviving candidates then receive the vacant-8th
@@ -197,22 +195,15 @@ and edit actions return to the originating journey; a one-off Muhurtam person
 can remain limited to that search instead of becoming a saved profile.
 
 Profiles are stored only in this browser's origin-scoped `localStorage`. The
-name never leaves the browser. Place search sends the submitted city/town text;
-calculation sends the date, time, selected coordinates, and IANA timezone to a
-stateless Astro Chaganti gateway and authenticated DashaFlow sidecar. See the
+name never leaves the browser. Place search and calculation also run in the
+page, so the birth date, time and place stay on the visitor's device. See the
 [full calculation and privacy contract](53-birth-profile-calculation.md).
 
 Public builds fail closed by default. `VITE_BIRTH_PROFILE_API_ENABLED=true`
 is the only public opt-in, and `true` must be the exact, case-sensitive string;
 whitespace, alternate casing, empty and malformed values disable calculation.
 An absent flag enables calculation only on `localhost`, `127.0.0.1`, or
-`[::1]`. Public pages always route through the canonical
-`https://astrochaganti.com/api/guest` HTTPS gateway and ignore loopback or
-arbitrary base overrides. The client flag controls presentation and requests;
-independent server-side activation remains mandatory and blocked pending the
-licensing and place-provider decisions tracked in
-[#231](https://github.com/socraticsurge/telugu-calendar-utilities/issues/231)
-and [#233](https://github.com/socraticsurge/telugu-calendar-utilities/issues/233).
+`[::1]`.
 
 Anyone using the same browser profile and site origin can see the saved data.
 It is isolated from other browsers, devices, domains, protocols, and ports

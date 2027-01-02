@@ -107,15 +107,14 @@ flowchart TB
 ### Browser election-chart post-screen
 
 For Drik searches, 15 source-backed activity profiles have an additional
-browser-only post-ranking screen. The browser sends only candidate city
-coordinates/timezone and candidate UTC instants to the Astro guest gateway;
-profile identity, birth data, activity and selected role do not leave the
-browser. The authenticated DashaFlow sidecar returns Lahiri candidate-time
-planetary positions. For every sample, the browser resolves the validated
-selected-city Lagna from its local Drik/Lahiri transition map and recomputes
+browser-only post-ranking screen. The page calculates Lahiri planetary positions
+for the candidate city and times with its own Swiss Ephemeris library. City,
+times, profile identity, birth data, activity and selected role do not leave the
+browser. For every sample, the browser resolves the validated selected-city
+Lagna from its local Drik/Lahiri transition map and recomputes
 all nine Whole Sign houses from planetary Rashi relative to that Lagna before
-applying the generated deterministic rule table. Returned sidecar house
-numbers cannot override this frame. Every computed outcome retains its
+applying the generated deterministic rule table. Returned
+house numbers cannot override this frame. Every computed outcome retains its
 claim-specific source locator.
 
 The browser samples each half-open window at its start, final represented

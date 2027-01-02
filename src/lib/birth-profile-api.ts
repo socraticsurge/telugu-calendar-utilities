@@ -5,6 +5,7 @@ import {
   BirthProfileApiError, type BirthProfileApiOptions, type BirthProfileDerivationInput,
   type BirthProfileDerivation, type BirthPlaceSearchResult,
 } from './remote-api/contracts';
+import { calculationTransport } from './calculation-transport';
 import { trustedApiBase } from './remote-api/base';
 import { apiErrorMessage, retryAfterSeconds, jsonPost } from './remote-api/http';
 import { parsePlaceSearch } from './remote-api/places-response';
@@ -62,7 +63,7 @@ async function postJson(
       'Birth-detail calculation is not active in this public build. Enter known astrology details manually instead.',
     );
   }
-  const fetcher = options.fetcher || globalThis.fetch;
+  const fetcher = options.fetcher || calculationTransport(locationLike);
   const controller = new AbortController();
   const timeout = globalThis.setTimeout(
     () => controller.abort(),
