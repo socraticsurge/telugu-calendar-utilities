@@ -46,9 +46,9 @@ Yoga, compatibility, predictions, or interpretive claims from DashaFlow.
 On a public page, **Find place** and **Calculate details** download static files
 from this site the first time they are used: the place list (about 1 MB
 compressed) and the calculation library (about 280 KB compressed). Those
-requests carry no birth details. The application does not load third-party
-executable analytics code on this profile-bearing origin, and built-in share
-text omits the saved profile name. There is no cloud sync or recovery.
+requests carry no birth details. Google Analytics loads only after the
+visitor allows it, is switched off while Profiles is open, and receives no
+profile or birth details. Built-in share text omits the saved profile name. There is no cloud sync or recovery.
 
 ```mermaid
 flowchart LR

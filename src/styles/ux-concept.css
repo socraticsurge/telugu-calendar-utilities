@@ -2293,3 +2293,42 @@ body[data-tool='about'] #global-controls-bar { display: none !important; }
   white-space: nowrap !important;
   border: 0 !important;
 }
+
+/* Analytics question: quiet, equal-weight answers, and never over Profiles. */
+.analytics-notice {
+  position: fixed;
+  z-index: 40;
+  right: var(--ux-space-3);
+  bottom: var(--ux-space-3);
+  max-width: min(26rem, calc(100vw - 2 * var(--ux-space-3)));
+  padding: var(--ux-space-3);
+  border: 1px solid var(--ux-hint);
+  border-radius: 6px;
+  background: var(--ux-surface);
+  color: var(--ux-ink);
+  font-size: var(--ux-text-sm);
+  line-height: 1.5;
+}
+
+.analytics-notice[hidden],
+body[data-tool='profiles'] .analytics-notice { display: none; }
+.analytics-notice p { margin: 0; }
+.analytics-notice__actions { display: flex; gap: var(--ux-space-3); margin-top: var(--ux-space-3); }
+
+.analytics-notice__button {
+  min-height: var(--ux-touch-target);
+  padding-inline: var(--ux-space-3);
+  border: 1px solid var(--ux-brand);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ux-brand);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#analytics-settings p {
+  margin: 0 0 var(--ux-space-3);
+  color: var(--ux-muted);
+  font-size: var(--ux-text-sm);
+}

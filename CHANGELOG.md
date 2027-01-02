@@ -14,6 +14,7 @@ separate published releases.
 
 ### Added
 
+- Optional Google Analytics on the main page, loaded only after the visitor allows it and switched off while Profiles is open. The choice can be changed on the About page.
 - A "Go to app" link in the left menu of the site and the blog, opening the separate Astro Chaganti app.
 - Small WhatsApp consultation links with Muhurtam results, in the Shani notice, below calculated birth charts and at the end of blog articles. Birth details are added to the message only when the visitor chooses.
 
