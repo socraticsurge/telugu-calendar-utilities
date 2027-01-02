@@ -95,7 +95,7 @@ night Choghadiya, eclipse + Sutak, special yogas, and a specials summary.
 **Generation** (`generate.py`): `generate_feeds(out, start, end, systems, cities)`
 precomputes eclipses once, then loops systems × cities × days →
 `{city_slug}-{system}.ics`. **23 cities × 3 systems = 69 feeds**, regenerated
-monthly by GitHub Actions covering ~18 months ahead, served as static files from
+monthly by GitHub Actions covering 3 months back through 16 months ahead, served as static files from
 GitHub Pages (`webcal://` subscriptions, zero hosting cost).
 
 ```mermaid

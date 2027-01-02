@@ -495,7 +495,7 @@ function renderLagnaResult(data, isoDate) {
   note.className = 'preview-note';
   note.style.cssText = 'grid-column:1/-1;margin:0;padding:0.5rem;text-align:center;';
   note.textContent = data
-    ? 'Lagna data is generated ~18 months ahead. This date is outside the current window — it will appear once the next monthly build runs.'
+    ? 'Lagna data covers 3 months back through 16 months ahead. This date is outside the current window — it will appear once the next monthly build runs.'
     : 'Lagna data is loading from a separate feed. If this persists, the feed may be unreachable from your network.';
   ribbon.replaceChildren(note);
 }

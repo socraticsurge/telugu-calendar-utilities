@@ -6,7 +6,11 @@ from telugu_panchangam.cities import CITIES
 from telugu_panchangam.engines.drik import DrikGanitaEngine
 from telugu_panchangam.engines.surya_siddhanta import SuryaSiddhantaEngine
 from telugu_panchangam.engines.vakya import VakyaEngine
-from telugu_panchangam.generate import default_feed_window
+from telugu_panchangam.generate import (
+    _shift_year_month,
+    default_feed_span,
+    default_feed_window,
+)
 from telugu_panchangam.panchangam_names import SAMVATSARA_NAMES
 
 HYD = next(c for c in CITIES if c.name == 'Hyderabad')
@@ -45,17 +49,33 @@ def test_samvatsara_flips_at_ugadi_2026():
     assert after.samvatsara == 'Parabhava'
 
 
-@pytest.mark.parametrize('today,expected_end', [
-    (date(2026, 1, 15), date(2027, 6, 30)),
-    (date(2026, 6, 15), date(2027, 11, 30)),
-    (date(2026, 7, 15), date(2027, 12, 31)),   # was off by a year for July
-    (date(2026, 8, 15), date(2028, 1, 31)),
-    (date(2026, 12, 15), date(2028, 5, 31)),
+@pytest.mark.parametrize('today,expected_start,expected_end', [
+    (date(2026, 1, 15), date(2025, 10, 1), date(2027, 4, 30)),
+    (date(2026, 3, 15), date(2025, 12, 1), date(2027, 6, 30)),
+    (date(2026, 4, 15), date(2026, 1, 1), date(2027, 7, 31)),
+    (date(2026, 6, 15), date(2026, 3, 1), date(2027, 9, 30)),
+    (date(2026, 7, 15), date(2026, 4, 1), date(2027, 10, 31)),
+    (date(2026, 9, 15), date(2026, 6, 1), date(2027, 12, 31)),
+    (date(2026, 12, 15), date(2026, 9, 1), date(2028, 3, 31)),
+    (date(2027, 1, 2), date(2026, 10, 1), date(2028, 4, 30)),
 ])
-def test_default_feed_window(today, expected_end):
+def test_default_feed_window(today, expected_start, expected_end):
     start, end = default_feed_window(today)
-    assert start == date(today.year, today.month, 1)
+    assert start == expected_start
     assert end == expected_end
+
+
+def test_default_feed_span_and_validation():
+    assert default_feed_span(date(2027, 1, 2)) == (date(2026, 10, 1), 578)
+    assert default_feed_span(date(2027, 1, 2), '   ') == (date(2026, 10, 1), 578)
+    assert default_feed_span(date(2027, 1, 2), ' 2026-12-01 ', 400) == (
+        date(2026, 12, 1),
+        400,
+    )
+    with pytest.raises(ValueError, match='month must be between 1 and 12'):
+        _shift_year_month(2027, 0, -3)
+    with pytest.raises(ValueError, match='override_days must be positive'):
+        default_feed_span(date(2027, 1, 2), override_days=0)
 
 
 # --- Adhika / Nija maasam (drik; SS and vakya month boundaries differ by design) ---

@@ -138,7 +138,7 @@ Drik-system tools that accept a `city` or date also accept `ayanamsa=lahiri|rama
 
 ## How it works
 
-Feeds are generated on the 1st of every month via GitHub Actions, covering 18 months ahead. They are served as static `.ics` files from GitHub Pages — zero hosting cost.
+Feeds are generated on the 1st of every month via GitHub Actions, covering 3 months back through 16 months ahead. They are served as static `.ics` files from GitHub Pages — zero hosting cost.
 
 ```
 GitHub Actions (monthly cron)

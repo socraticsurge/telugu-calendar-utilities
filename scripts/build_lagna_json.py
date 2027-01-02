@@ -48,6 +48,7 @@ from zoneinfo import ZoneInfo
 
 from telugu_panchangam.cities import CITIES
 from telugu_panchangam.engines.drik import DrikGanitaEngine
+from telugu_panchangam.generate import default_feed_span
 from telugu_panchangam.panchangam_names import RASHI_NAMES
 from telugu_panchangam.personal.lagna_hora import get_lagna_transitions
 
@@ -133,11 +134,9 @@ def build_for_city(loc, start: date, days: int) -> dict:
 def main() -> None:
     out_dir = os.environ.get('LAGNA_OUT', 'public/feeds')
     os.makedirs(out_dir, exist_ok=True)
-    start_override = os.environ.get('LAGNA_START')
-    start = (date.fromisoformat(start_override) if start_override
-             else date.today().replace(day=1))
+    start, days = default_feed_span(date.today(), os.environ.get('LAGNA_START'), DAYS_AHEAD)
     for loc in CITIES:
-        data = build_for_city(loc, start, DAYS_AHEAD)
+        data = build_for_city(loc, start, days)
         path = os.path.join(out_dir, f'{_slug(loc.name)}-lagna.json')
         with open(path, 'w') as f:
             json.dump(data, f, separators=(',', ':'))
