@@ -323,6 +323,9 @@ test('emits static HTML, RSS, and image artifacts through buildBlogArtifacts and
     readFileSync(join(outDir, 'blog', 'vaikuntha-ekadashi-2026', 'index.html'), 'utf8'),
   ).toContain('The Purana Narrative');
   expect(readFileSync(join(outDir, 'blog', 'feed.xml'), 'utf8')).toContain('<rss');
+  expect(JSON.parse(readFileSync(join(outDir, 'blog', 'posts.json'), 'utf8'))).toMatchObject([
+    { slug: 'vaikuntha-ekadashi-2026', date: '2026-12-20' },
+  ]);
   expect(
     readFileSync(join(outDir, 'blog', 'images', 'vaikuntha-dwaram-hero.png')),
   ).toHaveLength(4);
@@ -357,6 +360,9 @@ test('serves dev middleware routes and rejects missing or path-traversal request
   expect(String(callRoute('/blog/').body)).toContain('Vaikuntha Ekadashi');
   expect(callRoute('/blog').status).toBe(302);
   expect(String(callRoute('/blog/feed.xml').body)).toContain('<rss');
+  expect(JSON.parse(String(callRoute('/blog/posts.json').body))).toMatchObject([
+    { slug: 'vaikuntha-ekadashi-2026', date: '2026-12-20' },
+  ]);
   expect(String(callRoute('/blog/vaikuntha-ekadashi-2026/').body)).toContain(
     'The Purana Narrative',
   );

@@ -14,6 +14,7 @@ import { fmtT, fmtRange, fmtPlain, stampOf } from '../lib/format';
 import { htmlEsc } from '../lib/html';
 import { gcEvent } from '../lib/analytics';
 import { loadLagna, lagnaDayFor } from '../lib/lagna-loader';
+import { syncTodayBlogCard } from './today-daily-blog';
 
 // --- Ekadashi naming (Amanta maasam + paksham) ---
 
@@ -707,6 +708,7 @@ function toggleFestivalMonth(btn) {
 
 function applyDateSelection(isoDate) {
   _tpDateVal = isValidIsoDate(isoDate) ? isoDate : fallbackTodayIso();
+  void syncTodayBlogCard(activeIsoDate(), fallbackTodayIso());
   if (LAST_EVENTS && LAST_EVENTS_KEY === currentFeedKey()) {
     PREVIEW_REQUEST_SEQUENCE += 1;
     document.getElementById('tp-result')?.setAttribute('aria-busy', 'false');
@@ -748,6 +750,7 @@ function renderTodayCard() {
   } else {
     renderUnavailableDate(container, LAST_EVENTS);
   }
+  void syncTodayBlogCard(activeIsoDate(), fallbackTodayIso());
 }
 
 function renderAll() {
@@ -939,6 +942,7 @@ function handleTodayClick(root: HTMLElement, event: Event) {
 export function initTodayPanel(todayISO) {
   _defaultDateVal = isValidIsoDate(todayISO) ? todayISO : localTodayIso();
   _tpDateVal = _defaultDateVal;
+  void syncTodayBlogCard(activeIsoDate(), fallbackTodayIso());
   const root = document.getElementById('tp-result');
   if (!root || WIRED_TODAY_ROOTS.has(root)) return;
   WIRED_TODAY_ROOTS.add(root);
